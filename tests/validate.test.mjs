@@ -172,3 +172,40 @@ test("rust declared as platform-shell passes", (t) => {
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test("os-app without ui toolkit fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "device-durable", packaging: "os-app", store: "sql+json+blob", identity: "device-user",
+      network: "optional-refresh", compute: "interactive", localization: { scope: "none" }, ports: [] },
+    bindings: [{ language: "rust", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /os-app requires profile\.ui/);
+});
+
+test("backend-service with required network passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "hosted-durable", packaging: "backend-service", store: "sql+json+blob",
+      identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" },
+      ports: [{ name: "Store", implementation: "default" }] },
+    bindings: [{ language: "clojure", class: "application" }, { language: "sql", class: "schema" }],
+  }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("backend-service without required network fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "hosted-durable", packaging: "backend-service", store: "sql+json+blob",
+      identity: "authenticated", network: "optional-refresh", compute: "interactive", localization: { scope: "none" },
+      ports: [] },
+    bindings: [{ language: "clojure", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /backend-service requires network/);
+});

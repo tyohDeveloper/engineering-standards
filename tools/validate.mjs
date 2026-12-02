@@ -76,7 +76,7 @@ for (const file of files.filter((item) => item.endsWith(".json"))) {
 // Delivery profile (standards/profiles.md, ADR-0002) and language bindings (ADR-0003).
 const profileDimensions = {
   state: ["none", "session", "browser-local", "device-durable", "hosted-durable", "shared-data"],
-  packaging: ["single-file", "hosted-web", "native-shell", "server-cluster", "batch"],
+  packaging: ["single-file", "hosted-web", "native-shell", "os-app", "os-tool", "backend-service", "server-cluster", "batch"],
   store: ["none", "blob-only", "sql+json", "sql+json+blob"],
   identity: ["none", "device-user", "seeded-owner", "authenticated"],
   network: ["none", "optional-refresh", "required"],
@@ -113,6 +113,12 @@ function validateProfile(record, file) {
   }
   if (profile.packaging === "native-shell") {
     expect(["swift", "tauri", "kotlin"].includes(profile.shell), `native-shell requires profile.shell: ${file}`);
+  }
+  if (profile.packaging === "os-app") {
+    expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
+  }
+  if (profile.packaging === "backend-service") {
+    expect(profile.network === "required", `backend-service requires network "required": ${file}`);
   }
   validateLocalization(profile.localization, file);
   expect(Array.isArray(profile.ports), `Missing profile.ports: ${file}`);

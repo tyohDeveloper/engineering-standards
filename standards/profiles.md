@@ -11,7 +11,7 @@ From policy 1.1.0.0, architectures also declare the access class for each durabl
 | Dimension | Values | Meaning |
 |---|---|---|
 | `state` | `none`, `session`, `browser-local`, `device-durable`, `hosted-durable`, `shared-data` (reserved) | How long user data must survive and who holds it |
-| `packaging` | `single-file`, `hosted-web`, `native-shell`, `server-cluster` (reserved), `batch` (reserved) | What the user installs or opens |
+| `packaging` | `single-file`, `hosted-web`, `native-shell`, `os-app`, `os-tool`, `backend-service`, `server-cluster` (reserved), `batch` (reserved) | What the user installs, opens or runs |
 | `store` | `none`, `blob-only`, `sql+json`, `sql+json+blob` | Shape of persisted data |
 | `identity` | `none`, `device-user`, `seeded-owner`, `authenticated` | How the current user is resolved |
 | `network` | `none`, `optional-refresh`, `required` | Whether the application functions without connectivity |
@@ -79,6 +79,10 @@ Multiple applications read one database that a single service owns and writes; c
 - `hosted-web`: installable (web manifest, offline shell) when `state` is `session` or `browser-local`.
 - `native-shell`: the bundle contains all executable code; no remotely loaded scripts (Apple App Review 2.5.2). The shell must add native value beyond displaying pages (App Review 4.2): file pickers, sharing, OS-container storage. The web application is unchanged inside the shell: no platform-specific branches in application code; the shell is `platform-shell` class and talks to the web layer through one typed message port (C-30), as the companion page's `WKScriptMessageHandler` bridge does. Loading the bundled HTML by file URL is permitted when `state = none`; when `state` is anything else the pages are served from a stable custom origin, never `file://`, so storage has a fixed origin. The shell toolkit is an application choice recorded in the adoption record (`profile.shell`): the companion page's Swift/SwiftUI shell is the default for iOS and macOS; Tauri 2 (Rust) is permitted for macOS, Windows and Linux; Kotlin for Android or ChromeOS stores. Shells live in the application repository under a platform-named directory. Supersedes the companion page's "the wrapper doesn't add a storage layer" rule where `state = device-durable` (ADR-0002).
 
+- `os-app` (ADR-0005): a standard-OS application for Windows, macOS or Linux with its own native user interface, written in an `application`-class binding. The UI toolkit is an application choice recorded in the adoption record (`profile.ui`); open, cross-platform toolkits are preferred. VIEW rules apply to native widgets: C-18 identifiers map to the toolkit's accessibility or automation identifiers. The bundle contains all executable code and is signed for its platform (Windows Authenticode, Apple Developer ID with notarization, a signed Linux package or repository). Per-user data lives in the OS-defined location (Windows `%LOCALAPPDATA%` or `%APPDATA%`, macOS `~/Library/Application Support`, Linux `$XDG_DATA_HOME` and `$XDG_CONFIG_HOME`). Updates arrive through a signed channel. Platform differences live in port implementations only; PURE, STATE and DATA are unchanged across operating systems and across editions with other packaging. Per-OS packaging files live under platform-named directories. `state` is `none`, `session` or `device-durable`.
+- `os-tool` (ADR-0005): a command-line program or a daemon on Windows, macOS or Linux, with no interface beyond the terminal or service manager. Inputs arrive through arguments, standard input, environment and configuration files, all validated (C-15); precedence is arguments over environment over configuration file. Exit status 0 means success; every non-zero status is documented. Human-readable output goes to standard output and diagnostics to standard error; a machine-readable mode emits JSON carrying `schemaVersion`. Daemons run under the OS service manager (systemd, launchd, Windows Service Control Manager), stop cleanly on the manager's stop request, write structured logs, and run with no privileges beyond those declared in the adoption record. `state` is `none`, `session` or `device-durable`; localization `scope` is normally `none`.
+- `backend-service` (ADR-0005): a network service without its own user-facing interface, consumed by other applications through a versioned contract. The service is the MODEL owner of its store; consumers reach it as REMOTE. The contract is published as one schema source (OpenAPI or JSON Schema; C-30) and stays backward compatible within a major version. The §2.5 operational rules apply when `state = hosted-durable`. Callers authenticate (`identity = authenticated`), or the service sits behind the §2.5 access gate with `identity = seeded-owner`. The default delivery format is an OCI container image. `network` is `required`.
+
 ### 3.2 Store
 - One SQL dialect: Postgres, limited to features the embedded WASM build supports, so `hosted-durable` and `device-durable` editions share schema and migrations.
 - Rows hold identity, relationships, constraints, and any attribute that is filtered, joined or sorted. `jsonb` holds source payloads, provenance, and unmodeled attributes.
@@ -116,6 +120,18 @@ Ports are typed interfaces with semantic names, not implementations. Core code (
 | `Identity` | PLATFORM-AMBIENT | Resolves current user identifier only | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, Better Auth with CASL (or casbin) authorization and argon2 hashing per the companion page's mandated bindings |
 | Clock, identifiers | PLATFORM-PURE binding (§18) | UTC; UUID v7 | Mandated binding | Mandated binding | Mandated binding |
 
+Defaults for the ADR-0005 packaging values:
+
+| Port | `os-app` | `os-tool` | `backend-service` |
+|---|---|---|---|
+| `Store` | Postgres dialect within the PGlite subset; the local engine (embedded or bundled Postgres) is recorded in the adoption record | As `os-app`, or none | Postgres |
+| `Blobs` | Per-user OS data directory | Per-user OS data directory or paths given as input | Object storage or filesystem |
+| `Files` | Native dialogs through the UI toolkit | Paths from arguments or configuration | Upload and download endpoints |
+| `Secrets` | OS credential store (macOS Keychain, Windows Credential Manager, Linux Secret Service) | OS credential store or environment | Environment or KMS |
+| `Jobs` | Background threads or tasks with progress and cancellation | The process itself; daemons under the service manager | Server worker |
+| `Identity` | OS-account UUID (`device-user`) | None or `device-user` | Authenticated service or user credentials |
+| Clock, identifiers | Mandated binding | Mandated binding | Mandated binding |
+
 An adoption record lists which ports the application uses and, where it departs from the default, the implementation chosen. Applications also commit three declaration files from the PLATFORM/MODEL/REMOTE companion page: `.architecture-bindings.json` (mandated bindings per target with integrity hashes), `datastore-ownership.json` (the MODEL or REMOTE owner of each store), and the PLATFORM-PURE allowlist (C-4, C-25).
 
 ### 3.7 Localization
@@ -143,6 +159,9 @@ An adoption record lists which ports the application uses and, where it departs 
 | Browser-local tool | browser-local | hosted-web | blob-only or sql+json | none | none or optional-refresh | interactive | any scope, dynamic |
 | Packaged local | device-durable | native-shell | sql+json+blob | device-user | optional-refresh | interactive | any scope; static reserved |
 | Hosted | hosted-durable | hosted-web | sql+json+blob | seeded-owner or authenticated | required | interactive | any scope, dynamic |
+| Desktop application | none or device-durable | os-app | none or sql+json+blob | none or device-user | any | interactive | any scope, dynamic |
+| OS tool | none or device-durable | os-tool | none or blob-only | none or device-user | any | interactive | none |
+| Backend service | hosted-durable | backend-service | sql+json+blob | authenticated or seeded-owner | required | interactive | none |
 | Shared-data enterprise (reserved) | shared-data | server-cluster | sql+json+blob | authenticated | required | interactive | any |
 | Numerical (reserved) | any | batch or any | any | any | any | kernel | none |
 
@@ -150,7 +169,7 @@ An adoption record lists which ports the application uses and, where it departs 
 
 - Applications declare all seven dimensions and the ports used in `STANDARDS-ADOPTION.json` schema version 2.
 - Hub check: presence and allowed values (`tools/validate.mjs`).
-- Application checks: import direction for ports; engine prohibition under `single-file`; bundle completeness under `native-shell`; backup-before-migrate under `device-durable`; scoping invariant tests under any `identity` other than `none`.
+- Application checks: import direction for ports; engine prohibition under `single-file`; bundle completeness under `native-shell` and `os-app`; signing under `os-app`; documented exit codes under `os-tool`; published contract schema under `backend-service`; backup-before-migrate under `device-durable`; scoping invariant tests under any `identity` other than `none`.
 - Architecture review adds: declared profile matches ports and store actually used.
 
 ## 6. External constraints referenced
