@@ -94,7 +94,7 @@ Check: clang-tidy and compiler diagnostics; review.
 
 ## Dependencies
 
-**MU-15 Third-party libraries are pinned and built hardened.** Each library is pinned by version and content hash (vendored source or a lockfile from vcpkg or Conan), meets the C-24 maintenance bar, appears in the license inventory (C-26), and is built from source with the MU-11 flags where its build allows. Prebuilt binaries, including WASM builds shipped in a package, require a recorded reason and provenance: the upstream release or package it came from, and a checksum or signature published by upstream that matches the pinned hash. Check: lockfile or vendor manifest; license inventory.
+**MU-15 Third-party libraries are pinned and built hardened.** Each library is pinned by version and content hash (vendored source or a lockfile from vcpkg or Conan), is assessed against the C-24 known-good bar (a miss is justified in one line), appears in the license inventory (C-26), and is built from source with the MU-11 flags where its build allows. Prebuilt binaries, including WASM builds shipped in a package, require a recorded reason and provenance: the upstream release or package it came from, and a checksum or signature published by upstream that matches the pinned hash. Check: lockfile or vendor manifest; license inventory.
 
 **MU-16 Vulnerabilities are monitored.** Pinned C and C++ libraries, and their transitive C and C++ dependencies, are checked against a vulnerability database (for example OSV) in CI; a known exploited or critical vulnerability blocks release until patched or recorded under C-27 with an expiry. Check: CI job.
 

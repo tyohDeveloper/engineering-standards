@@ -107,13 +107,16 @@ Check: tool-checked by C-3 mechanisms.
 
 ## H. Dependencies and licensing
 
-**C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), permissive license (MIT, BSD, Apache-2.0, ISC). Size guidance, not a gate: shipped runtime libraries aim for ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release for HTML5 targets; a larger library is justified in its one-line entry; build-only tooling ships 0 bytes. The C-21 regression check is the gate. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
+**C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar, a preference rather than a gate: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), and a permissive license (MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC). A library that misses any part of the bar may be used with a one-line justification in its dependency entry. License acceptance itself is decided by C-26. Size guidance, not a gate: shipped runtime libraries aim for ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release for HTML5 targets; a larger library is justified in its one-line entry; build-only tooling ships 0 bytes. The C-21 regression check is the gate. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
 Check: review plus the C-21 gzip delta.
 
 **C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (baseline §18). The application records its mandated bindings in `.architecture-bindings.json` (profiles §3.6).
 Check: an application-local command, declared in the adoption record's `checks[]`, that compares `.architecture-bindings.json` with the code; otherwise manual review. The hub validator does not check this rule.
 
-**C-26 Licensing.** Dependencies have licenses compatible with the application's license; a license inventory is generated at build (baseline §10).
+**C-26 Licensing.** Dependencies have licenses compatible with the application's license; a license inventory is generated at build (baseline §10). This is the license gate: a dependency whose license is incompatible, or missing from the inventory, blocks merge.
+- Accepted without conditions: the permissive licenses named in C-24.
+- Accepted weak copyleft: [EPL-1.0](https://www.eclipse.org/legal/epl-v10.html) and [EPL-2.0](https://www.eclipse.org/legal/epl-2.0/), used by Clojure, ClojureScript and much of their ecosystem. Duties: copyright notices are kept; a shipped artifact containing EPL code in object form (compiled JVM classes or compiled JavaScript) states that the source is available and where to obtain it, for example in the license notices file; modified EPL code is distributed under the EPL. Application code that uses an EPL library without modifying it stays under the application's license.
+- Other compatible licenses (for example MPL-2.0, OFL-1.1 for fonts, CC-BY-4.0 for data) are accepted when the inventory records their duties and the application meets them.
 Check: tool-checked.
 
 ## I. Process
