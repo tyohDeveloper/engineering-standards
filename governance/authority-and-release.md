@@ -40,7 +40,7 @@ A draft binding stub becomes normative only through an owner-approved hub releas
   5. Approve, add the release to `releases/approved.json`, merge and tag.
   6. Adopting applications re-pin to the release that promoted the binding at their next adoption change.
 
-
+## Application adoption
 
 Applications pin an approved policy release and immutable source commit. They keep their own architecture, mapping, exceptions, and CI commands. A standards update is a deliberate reviewed adoption change, normally isolated from unrelated application changes.
 

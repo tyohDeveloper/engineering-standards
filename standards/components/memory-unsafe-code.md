@@ -31,7 +31,7 @@ Each `memoryUnsafe` entry in `STANDARDS-ADOPTION.json` (schema version 2) carrie
 - first-party unsafe region (`kind: unsafe-region`).
 
 Not inventoried:
-- Language runtimes and platform libraries: the C library, OS frameworks, the JVM, the Python interpreter, the JavaScript and WASM engines of a browser or OS webview, and the Swift and Kotlin runtimes. They are part of the platform the delivery profile assumes.
+- Language runtimes and platform libraries: the C library, OS frameworks, the JVM, the Python interpreter, the JavaScript and WASM engines of a browser or OS webview, and the Swift and Kotlin runtimes. They are part of the platform the delivery profile assumes. On Linux this includes libraries supplied by the distribution and loaded dynamically (for example glibc, or OpenSSL from the system package); the same library vendored, statically linked or bundled with the application is incorporated and gets an entry.
 - Separate services reached over a network or socket (for example a Postgres server). They are not linked or loaded into the application.
 - Unsafe code inside a memory-safe dependency that exposes only a safe API (for example `unsafe` inside a Rust crate). It is covered by dependency monitoring (MU-16, C-26).
 - Transitive C and C++ dependencies of an incorporated library. They are covered by MU-16 through the lockfile or vendor manifest; the entry for the directly incorporated library stands for them.
