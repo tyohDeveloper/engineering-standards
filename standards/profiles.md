@@ -15,7 +15,7 @@ From policy 1.1.0.0, architectures also declare the access class for each durabl
 | `store` | `none`, `blob-only`, `sql+json`, `sql+json+blob` | Shape of persisted data |
 | `identity` | `none`, `device-user`, `seeded-owner`, `authenticated` | How the current user is resolved |
 | `network` | `none`, `optional-refresh`, `required` | Whether the application functions without connectivity |
-| `compute` | `interactive`, `kernel` (reserved) | Whether numerical kernels are a first-class component |
+| `compute` | `interactive`, `kernel` (reserved) | `interactive`: the deliverable is an interactive application, service or tool; it may contain compute components ([compute components](components/compute.md) CK-1) run in process behind the `Compute` port. `kernel` (reserved): the deliverable is itself a numerical kernel run as batch or HPC work outside an interactive application |
 | `localization` | `scope`: `none` or a subset of `language`, `numeric`, `datetime`; `mode`: `dynamic`, `static` (reserved) | Which locale-sensitive classes the application supports and whether the user can change them at run time |
 
 Reserved values may not be declared by an application until an ADR removes the reservation. Rules in §3.8 still constrain today's code so the values stay reachable.

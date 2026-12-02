@@ -4,7 +4,7 @@ Status: Draft (branch `proposal/language-and-environment-scope`). Not normative 
 
 Covers neural networks, graphics rendering, vector compute and tuple processing. They share one rule base (`CK-n`); each has a short section of its own (`NN-n`, `GR-n`, `VC-n`, `TP-n`). Rules add to the core rules and never weaken one. Departures are recorded under C-27.
 
-These rules apply to compute code in any application now. They extend profiles §3.8 and do not remove the `compute = kernel` reservation.
+These rules apply now to compute components in any application, which declares `compute = interactive`. They extend profiles §3.8. `compute = kernel` stays reserved for deliverables that are themselves standalone numerical kernels (profiles §1); a compute component inside an application does not need it.
 
 ## Common rules
 
