@@ -70,7 +70,7 @@ test("unsafe source snapshot paths fail", (t) => {
 function adoptionV2(overrides = {}) {
   return JSON.stringify({
     schemaVersion: 2, status: "adopted", applicationRepository: "tyohDeveloper/example",
-    policyVersion: "0.1.0.0", sourceRepository: "https://github.com/tyohDeveloper/engineering-standards",
+    policyVersion: "1.1.1.0", sourceRepository: "https://github.com/tyohDeveloper/engineering-standards",
     sourceCommit: "a".repeat(40), approvedBy: "owner", adoptedOn: "2026-10-30",
     profile: { state: "session", packaging: "single-file", store: "blob-only", identity: "none",
       network: "none", compute: "interactive", localization: { scope: "none" },
@@ -330,3 +330,28 @@ for (const [name, change, failure] of fieldCases) {
     else assert.equal(result.status, 0, result.stderr);
   });
 }
+
+for (const [name, version, failure] of [
+  ["nonexistent policyVersion", "9.9.9.9", /not an approved release/],
+  ["draft policyVersion", "1.2.0.0", /not an approved release/],
+  ["approved policyVersion", "1.0.1.1", null],
+]) {
+  test(`adoption pin: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ policyVersion: version }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+test("approved release marked Draft fails", (t) => {
+  const directory = fixture(t);
+  const list = path.join(directory, "releases/approved.json");
+  const data = JSON.parse(fs.readFileSync(list, "utf8"));
+  data.releases.push({ version: "1.2.0.0", approvedOn: "2026-12-02", tag: "standards-1.2.0.0" });
+  fs.writeFileSync(list, JSON.stringify(data));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Approved release 1\.2\.0\.0 is marked Draft/);
+});

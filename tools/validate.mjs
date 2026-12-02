@@ -10,7 +10,7 @@ const expect = (condition, message) => {
 };
 const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(root, relative), "utf8"));
 const required = [
-  "README.md", "LICENSE", "AGENTS.md", "PROJECT-CONTEXT.md", "CHANGELOG.md",
+  "README.md", "LICENSE", "AGENTS.md", "PROJECT-CONTEXT.md", "CHANGELOG.md", "releases/approved.json",
   "standards/architecture.md", "standards/coding.md", "standards/coding-core.md", "standards/profiles.md",
   "standards/bindings/typescript.md", "standards/bindings/rust.md", "standards/bindings/swift.md",
   "standards/bindings/kotlin.md", "standards/bindings/clojure.md", "standards/bindings/python.md",
@@ -203,6 +203,18 @@ function validateProfile(record, file) {
     }
   }
 }
+const approvedReleases = readJson("releases/approved.json").releases ?? [];
+const approvedVersions = approvedReleases.map((release) => release.version);
+for (const release of approvedReleases) {
+  const note = path.join(root, "releases", `${release.version}.md`);
+  expect(fs.existsSync(note), `Approved release ${release.version} has no release note`);
+  expect(/^standards-\d+\.\d+\.\d+\.\d+$/.test(release.tag ?? "") && release.tag === `standards-${release.version}`,
+    `Approved release ${release.version} has an invalid tag`);
+  expect(/^\d{4}-\d{2}-\d{2}$/.test(release.approvedOn ?? ""), `Approved release ${release.version} lacks approvedOn`);
+  if (fs.existsSync(note)) {
+    expect(!/^Status: Draft/m.test(fs.readFileSync(note, "utf8")), `Approved release ${release.version} is marked Draft`);
+  }
+}
 const adoptionFiles = files.filter((file) =>
   path.relative(root, file).startsWith("adoption" + path.sep) && file.endsWith(".json"));
 for (const file of adoptionFiles) {
@@ -212,6 +224,8 @@ for (const file of adoptionFiles) {
   for (const key of ["applicationRepository", "policyVersion", "approvedBy", "adoptedOn"]) {
     expect(typeof record[key] === "string" && !record[key].includes("<"), `Incomplete ${key}: ${file}`);
   }
+  expect(approvedVersions.includes(record.policyVersion),
+    `policyVersion "${record.policyVersion}" is not an approved release (releases/approved.json): ${file}`);
   expect(Array.isArray(record.checks) && record.checks.length > 0, `No enforcement mapping: ${file}`);
   for (const [index, check] of (record.checks ?? []).entries()) {
     expect(nonEmpty(check?.requirement), `checks[${index}] lacks requirement: ${file}`);
@@ -228,7 +242,7 @@ for (const file of adoptionFiles) {
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);
   if (record.schemaVersion === 2) validateProfile(record, file);
 }
-const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep))
+const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep) && file.endsWith(".md"))
   .map((file) => path.basename(file, ".md"));
 for (const id of releaseIds) expect(/^\d+\.\d+\.\d+\.\d+$/.test(id), `Invalid release ID: ${id}`);
 expect(readJson("templates/STANDARDS-ADOPTION.json").status === "template", "Template claims adoption");
