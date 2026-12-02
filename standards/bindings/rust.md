@@ -11,6 +11,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 - Boundaries: crates named for responsibility and mapped to roles in the role-mapping document; dependency direction enforced by `Cargo.toml` (a PURE-role crate depends on nothing with effects).
 - Serialization: `serde` with `#[serde(deny_unknown_fields)]` at ports (C-15).
 - WASM kernels: `wasm-bindgen` with typed-array interfaces only (profiles §3.8).
+- Sanitizers (MU-12) for `unsafe` regions and FFI adapters: Rust sanitizers are unstable `-Z` flags ([Rust Unstable Book](https://doc.rust-lang.org/beta/unstable-book/compiler-flags/sanitizer.html)), so a separate CI job on a pinned nightly toolchain runs those tests with `-Zsanitizer=address` (and `thread` where threads are used), or under Miri. Shipped builds stay on the pinned stable toolchain.
 
 ## Rule matrix (proposed)
 
