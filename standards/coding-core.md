@@ -110,16 +110,16 @@ Check: tool-checked by C-3 mechanisms.
 **C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), permissive license (MIT, BSD, Apache-2.0, ISC). Size guidance, not a gate: shipped runtime libraries aim for ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release for HTML5 targets; a larger library is justified in its one-line entry; build-only tooling ships 0 bytes. The C-21 regression check is the gate. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
 Check: review plus the C-21 gzip delta.
 
-**C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (baseline §18).
-Check: tool-checked by the validator against the adoption record.
+**C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (baseline §18). The application records its mandated bindings in `.architecture-bindings.json` (profiles §3.6).
+Check: an application-local command, declared in the adoption record's `checks[]`, that compares `.architecture-bindings.json` with the code; otherwise manual review. The hub validator does not check this rule.
 
 **C-26 Licensing.** Dependencies have licenses compatible with the application's license; a license inventory is generated at build (baseline §10).
 Check: tool-checked.
 
 ## I. Process
 
-**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in `EXCEPTIONS.md` with rule number, reason, owner and review date (baseline §11).
-Check: validator.
+**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in the application's exceptions document (named by `exceptionsDocument` in the adoption record; `EXCEPTIONS.md` by default) with rule number, reason, owner and review date (baseline §11).
+Check: an application-local command, declared in `checks[]`, that matches inline suppressions to exception entries and flags past review dates; otherwise manual review. The hub validator does not check this rule.
 
 **C-28 Documentation style.** Rules are imperative, one idea per sentence, with the check stated (baseline §13). Agent instruction files contain directives only; rationale lives in ADRs.
 Check: review.

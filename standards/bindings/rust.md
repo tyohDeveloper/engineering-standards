@@ -31,7 +31,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 | C-13 | tool-checked | clippy `cognitive_complexity` |
 | C-14 | tool-checked | Data files validated by a build script or `include_str!` plus schema test |
 | C-15 | tool-checked | `serde` `deny_unknown_fields`; `schema_version` field required |
-| C-16 | tool-checked | Mandated crates recorded in the adoption record (`uuid` v7, `time` or `jiff` with UTC storage) |
+| C-16 | tool-checked | Mandated crates recorded in `.architecture-bindings.json` (`uuid` v7, `time` or `jiff` with UTC storage) |
 | C-17 | enforced-by-language | `Result<T, E>` with `thiserror`; `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]` outside `main` and tests |
 | C-18 | not-applicable | Rust has no VIEW role in current plans; revisit if a native UI appears |
 | C-19 | CI | fmt, clippy, test, deny, udeps |
@@ -40,9 +40,9 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 | C-22 | review-checked | `cargo llvm-cov` threshold 90% on `pure` and `state` |
 | C-23 | tool-checked | C-3 mechanisms; injected clock trait |
 | C-24 | review-checked | |
-| C-25 | validator | |
+| C-25 | application check or review | Command in `checks[]` comparing `.architecture-bindings.json` with `Cargo.toml` |
 | C-26 | tool-checked | `cargo deny` |
-| C-27 | validator | |
+| C-27 | application check or review | Command in `checks[]` matching `#[allow]` attributes to the exceptions document |
 | C-28 | review-checked | |
 | C-29 | validator + review | |
 

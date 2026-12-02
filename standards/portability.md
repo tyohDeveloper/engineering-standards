@@ -54,7 +54,7 @@ Traffic or users move to the new implementation only after the gate passes. Chec
 
 **PT-14 Runtime moves follow the profile rules.** A runtime move that changes `packaging` creates a new edition (profiles §3.4) or a profile change. Data moves through versioned export and import. The profile is re-checked against the ports and store actually used (C-29), and the adoption record is re-issued. Check: the validator and architecture review.
 
-**PT-15 Records follow the code.** The adoption record is updated in the same change that switches implementations: `bindings`, `profile`, `ports`, `mandatedBindings` and `memoryUnsafe`. Exceptions tied to the old implementation are closed or carried over explicitly. Check: the validator; review.
+**PT-15 Records follow the code.** The adoption record is updated in the same change that switches implementations: `bindings`, `profile`, `ports` and `memoryUnsafe` in the adoption record, and `.architecture-bindings.json`. Exceptions tied to the old implementation are closed or carried over explicitly. Check: the validator; review.
 
 **PT-16 The old implementation is retired.** After the gate passes and one release ships on the new implementation, the old one is removed (C-20). Fixtures and the ADR remain. Check: dead-code checks; the ADR status is updated to complete.
 

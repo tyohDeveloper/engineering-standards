@@ -34,7 +34,7 @@ Class: `application`.
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
 | C-14 | tool-checked | Zod schemas in `data/schemas/`; build script validates `data/**/*.json` |
 | C-15 | tool-checked | Every port method parses with Zod; `schemaVersion` literal in every document schema |
-| C-16 | tool-checked | Mandated bindings per adoption record (date-time library, `uuid` v7); `no-restricted-globals` on `Date` outside PLATFORM-PURE |
+| C-16 | tool-checked | Mandated bindings per `.architecture-bindings.json` (date-time library, `uuid` v7); `no-restricted-globals` on `Date` outside PLATFORM-PURE |
 | C-17 | tool-checked | `Result<T, E>` type from a responsibility-named result module; `@typescript-eslint/only-throw-error`; `no-throw-literal`; throwing allowed only inside PLATFORM-AMBIENT adapters and the entry point |
 | C-18 | tool-checked | `data-testid` naming rule; tests use `getByTestId` only |
 | C-19 | CI | `tsc --noEmit`, `eslint --max-warnings 0`, `prettier --check`, `vitest run`, schema validation, `knip`, size check; custom checkers written against the TypeScript AST (`ts-morph` or typescript-eslint rules), failure messages prefixed with the `C-n` enforced. GitHub Actions `runs-on` pinned to a versioned image (for example `ubuntu-24.04`), never `ubuntu-latest`; Playwright browser installs are the usual casualty of a floating image |
@@ -43,9 +43,9 @@ Class: `application`.
 | C-22 | review-checked | Coverage threshold 90% lines on PURE and STATE directories, enforced by Vitest config |
 | C-23 | tool-checked | C-3 rules; `vi.useFakeTimers()` in tests touching time |
 | C-24 | review + tool | One-line justification per dependency in `DEPENDENCIES.md`; `size-limit` delta per PR reported against the 5 kB / 20 kB guidance; the C-21 regression check gates |
-| C-25 | validator | Adoption record `mandatedBindings` |
+| C-25 | application check or review | Command in `checks[]` comparing `.architecture-bindings.json` with imports |
 | C-26 | tool-checked | License inventory at build |
-| C-27 | validator | `EXCEPTIONS.md` |
+| C-27 | application check or review | Command in `checks[]` matching lint suppressions to the exceptions document |
 | C-28 | review-checked | |
 | C-29 | validator + review | Adoption record `profile` |
 | C-30 | review-checked | Generated types diffed in CI where a generator exists |
