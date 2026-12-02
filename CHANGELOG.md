@@ -12,6 +12,13 @@
 
 - Adoption records at 1.0.1.1 for Unicode-Explorer, history-and-prehistory, Book-Converter, multiCalc, Css-editor, income-tiles and Monaco-JSON-Editor (application PRs merged 2026-10-30). Examples and name recorded out of scope in their own READMEs (non-application repositories; no record).
 
+## 1.1.1.0 — pending merge
+
+- Session cleanup (profiles §2.2) deletes only ended sessions; a live session's data is never deleted. Verification adds a fresh-tab or second-instance case (council finding K-02).
+- Hosted backup and restore (profiles §2.5) cover `Blobs` (K-20).
+- Entry points state hub release authority per ADR-0004; standards index labels corrected; stale `authenticated` remark removed (K-01, K-39).
+- Release meaning, verification and adoption effects: [1.1.1.0 release note](releases/1.1.1.0.md).
+
 ## 1.1.0.0 — 2026-11-07
 
 - Promoted [durable datastore concurrency classification](standards/durable-state-model.md) to a normative architectural standard with owner approval: serialized accessor, single-writer/opportunistic-readers, single-writer/multiple-readers, and multiple-writers/multiple-readers.
