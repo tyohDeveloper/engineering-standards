@@ -94,7 +94,7 @@ Check: CI configuration and checker scope reviewed at adoption.
 **C-20 No dead code.** Unused exports, dependencies and files fail the build.
 Check: tool-checked.
 
-**C-21 Size budget.** Delivered artifacts have a declared size baseline and a regression threshold (baseline §7.6 for single-file targets).
+**C-21 Size budget.** Delivered artifacts are small enough for their delivery profile. Each delivered artifact has a committed size baseline, and growth beyond the regression threshold (gzip > baseline × 1.05 unless the binding states otherwise) fails CI until a reviewed re-baseline records the cause (baseline §7.6 for single-file targets). Absolute size targets are guidance, not gates.
 Check: tool-checked.
 
 ## G. Testing
@@ -107,7 +107,7 @@ Check: tool-checked by C-3 mechanisms.
 
 ## H. Dependencies and licensing
 
-**C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), permissive license (MIT, BSD, Apache-2.0, ISC). Shipped runtime libraries add ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release; build-only tooling ships 0 bytes. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
+**C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), permissive license (MIT, BSD, Apache-2.0, ISC). Size guidance, not a gate: shipped runtime libraries aim for ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release for HTML5 targets; a larger library is justified in its one-line entry; build-only tooling ships 0 bytes. The C-21 regression check is the gate. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
 Check: review plus the C-21 gzip delta.
 
 **C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (baseline §18).

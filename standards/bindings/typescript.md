@@ -42,7 +42,7 @@ Class: `application`.
 | C-21 | tool-checked | gzip baseline recorded in `package.json` `size-limit` |
 | C-22 | review-checked | Coverage threshold 90% lines on PURE and STATE directories, enforced by Vitest config |
 | C-23 | tool-checked | C-3 rules; `vi.useFakeTimers()` in tests touching time |
-| C-24 | review + tool | One-line justification per dependency in `DEPENDENCIES.md`; `size-limit` delta per PR against the 5 kB / 20 kB ceilings |
+| C-24 | review + tool | One-line justification per dependency in `DEPENDENCIES.md`; `size-limit` delta per PR reported against the 5 kB / 20 kB guidance; the C-21 regression check gates |
 | C-25 | validator | Adoption record `mandatedBindings` |
 | C-26 | tool-checked | License inventory at build |
 | C-27 | validator | `EXCEPTIONS.md` |
