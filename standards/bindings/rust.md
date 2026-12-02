@@ -2,7 +2,7 @@
 
 Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations. Entries marked "proposed" are starting points, not decisions.
 
-Class: `application`, `platform-shell` (Tauri backend crates follow the platform-shell applicability column).
+Class: `application`, `platform-shell` (Tauri backend crates follow the platform-shell applicability column). `application` covers `os-app` native interfaces, `os-tool` programs, `backend-service` services and compute kernels.
 
 ## Expected toolchain (proposed)
 
@@ -33,7 +33,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 | C-15 | tool-checked | `serde` `deny_unknown_fields`; `schema_version` field required |
 | C-16 | tool-checked | Mandated crates recorded in `.architecture-bindings.json` (`uuid` v7, `time` or `jiff` with UTC storage) |
 | C-17 | enforced-by-language | `Result<T, E>` with `thiserror`; `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]` outside `main` and tests |
-| C-18 | not-applicable | Rust has no VIEW role in current plans; revisit if a native UI appears |
+| C-18 | tool-checked where a VIEW exists | Mandatory for an `os-app` interface written in Rust: identifiers map to the toolkit's accessibility or automation identifiers (VW-2) and tests reference them (VW-3). Not applicable to kernels, Tauri backend crates, `os-tool` and `backend-service`, which have no VIEW |
 | C-19 | CI | fmt, clippy, test, deny, udeps |
 | C-20 | tool-checked | `#![deny(dead_code)]`, `cargo udeps` |
 | C-21 | tool-checked | WASM size recorded and checked (`twiggy` or file-size script) |
