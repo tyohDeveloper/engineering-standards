@@ -48,7 +48,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 
 ## Rust-specific rules (proposed)
 
-- **RS-1** `unsafe` is forbidden outside a named `platform::ffi` module with an exception record.
+- **RS-1** `unsafe` is forbidden outside a named `platform::ffi` module with an exception record. The module follows the [memory-unsafe code rules](../components/memory-unsafe-code.md).
 - **RS-2** Panics are not an error-handling path; `unwrap`/`expect` only in tests and build scripts.
 - **RS-3** Shared mutable state uses `Arc<Mutex<T>>` or `RwLock` placed in `state` or `platform` crates only; `pure` crates take and return owned or borrowed values.
 - **RS-4** Kernels expose `&[f64]` / `&mut [f64]` (or integer equivalents) and return `Result`; no allocation hidden behind the interface unless declared.
