@@ -108,4 +108,4 @@ Purpose: record the owner's intended scope for languages, operating environments
 
 - Owner review of the branch, then the standards review.
 - Approval, merge and tag `standards-1.2.0.0`.
-- Portability transition (owner, 2026-12-02): OmniUnit and book-converter keep hand-written Zod tested against shared fixtures with JSON Schema as the source; new applications may use Ajv standalone. Row schemas stay Drizzle-sourced. Each records a migration item at next adoption. History & Prehistory and apple-music already use JSON Schema; Unicode Explorer has no Zod.
+- Portability transition (owner, 2026-12-02): OmniUnit and book-converter keep hand-written Zod tested against shared fixtures with JSON Schema as the source; new applications may use Ajv standalone. Row schemas stay Drizzle-sourced. Each records a migration item at next adoption. Cutover (owner, 2026-12-02, decision D3): new boundaries comply now; existing boundaries convert when their schema or contract next changes, or before a port begins; a migration item is a portability-section list entry, not a C-27 exception. History & Prehistory and apple-music already use JSON Schema; Unicode Explorer has no Zod.
