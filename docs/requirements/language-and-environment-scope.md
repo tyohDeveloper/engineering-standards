@@ -95,12 +95,13 @@ Purpose: record the owner's intended scope for languages, operating environments
 6. C and C++ safety (owner, 2026-12-02): a full component rule set, [memory-unsafe code](../../standards/components/memory-unsafe-code.md) (`MU-1`–`MU-19`), referencing SEI CERT C and C++, the C++ Core Guidelines, MISRA C:2025 and C++:2023, the OpenSSF compiler hardening guide, Clang sanitizers and libFuzzer, and CISA/NSA memory-safety guidance. Applies to C and C++ and to unsafe regions in every other language. Done on this branch as a draft. Adoption-record `memoryUnsafe` fields added to the template, the rule set and the validator, with tests.
 
 7. Expert systems (owner, 2026-12-02): a [stub](../../standards/components/expert-systems.md) only, with topics listed. Clara Rules is mentioned as the owner's last-known best fit, to be revisited (alternatives, maintenance, C-24) if an expert system is needed. The fuller Clara-specific draft is kept in history at commit `da2e25e`.
+8. Portability (owner request, 2026-12-02): [portability rules](../../standards/portability.md) drafted on this branch: design rules that apply now (declared scope, JSON Schema as the language-neutral schema source, shared conformance fixtures, portable core constructs, declared value semantics, neutral interchange formats, runtime differences confined to ports, dependency counterparts, stable identifiers) and a porting procedure (ADR first, one component at a time, equivalence gate with fixtures and differential tests, no data change in a language port, profile re-check, record updates, retirement).
 
 ## 4. Remaining work
 
 - Kotlin stub and profiles §3.1: name Android as the target; remove ChromeOS.
 - Component rule sets: hosted LLM services port.
-- Language and runtime portability: stated goal, procedure, language-neutral schema source, shared conformance fixtures.
+- Portability transition: existing applications with Zod-sourced schemas (PT-2) record a migration item at next adoption.
 - Native (non-web) VIEW rules and accessibility.
 - ADR-0002 and ADR-0003 status lines.
 - Validator: optional required-file entries for new bindings and components.
