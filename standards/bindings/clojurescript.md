@@ -18,6 +18,7 @@ Application code for HTML5 targets (single-file and hosted-web), alone or alongs
 - Failures as data across role boundaries (C-17).
 - Size: delivered bundle measured against the recorded baseline (C-21); the ClojureScript runtime is part of that baseline, not a per-library addition.
 - Artifact contract and single-file rules apply as for TypeScript (profiles §3.1).
+- Expert-system sessions are compiled at build time with `defsession`; no run-time rule loading ([expert-system rules](../components/expert-systems.md) ES-9).
 
 ## Rule matrix
 

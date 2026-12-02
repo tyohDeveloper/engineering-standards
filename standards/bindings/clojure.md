@@ -6,7 +6,7 @@ Class: `application`. Applicability follows the `application` column in [coding-
 
 ## Purpose
 
-JVM Clojure for backends and standard-OS applications (Windows, macOS, Linux), where immutable data and REPL development are the better fit. ClojureScript has its own [binding](clojurescript.md). Candidate library for expert-system components: [Clara Rules](https://github.com/oracle-samples/clara-rules).
+JVM Clojure for backends and standard-OS applications (Windows, macOS, Linux), where immutable data and REPL development are the better fit. ClojureScript has its own [binding](clojurescript.md). Expert-system components use [Clara Rules](https://github.com/oracle-samples/clara-rules) under the [expert-system rules](../components/expert-systems.md); the JVM may build sessions at run time from validated rule data (ES-9).
 
 ## Expected toolchain and mechanisms (proposed)
 
