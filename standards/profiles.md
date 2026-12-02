@@ -93,7 +93,7 @@ Multiple applications read one database that a single service owns and writes; c
 - Scoping filters are domain invariants in STATE or PURE and are unit-tested there. Database row-level security is mandatory for `hosted-durable` (§2.5) and unavailable in embedded engines; the application-layer invariant is what makes the code portable between the two.
 - `device-user`: a UUID created on first launch in the OS account's container.
 - `seeded-owner`: one owner row seeded at setup; no login UI. Requires the §2.5 access gate.
-- `authenticated`: login through a real session. Not required for any current application.
+- `authenticated`: login through a real session.
 - No uniqueness rule may assume a single user. No sharing or visibility features exist until an ADR adds them.
 
 ### 3.4 Editions

@@ -6,11 +6,11 @@ Visibility: public since 2026-10-30 (owner decision after release 1.0.0.0), per 
 
 ## Status and authority
 
-**Hub scaffold:** `0.1.0.0`, initial setup. **Imported standards baseline:** `2.2`, portable edition. These are separate identifiers; the hub version does not replace or increment the imported policy version.
+The tagged hub release is the authoritative statement of the standards from release 1.0.0.0 ([ADR-0004](docs/adr/0004-authority-transfer.md)); `main` between releases is proposed text, and branches are proposals. Within a release, the normative documents govern: the [coding core](standards/coding-core.md), [bindings](standards/bindings/), [delivery profiles](standards/profiles.md), [durable datastore classification](standards/durable-state-model.md), [artifact contract](standards/artifact-contract.md), and the sections of the pinned v2.2 baseline they cite by number. Orientation summaries (`standards/README.md`, `standards/architecture.md`, `standards/coding.md`) are navigation only. The `programming` wiki pages and the rest of the source snapshots are historical evidence. Released policy versions are listed in [releases/](releases/).
 
-The imported repository copies name the existing `programming` Project knowledge wiki as their authority. This repository is authoritative for its own scaffold, provenance, and maintenance records, but **does not yet supersede that wiki**. A documented owner decision and reconciliation of the companion wiki pages are prerequisites for transferring standards authority. See [authority and release governance](governance/authority-and-release.md) and [ADR-0001](docs/adr/0001-establish-standards-hub.md).
+Historical identifiers: hub scaffold `0.1.0.0` and imported baseline `2.2` (portable edition) are separate from the hub policy versions. See [authority and release governance](governance/authority-and-release.md).
 
-No application repository was changed by creating this hub. Registered adoptions are listed in [adoption/](adoption/README.md): `tyohDeveloper/apple-music` adopted policy 2.2 from source commit `f30e6e0` on 2026-10-19.
+No application repository was changed by creating this hub. Registered adoptions, with the policy version each application pins, are listed in [adoption/](adoption/README.md).
 
 ## Quickstart
 

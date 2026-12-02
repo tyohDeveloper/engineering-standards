@@ -1,15 +1,15 @@
 # Shared Standards Orientation
 
-These summaries are derived navigation aids, not newly approved policy. The unchanged v2.2 source snapshots and their stated source authority control if wording differs.
+This page is a navigation aid. Authority: the tagged hub release (ADR-0004). Where a summary here or in `architecture.md` or `coding.md` differs from a normative document, the normative document governs. Source snapshots are historical evidence, except for the baseline sections that normative documents cite by number.
 
 - [Architecture](architecture.md): roles, determinism, datastore ownership, authority.
 - [Coding](coding.md): decomposition, responsibility naming, testing, libraries, repository conventions.
 - [Source snapshots](../references/README.md): complete imported documents, including application-specific material.
-- [Coding core](coding-core.md) (proposed, ADR-0003): language-independent rules `C-1`–`C-29`, each with its check requirement.
-- [Bindings](bindings/): [TypeScript](bindings/typescript.md) (proposed, extracted from the baseline); draft stubs for [Rust](bindings/rust.md), [Swift](bindings/swift.md), [Kotlin](bindings/kotlin.md), [Clojure](bindings/clojure.md), [Python](bindings/python.md) and [SQL](bindings/sql.md). Bindings declare a language class (application, platform-shell, tooling, analysis, schema) that sets rule applicability.
+- [Coding core](coding-core.md) (normative from 1.0.0.0, ADR-0003): language-independent rules `C-1`–`C-49`, each with its check requirement.
+- [Bindings](bindings/): [TypeScript](bindings/typescript.md) (normative from 1.0.0.0, extracted from the baseline); draft stubs for [Rust](bindings/rust.md), [Swift](bindings/swift.md), [Kotlin](bindings/kotlin.md), [Clojure](bindings/clojure.md), [Python](bindings/python.md) and [SQL](bindings/sql.md). Bindings declare a language class (application, platform-shell, tooling, analysis, schema) that sets rule applicability.
 - [Artifact contract](artifact-contract.md) (accepted, imported from the companion page): single-file polyglot shape, six verification assertions, minifier configuration, test-ID manifest.
-- [Delivery profiles](profiles.md) (proposed, ADR-0002): six declared dimensions, state classes, value-bound rules, platform ports.
-- [Authority governance](../governance/authority-and-release.md): migration and release requirements.
+- [Delivery profiles](profiles.md) (normative from 1.0.0.0, ADR-0002): seven declared dimensions, state classes, value-bound rules, platform ports.
+- [Authority governance](../governance/authority-and-release.md): authority and release requirements.
 
 ## Durable datastore architecture
 
