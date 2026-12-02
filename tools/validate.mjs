@@ -139,6 +139,12 @@ function validateLocalization(loc, file) {
     }
   }
 }
+function stringsIn(value) {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(stringsIn);
+  if (value && typeof value === "object") return Object.values(value).flatMap(stringsIn);
+  return [];
+}
 function validateProfile(record, file) {
   const profile = record.profile;
   expect(profile && typeof profile === "object", `Missing profile: ${file}`);
@@ -160,6 +166,17 @@ function validateProfile(record, file) {
   }
   if (profile.packaging === "backend-service") {
     expect(profile.network === "required", `backend-service requires network "required": ${file}`);
+    expect(["authenticated", "seeded-owner"].includes(profile.identity),
+      `backend-service requires identity "authenticated" or "seeded-owner": ${file}`);
+  }
+  if (profile.packaging === "single-file") {
+    expect(profile.network === "none", `single-file requires network "none": ${file}`);
+    expect(["none", "blob-only"].includes(profile.store), `single-file allows store "none" or "blob-only": ${file}`);
+    expect(["none", "session", "browser-local"].includes(profile.state),
+      `single-file allows state "none", "session" or "browser-local": ${file}`);
+  }
+  if (["os-app", "os-tool"].includes(profile.packaging)) {
+    expect(profile.state !== "browser-local", `${profile.packaging} cannot declare state "browser-local": ${file}`);
   }
   validateLocalization(profile.localization, file);
   validateMemoryUnsafe(record.memoryUnsafe, file);
@@ -175,6 +192,7 @@ function validateProfile(record, file) {
   }
   expect(Array.isArray(record.bindings) && record.bindings.length > 0, `No bindings declared: ${file}`);
   for (const binding of record.bindings ?? []) {
+    expect(/^[a-z][a-z0-9]*$/.test(binding?.language ?? ""), `Invalid binding language "${binding?.language}": ${file}`);
     const bindingFile = path.join(root, "standards", "bindings", `${binding.language}.md`);
     expect(fs.existsSync(bindingFile), `No binding for language "${binding.language}": ${file}`);
     expect(bindingClasses.includes(binding.class), `Invalid binding class "${binding.class}": ${file}`);
@@ -195,6 +213,18 @@ for (const file of adoptionFiles) {
     expect(typeof record[key] === "string" && !record[key].includes("<"), `Incomplete ${key}: ${file}`);
   }
   expect(Array.isArray(record.checks) && record.checks.length > 0, `No enforcement mapping: ${file}`);
+  for (const [index, check] of (record.checks ?? []).entries()) {
+    expect(nonEmpty(check?.requirement), `checks[${index}] lacks requirement: ${file}`);
+    expect(["automated", "manual-review"].includes(check?.enforcement),
+      `checks[${index}] enforcement must be "automated" or "manual-review": ${file}`);
+    if (check?.enforcement === "automated") {
+      expect(nonEmpty(check?.command), `checks[${index}] automated without command: ${file}`);
+    }
+  }
+  for (const value of stringsIn(record)) {
+    expect(!/<[^<>]*>/.test(value), `Template placeholder "${value}": ${file}`);
+    expect(value === value.trim(), `Leading or trailing whitespace in "${value}": ${file}`);
+  }
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);
   if (record.schemaVersion === 2) validateProfile(record, file);
 }

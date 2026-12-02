@@ -16,7 +16,7 @@ The `packaging` dimension (ADR-0002) covers HTML5 delivery (`single-file`, `host
    - `backend-service`: network service with no user-facing interface, consumed through a versioned contract; `network = required`.
 2. Port defaults for the three values are added to profiles §3.6. The single SQL dialect rule (profiles §3.2) is unchanged.
 3. Named profiles `Desktop application`, `OS tool` and `Backend service` are added to profiles §4 as shorthands.
-4. The hub validator accepts the values, requires `profile.ui` for `os-app`, requires a `profile.privileges` list for `os-tool`, and requires `network = required` for `backend-service`.
+4. The hub validator accepts the values, requires `profile.ui` for `os-app`, requires a `profile.privileges` list for `os-tool`, rejects `state = browser-local` for `os-app` and `os-tool`, and requires `network = required` and `identity` of `authenticated` or `seeded-owner` for `backend-service`.
 5. `server-cluster` and `batch` remain reserved.
 
 ## Alternatives rejected and why

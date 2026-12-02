@@ -289,3 +289,44 @@ test("first-party C with language standard passes", (t) => {
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
+
+const baseProfile = { state: "none", packaging: "single-file", store: "none", identity: "none", network: "none",
+  compute: "interactive", localization: { scope: "none" }, ports: [] };
+const tupleCases = [
+  ["backend-service with identity none", { packaging: "backend-service", network: "required", identity: "none", state: "hosted-durable", store: "sql+json" }, /backend-service requires identity/],
+  ["backend-service with identity authenticated", { packaging: "backend-service", network: "required", identity: "authenticated", state: "hosted-durable", store: "sql+json" }, null],
+  ["single-file with network required", { network: "required" }, /single-file requires network/],
+  ["single-file with sql store", { state: "session", store: "sql+json" }, /single-file allows store/],
+  ["single-file with device-durable state", { state: "device-durable" }, /single-file allows state/],
+  ["single-file with session blob-only", { state: "session", store: "blob-only" }, null],
+  ["os-app with browser-local state", { packaging: "os-app", ui: "gtk", state: "browser-local" }, /cannot declare state "browser-local"/],
+  ["os-app with device-durable state", { packaging: "os-app", ui: "gtk", state: "device-durable", store: "sql+json" }, null],
+];
+for (const [name, change, failure] of tupleCases) {
+  test(`profile tuple: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ profile: { ...baseProfile, ...change } }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+const fieldCases = [
+  ["template placeholder", { approvedBy: "owner", applicationPullRequest: "<URL of the application adoption PR>" }, /Template placeholder/],
+  ["trailing whitespace", { approvedBy: "owner " }, /Leading or trailing whitespace/],
+  ["unknown binding language", { bindings: [{ language: "cobol", class: "application" }] }, /No binding for language "cobol"/],
+  ["path-like binding language", { bindings: [{ language: "../README", class: "application" }] }, /Invalid binding language/],
+  ["empty checks entry", { checks: [{}] }, /checks\[0\] lacks requirement/],
+  ["automated check without command", { checks: [{ requirement: "C-2", command: "", enforcement: "automated" }] }, /automated without command/],
+  ["manual-review check without command", { checks: [{ requirement: "C-27", command: "", enforcement: "manual-review" }] }, null],
+];
+for (const [name, change, failure] of fieldCases) {
+  test(`record field: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
