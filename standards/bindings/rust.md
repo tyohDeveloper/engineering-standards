@@ -54,6 +54,11 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 - **RS-4** Kernels expose `&[f64]` / `&mut [f64]` (or integer equivalents) and return `Result`; no allocation hidden behind the interface unless declared.
 - **RS-5** Numerical precision and determinism are declared in the kernel's doc comment and tested with fixed inputs.
 
+## Compute notes (proposed)
+
+- A portable WebGPU implementation (for example `wgpu`) is the default native `Compute` backend; vendor APIs are recorded substitutions ([compute components](../components/compute.md) CK-5).
+- Kernels follow RS-4 and RS-5 plus CK-3 and CK-4.
+
 ## Interoperability with the TypeScript binding
 
 - The WASM boundary is a port (C-4). TypeScript treats the kernel as PLATFORM-PURE; Rust treats the host as PLATFORM-AMBIENT.

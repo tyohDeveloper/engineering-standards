@@ -17,6 +17,11 @@ Build, packaging, release and data-preparation utilities. Not shipped to users. 
 - Reference data in files, not literals (C-14). UTC and UUIDs (C-16).
 - `pip-licenses` or equivalent inventory (C-26).
 
+## Compute notes
+
+- Neural training and data preparation run here or in a `python-analysis` binding; trained models leave as ONNX where supported, with hash and provenance metadata ([compute components](../components/compute.md) NN-2, NN-3, CK-7).
+- Training code is not shipped; inference in applications runs through the `Compute` port of an `application` binding.
+
 ## Shell scripts
 
 Shell is not a separate binding. It is permitted only as invocation glue: sequential commands, no branching, no data handling, no secrets handling. Anything beyond that is written in Python under this binding (ADR-0003 class boundary trigger).

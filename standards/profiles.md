@@ -118,6 +118,7 @@ Ports are typed interfaces with semantic names, not implementations. Core code (
 | `Secrets` | PLATFORM-AMBIENT | Get and set by name; never logged | None (no secrets in browser-only profiles) | OS keychain via the shell | Environment or KMS |
 | `Jobs` | PLATFORM-AMBIENT | Resumable from checkpoint; one run per scope; progress and cancellation | Web Worker | Web Worker or shell background task | Server worker |
 | `Identity` | PLATFORM-AMBIENT | Resolves current user identifier only | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, Better Auth with CASL (or casbin) authorization and argon2 hashing per the companion page's mandated bindings |
+| `Compute` | PLATFORM-AMBIENT | Selects and drives a compute backend for PURE kernels; fallback chain declared ([compute components](components/compute.md) CK-2, CK-6) | WebGPU, WebGL 2 fallback, CPU | As single-file / hosted-web inside the shell | CPU; recorded accelerator implementation |
 | Clock, identifiers | PLATFORM-PURE binding (§18) | UTC; UUID v7 | Mandated binding | Mandated binding | Mandated binding |
 
 Defaults for the ADR-0005 packaging values:
@@ -130,6 +131,7 @@ Defaults for the ADR-0005 packaging values:
 | `Secrets` | OS credential store (macOS Keychain, Windows Credential Manager, Linux Secret Service) | OS credential store or environment | Environment or KMS |
 | `Jobs` | Background threads or tasks with progress and cancellation | The process itself; daemons under the service manager | Server worker |
 | `Identity` | OS-account UUID (`device-user`) | None or `device-user` | Authenticated service or user credentials |
+| `Compute` | Native WebGPU implementation or Vulkan, CPU fallback | As `os-app` | CPU; recorded accelerator implementation |
 | Clock, identifiers | Mandated binding | Mandated binding | Mandated binding |
 
 An adoption record lists which ports the application uses and, where it departs from the default, the implementation chosen. Applications also commit three declaration files from the PLATFORM/MODEL/REMOTE companion page: `.architecture-bindings.json` (mandated bindings per target with integrity hashes), `datastore-ownership.json` (the MODEL or REMOTE owner of each store), and the PLATFORM-PURE allowlist (C-4, C-25).

@@ -28,7 +28,7 @@
       "locales": ["<supported locale codes, when scope includes language>"]
     },
     "ports": [
-      { "name": "<Store | Blobs | Files | Secrets | Jobs | Identity>", "implementation": "default" },
+      { "name": "<Store | Blobs | Files | Secrets | Jobs | Identity | Compute>", "implementation": "default" },
       { "name": "<port>", "implementation": "<non-default implementation>", "reason": "<why>" }
     ]
   },

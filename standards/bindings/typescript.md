@@ -60,6 +60,11 @@ Class: `application`.
 | C-49 | review-checked | PR checklist item; sources view renders citations |
 | C-42, C-43 | tool-checked | Formatting through `Intl` wrappers in PLATFORM-PURE with injected locale and numeral preference; `no-restricted-globals` on `navigator` in PURE; no numeral data in locale files (test) |
 
+## Compute notes
+
+- `Compute` port default: WebGPU (`navigator.gpu`) with WGSL shaders as data files, WebGL 2 fallback, CPU reference in PURE ([compute components](../components/compute.md)).
+- WASM kernels from Rust or C/C++ are reached through the WASM port with typed arrays (profiles §3.8).
+
 ## TypeScript-specific rules
 
 - **TS-1** No `any`; `unknown` at boundaries, narrowed by Zod.

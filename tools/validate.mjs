@@ -84,7 +84,7 @@ const profileDimensions = {
 };
 const reservedValues = { state: ["shared-data"], packaging: ["server-cluster", "batch"], compute: ["kernel"] };
 const bindingClasses = ["application", "platform-shell", "tooling", "analysis", "schema"];
-const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity"];
+const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity", "Compute"];
 const localizationScopes = ["language", "numeric", "datetime"];
 function validateLocalization(loc, file) {
   expect(loc && typeof loc === "object", `Missing profile.localization: ${file}`);
