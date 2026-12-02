@@ -18,6 +18,7 @@ Each `memoryUnsafe` entry in `STANDARDS-ADOPTION.json` (schema version 2) carrie
 | `isolationReason` | when `in-process` | Why in-process use is acceptable | MU-7 |
 | `source` | when `library` | Version and content hash, or lockfile entry | MU-15 |
 | `exception` | when `first-party` | `EXCEPTIONS.md` entry | MU-2 |
+| `standard` | when `first-party` and `language` is `c` or `cpp` | Language standard, for example `c17` or `c++20` | MU-8 |
 | `reviewPaths` | always | Paths labeled for review | MU-18 |
 
 ## Scope
@@ -42,7 +43,7 @@ Each `memoryUnsafe` entry in `STANDARDS-ADOPTION.json` (schema version 2) carrie
 
 These rules apply to first-party C and C++, including boundary adapters written in C or C++.
 
-**MU-8 Language level is pinned.** C17 or later; C++17 or later. The standard version is set in the build and recorded in the adoption record. Check: build configuration.
+**MU-8 Language level is pinned.** C17 or later; C++17 or later. The standard version is set in the build and recorded as `memoryUnsafe[].standard` (for example `c17`, `c++20`). Check: the hub validator requires the field on first-party C and C++ entries; the build configuration is checked by review.
 
 **MU-9 Guideline baselines.** First-party code conforms to the rules (not the recommendations) of the [SEI CERT C Coding Standard](https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/) or the [SEI CERT C++ Coding Standard](https://cmu-sei.github.io/secure-coding-standards/sei-cert-cpp-coding-standard/). C++ code also follows the bounds, type and lifetime sections of the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). [MISRA C:2025 and MISRA C++:2023](https://misra.org.uk/) are referenced for any component an application declares safety-critical. A rule that is not checked by a tool is listed in a named lint plan (C-19). Check: clang-tidy `cert-*`, `cppcoreguidelines-*`, `bugprone-*`, `clang-analyzer-*` in CI; review for the remainder.
 

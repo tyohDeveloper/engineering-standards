@@ -114,6 +114,10 @@ function validateMemoryUnsafe(entries, file) {
     }
     if (entry?.kind === "first-party") {
       expect(nonEmpty(entry?.exception), `memoryUnsafe "${name}" first-party lacks exception (MU-2): ${file}`);
+      if (["c", "cpp"].includes(entry?.language)) {
+        expect(/^(c|c\+\+)\d{2}$/.test(entry?.standard ?? ""),
+          `memoryUnsafe "${name}" first-party lacks language standard such as c17 or c++20 (MU-8): ${file}`);
+      }
     }
     expect(Array.isArray(entry?.reviewPaths) && entry.reviewPaths.length > 0,
       `memoryUnsafe "${name}" lacks reviewPaths (MU-18): ${file}`);
@@ -149,6 +153,10 @@ function validateProfile(record, file) {
   }
   if (profile.packaging === "os-app") {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
+  }
+  if (profile.packaging === "os-tool") {
+    expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
+      `os-tool requires profile.privileges (list; empty means none beyond the invoking user): ${file}`);
   }
   if (profile.packaging === "backend-service") {
     expect(profile.network === "required", `backend-service requires network "required": ${file}`);

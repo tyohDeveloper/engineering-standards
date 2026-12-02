@@ -249,3 +249,43 @@ test("library memoryUnsafe without pinned source fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /lacks pinned source/);
 });
+
+test("os-tool without privileges list fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "none", packaging: "os-tool", store: "none", identity: "none", network: "none",
+      compute: "interactive", localization: { scope: "none" }, ports: [] },
+    bindings: [{ language: "rust", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /os-tool requires profile\.privileges/);
+});
+
+test("os-tool with empty privileges list passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "none", packaging: "os-tool", store: "none", identity: "none", network: "none",
+      compute: "interactive", localization: { scope: "none" }, ports: [], privileges: [] },
+    bindings: [{ language: "rust", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("first-party C without language standard fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, exception: "EXC-0001" })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /lacks language standard/);
+});
+
+test("first-party C with language standard passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, exception: "EXC-0001", standard: "c17" })] }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
