@@ -39,8 +39,8 @@ Purpose: record the owner's intended scope for languages, operating environments
 
 - Renderers, a generic term covering graphics, vector code and neural processing.
 - Expert systems (unlikely). Candidate library: [Clara Rules](https://github.com/oracle-samples/clara-rules) (Clojure and ClojureScript, Apache-2.0).
-- Applications that use Perplexity as a backend tool.
-- LLM-style coding (scope to be defined; see §3).
+- Neural programming: the neural-network techniques LLMs are built on (model definition, training, inference), independent of any specific LLM. Overlaps with neural processing under renderers.
+- Hosted LLM services as backend tools. Provider likelihood: Perplexity first; Anthropic, OpenAI and others possible; Amazon low; xAI and Meta extremely unlikely.
 
 ### 1.6 Principles
 
@@ -73,8 +73,8 @@ Purpose: record the owner's intended scope for languages, operating environments
 | Runtime portability | Ports with per-packaging defaults; one SQL dialect; editions are separate MODELs | Moves to and from standard-OS applications not covered |
 | Renderers (graphics, vector, neural) | `compute = kernel` reserved; Rust RS-4/RS-5 typed-array kernels; SVG as VIEW assets | No role or rules for GPU/canvas renderers, shader code, SIMD/vector math, or neural inference; no floating-point tolerance rule for non-bit-identical results |
 | Expert systems | None | Rule bases as DATA (C-14, C-45) versus code; rule-engine determinism and testing |
-| Perplexity / LLM services as backend | None | Port for model calls; non-deterministic output versus C-23; recorded fixtures for tests; output validation (C-15); cost and rate limits; data-sent policy; citation handling (C-49) |
-| LLM-style coding | `AGENTS.md` templates; C-28 agent-file style | Scope undefined (§3) |
+| Neural programming | None | Binding or component rules for model definition, training and inference: model and weight artifacts as versioned, hashed DATA with provenance; seeded, reproducible training; inference determinism and numeric tolerance; inference as a port so a model can move between runtimes (for example ONNX, Core ML, WebGPU, native); weight licensing under C-26 |
+| Hosted LLM services as backend | None | Provider-neutral port for model calls with one adapter per provider, so changing provider is a recorded port substitution (profiles §3.6), not a code change; Perplexity as the first adapter; non-deterministic output versus C-23; recorded fixtures for tests; output validation (C-15); cost and rate limits; data-sent policy; citation handling (C-49); keys through the `Secrets` port (C-31) |
 | ADR status lines | ADR-0002 and ADR-0003 still say "not yet part of a normative policy release" | Stale since 1.0.0.0 |
 
 ### 2.1 C / C++ safety outline (proposed starting point)
@@ -86,7 +86,7 @@ Purpose: record the owner's intended scope for languages, operating environments
 
 ## 3. Open questions
 
-1. LLM-style coding: rules for code written by LLM agents, prompts and agent instructions as versioned source, application code that calls LLMs, or a combination.
+1. Neural programming: a component rule set under the core, a new binding class, or rules within each language binding used (for example Python for training, Rust or TypeScript for inference).
 2. Size: keep the × 1.05 regression check as a reviewed re-baseline gate and make absolute ceilings guidance, or make both guidance.
 3. Packaging: new value names for standard-OS applications, CLIs/daemons and backend services, or removal of the `server-cluster`/`batch` reservations.
 4. Clojure: one binding with JVM and ClojureScript sections, or two bindings.
