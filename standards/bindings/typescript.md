@@ -32,8 +32,8 @@ Class: `application`.
 | C-11 | tool-checked | `max-lines-per-function: 20` on exported functions (baseline §3.1 counting), `max-params: 4` |
 | C-12 | tool-checked | `max-lines` per role via ESLint overrides: PURE-CORE 100, PURE 150, STATE 150, CONTROLLER 150, PLATFORM-PURE 100, PLATFORM-AMBIENT/MODEL/REMOTE 150, VIEW 250 with an 80-line markup cap (core page, 2026-10-27); generated data exempt |
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
-| C-14 | tool-checked | Zod schemas in `data/schemas/`; build script validates `data/**/*.json` |
-| C-15 | tool-checked | Every port method parses with Zod; `schemaVersion` literal in every document schema |
+| C-14 | tool-checked | Schemas in `data/schemas/`; build script validates `data/**/*.json` with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone) |
+| C-15 | tool-checked | Every port method parses with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone; Drizzle-generated validators for rows); `schemaVersion` literal in every document schema |
 | C-16 | tool-checked | Mandated bindings per `.architecture-bindings.json` (date-time library, `uuid` v7); `no-restricted-globals` on `Date` outside PLATFORM-PURE |
 | C-17 | tool-checked | `Result<T, E>` type from a responsibility-named result module; `@typescript-eslint/only-throw-error`; `no-throw-literal`; throwing allowed only inside PLATFORM-AMBIENT adapters and the entry point |
 | C-18 | tool-checked | `data-testid` naming rule; tests use `getByTestId` only |
@@ -67,7 +67,7 @@ Class: `application`.
 
 ## TypeScript-specific rules
 
-- **TS-1** No `any`; `unknown` at boundaries, narrowed by Zod.
+- **TS-1** No `any`; `unknown` at boundaries, narrowed by the boundary validator declared for that boundary (Zod by default, or Ajv standalone or a Drizzle-generated validator as the Schema line above allows).
 - **TS-2** No enums; use string-literal unions or `as const` objects.
 - **TS-3** No namespaces, no `export default`.
 - **TS-4** ESM only; `verbatimModuleSyntax` with explicit `type` imports.
