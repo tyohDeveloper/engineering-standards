@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Draft 1.2.0.0 on branch `proposal/language-and-environment-scope`: language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility; see the [draft release note](releases/1.2.0.0.md).
+- Draft 1.2.0.0 on branch `proposal/language-and-environment-scope`: language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility, plus approved-release pinning and binding promotion; see the [draft release note](releases/1.2.0.0.md).
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
