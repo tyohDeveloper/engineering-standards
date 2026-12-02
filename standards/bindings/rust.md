@@ -1,6 +1,6 @@
 # Rust Binding (Draft Stub)
 
-Status: Draft stub (ADR-0003). Not normative. Becomes a proposed binding when the first Rust component (Tauri shell backend or `compute = kernel` module) is adopted. Entries marked "proposed" are starting points, not decisions.
+Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations. Entries marked "proposed" are starting points, not decisions.
 
 Class: `application`, `platform-shell` (Tauri backend crates follow the platform-shell applicability column).
 

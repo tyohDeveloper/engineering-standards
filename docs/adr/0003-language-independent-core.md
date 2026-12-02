@@ -30,7 +30,7 @@ The expected language set is wider than TypeScript and Rust. Rust is likely for 
 2. Core rules are numbered `C-n` and stable. Binding entries reference core rule numbers. A binding may add language-specific rules numbered `<lang>-n` but may not weaken a core rule; weakening is an exception under baseline §11.
 3. A binding is one of: `enforced-by-language`, `tool-checked`, `review-checked`, or `not-applicable` (with reason) for each core rule.
 4. Applications declare the bindings they adopt in `STANDARDS-ADOPTION.json` as `bindings: [{ "language", "class" }]`. A language used in two classes appears twice. The validator checks that the binding file declares the class.
-5. The TypeScript binding is extracted from the baseline without changing meaning. Rust, Swift, Kotlin, Clojure, ClojureScript, Python and SQL bindings are draft stubs that become normative when the first component in that language is adopted, not before. Every binding stub declares its class and the applicability table above fixes its minimum obligations in the meantime.
+5. The TypeScript binding is extracted from the baseline without changing meaning. Rust, Swift, Kotlin, Clojure, ClojureScript, Python and SQL bindings are draft stubs that become normative when the first component in that language is adopted, not before. Every binding stub declares its class and the applicability table above fixes its minimum obligations in the meantime. (Clarified in release 1.2.0.0: "become normative" means promotion by an owner-approved release after the first adoption for code, per [binding promotion](../../governance/authority-and-release.md#binding-promotion).)
 6. `standards/coding.md` remains the orientation summary and points to the core and bindings.
 
 ## Alternatives rejected and why

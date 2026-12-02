@@ -1,6 +1,6 @@
 # SQL Binding (Draft Stub)
 
-Status: Draft stub (ADR-0003). Not normative. Becomes a proposed binding when adopted by the first application with `store` other than `none` at adoption schema version 2.
+Status: Draft stub (ADR-0003), declared by `apple-music` and `book-converter` (class `schema`) and awaiting promotion. Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations.
 
 Class: `schema`. Applicability follows the `schema` column in [coding-core.md](../coding-core.md).
 

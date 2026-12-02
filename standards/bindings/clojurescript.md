@@ -1,6 +1,6 @@
 # ClojureScript Binding (Draft Stub)
 
-Status: Draft stub. Not normative. Becomes a proposed binding when the first ClojureScript component is adopted. Split from the [Clojure binding](clojure.md), which now covers the JVM only.
+Status: Draft stub. Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations. Split from the [Clojure binding](clojure.md), which now covers the JVM only.
 
 Class: `application`.
 

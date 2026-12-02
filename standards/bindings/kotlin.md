@@ -1,6 +1,6 @@
 # Kotlin Binding (Draft Stub)
 
-Status: Draft stub (ADR-0003). Not normative. Becomes a proposed binding when the first component in this language is adopted.
+Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations.
 
 Class: `platform-shell`. Applicability follows the `platform-shell` column in [coding-core.md](../coding-core.md); the rule matrix below is to be completed at that time.
 
