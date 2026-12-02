@@ -32,12 +32,12 @@ Data survives reloads, navigation between pages of the same application, and swi
 
 Rules:
 - A session identifier is held in tab-scoped storage (`sessionStorage` or shell equivalent). Session data is held in origin storage (IndexedDB or OPFS) or the shell's temporary directory, keyed by that identifier.
-- On launch without a session identifier, the application creates one and deletes all other sessions' data.
+- On launch without a session identifier, the application creates one. It then deletes the data of other sessions that have ended: a session has ended when its writer lock is not held and its last recorded activity is older than a reclaim delay declared by the application (default 60 seconds), or when its idle limit has passed. Each session records its last activity time with its data. A session whose writer lock is held is never deleted.
 - One writer per session, enforced with an exclusive lock (Web Locks API or shell equivalent). A second window on the same session is read-only with a visible notice.
 - Platforms that kill suspended processes (iOS) are documented as ending the session only by the end action or idle limit, not by process death.
 - Warn before close while unsaved output exists.
 
-Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab.
+Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab, and a fresh tab, window or second instance opened while another session is live (the live session's data survives, including across its own reload), and a later launch after a session closed (the closed session's data is removed).
 
 ### 2.3 `browser-local`
 Data persists in origin storage under browser eviction rules. The application requests persistence (`navigator.storage.persist()`), ships export and import from the first release, and states in its README that the browser may evict data. Pages opened from `file://` are out of scope for this class because origin handling is inconsistent across browsers.
@@ -56,7 +56,7 @@ Verification per release: data survives application update, OS restart, and an O
 Data persists in server Postgres under the operator's backups.
 
 Rules:
-- Scheduled logical backups or provider backups with a tested restore.
+- Scheduled logical backups or provider backups with a tested restore. Backups and the tested restore cover every authoritative store, including `Blobs`; the restore test verifies that restored rows reference blobs that are present.
 - Migrations with rollback blocks per the baseline; timestamp-prefixed names; one migration per commit; never edit an applied migration; applied automatically before the application accepts traffic.
 - Row-level security on every user-owned table is mandatory for this class (companion page `coding-standards-hosted-postgres`, confirmed). The application-layer scoping invariant (§3.3, C-10) is additionally required so the same code is correct in classes where RLS is unavailable.
 - Environment separation: distinct databases and secret sets for development, test and production; a committed `.env.example`; a seed script for the owner and an empty store.
@@ -97,7 +97,7 @@ Multiple applications read one database that a single service owns and writes; c
 - Scoping filters are domain invariants in STATE or PURE and are unit-tested there. Database row-level security is mandatory for `hosted-durable` (§2.5) and unavailable in embedded engines; the application-layer invariant is what makes the code portable between the two.
 - `device-user`: a UUID created on first launch in the OS account's container.
 - `seeded-owner`: one owner row seeded at setup; no login UI. Requires the §2.5 access gate.
-- `authenticated`: login through a real session. Not required for any current application.
+- `authenticated`: login through a real session.
 - No uniqueness rule may assume a single user. No sharing or visibility features exist until an ADR adds them.
 
 ### 3.4 Editions

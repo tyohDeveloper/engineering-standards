@@ -2,13 +2,11 @@
 
 ## Present authority
 
-The imported v2.2 repository copies explicitly identify the `programming` Project wiki as canonical and instruct changes there before propagation. Their exact statements are preserved in [source snapshots](../references/README.md).
+From release 1.0.0.0 this repository is the sole source of truth for the standards ([ADR-0004](../docs/adr/0004-authority-transfer.md)). A tagged release commit is the authoritative statement; `main` between releases is proposed text. The `programming` wiki pages are superseded pointers, kept as historical evidence in [source snapshots](../references/README.md); their "wiki wins" statements no longer apply. An application that has not adopted a hub release is governed by its own pinned copy until it adopts.
 
-This new GitHub repository is the versioned home of the hub scaffold and migration work. Its creation is not permission to silently overrule the existing wiki, distribute revised policy, or update application code.
+## Migration decision (completed at 1.0.0.0)
 
-## Migration decision
-
-Before a new normative hub release:
+These prerequisites were completed for the authority transfer and are kept as the record of what it required:
 
 - Export and reconcile the core and companion wiki pages, per the [reconciliation checklist](wiki-reconciliation.md).
 - Compare copies and separate genuinely shared policy from application path mappings and target-specific extensions.
@@ -31,4 +29,4 @@ Before a new normative hub release:
 
 Applications pin an approved policy release and immutable source commit. They keep their own architecture, mapping, exceptions, and CI commands. A standards update is a deliberate reviewed adoption change, normally isolated from unrelated application changes.
 
-The initial scaffold does not create adoption records, invite collaborators, configure branch protection, publish public resources, or modify existing application repositories.
+The initial scaffold did not create adoption records, invite collaborators, configure branch protection, publish public resources, or modify existing application repositories.

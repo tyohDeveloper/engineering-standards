@@ -1,12 +1,12 @@
 # Shared Standards Orientation
 
-These summaries are derived navigation aids, not newly approved policy. The unchanged v2.2 source snapshots and their stated source authority control if wording differs.
+This page is a navigation aid. Authority: the tagged hub release (ADR-0004). Where a summary here or in `architecture.md` or `coding.md` differs from a normative document, the normative document governs. Source snapshots are historical evidence, except for the baseline sections that normative documents cite by number.
 
 - [Architecture](architecture.md): roles, determinism, datastore ownership, authority.
 - [Coding](coding.md): decomposition, responsibility naming, testing, libraries, repository conventions.
 - [Source snapshots](../references/README.md): complete imported documents, including application-specific material.
-- [Coding core](coding-core.md) (proposed, ADR-0003): language-independent rules `C-1`–`C-29`, each with its check requirement.
-- [Bindings](bindings/): [TypeScript](bindings/typescript.md) (proposed, extracted from the baseline); draft stubs for [Rust](bindings/rust.md), [Swift](bindings/swift.md), [Kotlin](bindings/kotlin.md), [Clojure](bindings/clojure.md) (JVM), [ClojureScript](bindings/clojurescript.md), [Java](bindings/java.md), [Haskell](bindings/haskell.md), [C](bindings/c.md), [C++](bindings/cpp.md), [Python](bindings/python.md), [R](bindings/r.md) and [SQL](bindings/sql.md). Bindings declare a language class (application, platform-shell, tooling, analysis, schema) that sets rule applicability.
+- [Coding core](coding-core.md) (normative from 1.0.0.0, ADR-0003): language-independent rules `C-1`–`C-49`, each with its check requirement.
+- [Bindings](bindings/): [TypeScript](bindings/typescript.md) (normative from 1.0.0.0, extracted from the baseline); draft stubs for [Rust](bindings/rust.md), [Swift](bindings/swift.md), [Kotlin](bindings/kotlin.md), [Clojure](bindings/clojure.md) (JVM), [ClojureScript](bindings/clojurescript.md), [Java](bindings/java.md), [Haskell](bindings/haskell.md), [C](bindings/c.md), [C++](bindings/cpp.md), [Python](bindings/python.md), [R](bindings/r.md) and [SQL](bindings/sql.md). Bindings declare a language class (application, platform-shell, tooling, analysis, schema) that sets rule applicability.
 - [Memory-unsafe code](components/memory-unsafe-code.md) (draft): component rules `MU-1`–`MU-19` for C, C++ and unsafe regions in other languages, applied by every binding that crosses into native code.
 - [Compute and rendering components](components/compute.md) (draft): shared rules `CK-1`–`CK-11` for neural networks, graphics, vector compute and tuple processing, with sections `NN`, `GR`, `VC`, `TP`; open standards preferred.
 - [Expert-system components](components/expert-systems.md) (draft stub): written when an expert system is needed; Clara Rules named as a candidate to revisit.
@@ -14,8 +14,8 @@ These summaries are derived navigation aids, not newly approved policy. The unch
 - [Hosted LLM services](components/llm-services.md) (draft): rules `LM-1`–`LM-14` for the provider-neutral `LanguageModel` port; Perplexity first.
 - [Views and accessibility](views-and-accessibility.md) (draft): view rules `VW-1`–`VW-6` for web and native interfaces and accessibility rules `AX-1`–`AX-10`, targeting WCAG 2.2 AA.
 - [Artifact contract](artifact-contract.md) (accepted, imported from the companion page): single-file polyglot shape, six verification assertions, minifier configuration, test-ID manifest.
-- [Delivery profiles](profiles.md) (proposed, ADR-0002): six declared dimensions, state classes, value-bound rules, platform ports.
-- [Authority governance](../governance/authority-and-release.md): migration and release requirements.
+- [Delivery profiles](profiles.md) (normative from 1.0.0.0, ADR-0002): seven declared dimensions, state classes, value-bound rules, platform ports.
+- [Authority governance](../governance/authority-and-release.md): authority and release requirements.
 
 ## Durable datastore architecture
 
