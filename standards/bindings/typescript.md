@@ -10,7 +10,7 @@ Class: `application`.
 - Lint: ESLint flat config with `typescript-eslint` (strict-type-checked), an import-boundary plugin (`eslint-plugin-boundaries` or `eslint-plugin-import` with zones), `eslint-plugin-unicorn` selected rules.
 - Format: Prettier, default configuration unless the application records otherwise.
 - Tests: Vitest; `@testing-library/dom` for VIEW tests.
-- Schema: Zod at ports (C-15) and for data files (C-14). Where [portability](../portability.md) PT-2 applies, Zod schemas are generated from the JSON Schema source or tested against it.
+- Schema: Zod at ports (C-15) and for data files (C-14). Where [portability](../portability.md) PT-2 applies, JSON Schema is the source and Zod schemas are kept by hand and tested against shared fixtures, or Ajv standalone validators are used; Zod 4 runs `jitless` under the single-file CSP. Database row validators stay generated from the Drizzle schema.
 - Dead code: `knip`.
 - Size: `size-limit` or an equivalent gzip check (C-21).
 - Licenses: `license-checker-rseidelsohn` or equivalent inventory (C-26).

@@ -108,4 +108,4 @@ Purpose: record the owner's intended scope for languages, operating environments
 
 - Owner review of the branch, then the standards review.
 - Approval, merge and tag `standards-1.2.0.0`.
-- Portability transition: existing applications with Zod-sourced schemas (PT-2) record a migration item at next adoption.
+- Portability transition (owner, 2026-12-02): OmniUnit and book-converter keep hand-written Zod tested against shared fixtures with JSON Schema as the source; new applications may use Ajv standalone. Row schemas stay Drizzle-sourced. Each records a migration item at next adoption. History & Prehistory and apple-music already use JSON Schema; Unicode Explorer has no Zod.
