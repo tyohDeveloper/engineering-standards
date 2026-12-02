@@ -41,16 +41,23 @@ Verification: a manual procedure covering reload, page navigation, app switch, w
 
 #### 2.2.1 Equivalents for `os-app` and `os-tool`
 
-The §2.2 guarantee and cleanup rule apply unchanged; these are the mechanisms that stand in for tabs, `sessionStorage` and Web Locks outside a browser.
+The §2.2 guarantee applies unchanged, and its cleanup rule applies with the distinction between `transient` and `retained` sessions below; these are the mechanisms that stand in for tabs, `sessionStorage` and Web Locks outside a browser.
 
 - **Session scope.** `os-app`: one session per application window, or per process for a single-window application. `os-tool`: one session per invocation, unless the tool offers a named session (for example `--session <id>`) that spans invocations; a daemon's session lasts for its process unless it declares otherwise.
 - **Identifier.** Generated at session start and held in process memory. An `os-app` that restores windows after its own restart stores the identifier with its window state; a named `os-tool` session takes it from the caller.
-- **Data.** A `sessions/<identifier>/` directory under the per-user OS data location (§3.1), on a local filesystem. The directory holds the session data and a last-activity time, updated on every write.
+- **Data.** A `sessions/<identifier>/` directory under the per-user OS data location (§3.1), on a local filesystem. The directory holds the session data, a last-activity time updated on every write, and the session kind:
+  - `transient`: an unnamed `os-tool` invocation, a daemon's process session, or an `os-app` window that is not restored after restart;
+  - `retained`: a named `os-tool` session, or an `os-app` window session kept so it can be restored after a restart or crash.
+- **Start order.** A new session creates its directory, takes its writer lock, and only then writes its kind and first activity time. A directory with no recorded kind or activity time (a session still starting, or one that crashed while starting) is treated as `retained`, with the directory's creation or modification time as its last activity.
 - **Writer lock.** An exclusive, non-blocking OS file lock on a lock file inside the session directory (`flock` or `fcntl` on macOS and Linux, `LockFileEx` on Windows), held for the life of the session. The OS releases it when the process exits, so a crashed session becomes reclaimable. A second process on the same session (a second window restoring it, or a second invocation of a named session) is read-only with a visible notice or message, or exits with a documented status.
-- **Cleanup.** At session start, for each other session directory: take its lock without waiting; if the lock is taken and the last activity is older than the reclaim delay, or the idle limit has passed, delete the directory while holding the lock; otherwise leave it. A directory whose lock cannot be taken is never deleted.
-- **End.** Closing an `os-app` window or quitting, after the unsaved-output warning, deletes that session's directory. An `os-tool` invocation deletes its session directory on normal exit; a named session ends by an explicit end command or its idle limit. After a crash, the next session start reclaims the directory under the cleanup rule.
+- **Cleanup.** At session start, for each other session directory, take its lock without waiting. A directory whose lock cannot be taken is never deleted. With the lock taken:
+  - `transient`: delete the directory if its last activity is older than the reclaim delay, or its idle limit has passed;
+  - `retained`: delete the directory only if its idle limit has passed; the reclaim delay never applies.
 
-Verification adds, for `os-app` and `os-tool`: two concurrent instances, neither of which deletes the other's data; a forced kill followed, after the reclaim delay, by a new instance that reclaims the killed session; a clean close that removes its own data; and, for named sessions, a second invocation that is read-only or exits as documented.
+  Otherwise release the lock and leave the directory.
+- **End.** Closing an `os-app` window, after the unsaved-output warning, deletes that session's directory. Quitting deletes the directories of `transient` window sessions; an application that restores windows keeps the `retained` sessions of the windows it will restore. An unnamed `os-tool` invocation deletes its session directory on normal exit; a named session ends only by an explicit end command or its idle limit. After a crash, a `transient` session is reclaimed by the next session start under the cleanup rule; a `retained` session is kept for restore until its idle limit.
+
+Verification adds, for `os-app` and `os-tool`: two concurrent instances, neither of which deletes the other's data; a forced kill of a `transient` session followed, after the reclaim delay, by a new instance that reclaims it; a clean close that removes its own data; for named sessions, a second invocation that is read-only or exits as documented, an idle named session that survives other invocations past the reclaim delay, and one that is reclaimed after its idle limit; for `os-app` window restore, a window session killed and restored after the reclaim delay with its data intact; and a session directory with no recorded kind that is not deleted before its idle limit.
 
 ### 2.3 `browser-local`
 Data persists in origin storage under browser eviction rules. The application requests persistence (`navigator.storage.persist()`), ships export and import from the first release, and states in its README that the browser may evict data. Pages opened from `file://` are out of scope for this class because origin handling is inconsistent across browsers.
