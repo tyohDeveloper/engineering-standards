@@ -83,7 +83,7 @@ Check: review checklist; the application renders every citation where it has a s
 
 ## E. Interface identifiers
 
-**C-18 Stable UI-object identifiers.** Every interactive or tested element carries a stable identifier following baseline §4; identifiers are referenced from tests by name, never by structure.
+**C-18 Stable UI-object identifiers.** Every interactive or tested element carries a stable identifier following baseline §4; identifiers are referenced from tests by name, never by structure. Platform mapping and accessibility rules: [views and accessibility](views-and-accessibility.md).
 Check: tool-checked in tests.
 
 ## F. Enforcement

@@ -12,6 +12,7 @@ These summaries are derived navigation aids, not newly approved policy. The unch
 - [Expert-system components](components/expert-systems.md) (draft stub): written when an expert system is needed; Clara Rules named as a candidate to revisit.
 - [Portability](portability.md) (draft): rules `PT-1`–`PT-16` for moving between languages and runtimes: language-neutral schemas, shared conformance fixtures, declared value semantics, and a porting procedure with an equivalence gate.
 - [Hosted LLM services](components/llm-services.md) (draft): rules `LM-1`–`LM-14` for the provider-neutral `LanguageModel` port; Perplexity first.
+- [Views and accessibility](views-and-accessibility.md) (draft): view rules `VW-1`–`VW-6` for web and native interfaces and accessibility rules `AX-1`–`AX-10`, targeting WCAG 2.2 AA.
 - [Artifact contract](artifact-contract.md) (accepted, imported from the companion page): single-file polyglot shape, six verification assertions, minifier configuration, test-ID manifest.
 - [Delivery profiles](profiles.md) (proposed, ADR-0002): six declared dimensions, state classes, value-bound rules, platform ports.
 - [Authority governance](../governance/authority-and-release.md): migration and release requirements.
