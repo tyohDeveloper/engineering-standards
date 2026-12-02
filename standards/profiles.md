@@ -32,12 +32,12 @@ Data survives reloads, navigation between pages of the same application, and swi
 
 Rules:
 - A session identifier is held in tab-scoped storage (`sessionStorage` or shell equivalent). Session data is held in origin storage (IndexedDB or OPFS) or the shell's temporary directory, keyed by that identifier.
-- On launch without a session identifier, the application creates one and deletes all other sessions' data.
+- On launch without a session identifier, the application creates one. It then deletes the data of other sessions that have ended: a session has ended when its writer lock is not held and its last recorded activity is older than a reclaim delay declared by the application (default 60 seconds), or when its idle limit has passed. Each session records its last activity time with its data. A session whose writer lock is held is never deleted.
 - One writer per session, enforced with an exclusive lock (Web Locks API or shell equivalent). A second window on the same session is read-only with a visible notice.
 - Platforms that kill suspended processes (iOS) are documented as ending the session only by the end action or idle limit, not by process death.
 - Warn before close while unsaved output exists.
 
-Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab.
+Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab, and a fresh tab, window or second instance opened while another session is live (the live session's data survives, including across its own reload), and a later launch after a session closed (the closed session's data is removed).
 
 ### 2.3 `browser-local`
 Data persists in origin storage under browser eviction rules. The application requests persistence (`navigator.storage.persist()`), ships export and import from the first release, and states in its README that the browser may evict data. Pages opened from `file://` are out of scope for this class because origin handling is inconsistent across browsers.
