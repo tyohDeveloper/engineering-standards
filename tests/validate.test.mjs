@@ -279,7 +279,7 @@ test("first-party C without language standard fails", (t) => {
     memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, exception: "EXC-0001" })] }));
   const result = run(directory);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /lacks language standard/);
+  assert.match(result.stderr, /needs a supported c standard/);
 });
 
 test("first-party C with language standard passes", (t) => {
@@ -299,7 +299,7 @@ const tupleCases = [
   ["single-file with sql store", { state: "session", store: "sql+json" }, /single-file allows store/],
   ["single-file with device-durable state", { state: "device-durable" }, /single-file allows state/],
   ["single-file with session blob-only", { state: "session", store: "blob-only" }, null],
-  ["os-app with browser-local state", { packaging: "os-app", ui: "gtk", state: "browser-local" }, /cannot declare state "browser-local"/],
+  ["os-app with browser-local state", { packaging: "os-app", ui: "gtk", state: "browser-local" }, /os-app allows state/],
   ["os-app with device-durable state", { packaging: "os-app", ui: "gtk", state: "device-durable", store: "sql+json" }, null],
 ];
 for (const [name, change, failure] of tupleCases) {
@@ -363,6 +363,30 @@ for (const [name, bindings, failure] of [
   test(`binding class: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
     fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ bindings }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+const fp = { kind: "first-party", source: undefined, exception: "EXC-0001" };
+const r7Cases = [
+  ["text containing generics", { checks: [{ requirement: "TS-1 Result<T, E> at ports", command: "npm run lint", enforcement: "automated" }] }, null],
+  ["whole-string placeholder", { applicationPullRequest: "<URL of the application adoption PR>" }, /Template placeholder/],
+  ["empty approvedBy", { approvedBy: "" }, /Incomplete approvedBy/],
+  ["sourceTag mismatch", { sourceTag: "standards-1.0.1.0" }, /does not match policyVersion/],
+  ["sourceTag match", { sourceTag: "standards-1.1.1.0" }, null],
+  ["first-party C c99", { memoryUnsafe: [unsafeEntry({ ...fp, standard: "c99" })] }, /needs a supported c standard/],
+  ["first-party C c++20", { memoryUnsafe: [unsafeEntry({ ...fp, standard: "c++20" })] }, /needs a supported c standard/],
+  ["first-party C gnu17", { memoryUnsafe: [unsafeEntry({ ...fp, standard: "gnu17" })] }, null],
+  ["memoryUnsafe language cobol", { memoryUnsafe: [unsafeEntry({ language: "cobol" })] }, /language "cobol" has no binding/],
+  ["memoryUnsafe empty reviewPaths item", { memoryUnsafe: [unsafeEntry({ reviewPaths: [""] })] }, /lacks reviewPaths/],
+  ["os-tool hosted-durable", { profile: { ...baseProfile, packaging: "os-tool", privileges: [], state: "hosted-durable" } }, /os-tool allows state/],
+];
+for (const [name, change, failure] of r7Cases) {
+  test(`R7: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);

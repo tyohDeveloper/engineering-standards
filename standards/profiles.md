@@ -195,10 +195,10 @@ An adoption record lists which ports the application uses and, where it departs 
 - Applications declare all seven dimensions and the ports used in `STANDARDS-ADOPTION.json` schema version 2.
 - Hub check (`tools/validate.mjs`): presence and allowed values of each dimension, the per-packaging fields (`shell`, `ui`, `privileges`), and these cross-dimension constraints:
   - `single-file`: `network = none`; `store` is `none` or `blob-only`; `state` is `none`, `session` or `browser-local`;
-  - `os-app` and `os-tool`: `state` is not `browser-local`;
+  - `os-app` and `os-tool`: `state` is `none`, `session` or `device-durable`;
   - `backend-service`: `network = required`; `identity` is `authenticated` or `seeded-owner`.
   Other combinations are checked by the application checks and architecture review below, not by the hub.
-- Hub field checks: no template placeholders (`<…>`) and no leading or trailing whitespace in any string; binding languages are lower-case names with a binding file; each `checks[]` entry has a `requirement`, an `enforcement` of `automated` or `manual-review`, and a `command` when automated.
+- Hub field checks: no string that is a whole template placeholder (`<…>`) and no leading or trailing whitespace in any string; non-empty `applicationRepository`, `policyVersion`, `approvedBy` and `adoptedOn`; `sourceTag`, when present, equals `standards-` plus `policyVersion`; `memoryUnsafe` languages have a binding file, `reviewPaths` items are non-empty, and first-party C and C++ standards come from the MU-8 list; binding languages are lower-case names with a binding file; each `checks[]` entry has a `requirement`, an `enforcement` of `automated` or `manual-review`, and a `command` when automated.
 - Application checks: import direction for ports; engine prohibition under `single-file`; bundle completeness under `native-shell` and `os-app`; signing under `os-app`; documented exit codes under `os-tool`; published contract schema under `backend-service`; backup-before-migrate under `device-durable`; scoping invariant tests under any `identity` other than `none`; the §3.3 mismatched-user-claim test under `backend-service`.
 - Architecture review adds: declared profile matches ports and store actually used.
 

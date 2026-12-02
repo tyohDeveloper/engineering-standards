@@ -67,7 +67,7 @@ MU-8–MU-10 and MU-14 never apply to third-party source; the application does n
 
 These rules apply to first-party C and C++, including boundary adapters written in C or C++.
 
-**MU-8 Language level is pinned.** C17 or later; C++17 or later. The standard version is set in the build and recorded as `memoryUnsafe[].standard` (for example `c17`, `c++20`). Check: the hub validator requires the field on first-party C and C++ entries; the build configuration is checked by review.
+**MU-8 Language level is pinned.** C17 or later; C++17 or later. The standard version is set in the build and recorded as `memoryUnsafe[].standard`: for C `c17`, `c18`, `c23` or their `gnu` forms; for C++ `c++17`, `c++20`, `c++23`, `c++26` or their `gnu++` forms. Check: the hub validator requires the field on first-party C and C++ entries; the build configuration is checked by review.
 
 **MU-9 Guideline baselines.** First-party code conforms to the rules (not the recommendations) of the [SEI CERT C Coding Standard](https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/) or the [SEI CERT C++ Coding Standard](https://cmu-sei.github.io/secure-coding-standards/sei-cert-cpp-coding-standard/). C++ code also follows the bounds, type and lifetime sections of the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines). [MISRA C:2025 and MISRA C++:2023](https://misra.org.uk/) are referenced for any component an application declares safety-critical. A rule that is not checked by a tool is listed in a named lint plan (C-19). Check: clang-tidy `cert-*`, `cppcoreguidelines-*`, `bugprone-*`, `clang-analyzer-*` in CI; review for the remainder.
 
