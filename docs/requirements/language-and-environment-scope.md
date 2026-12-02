@@ -96,13 +96,16 @@ Purpose: record the owner's intended scope for languages, operating environments
 
 7. Expert systems (owner, 2026-12-02): a [stub](../../standards/components/expert-systems.md) only, with topics listed. Clara Rules is mentioned as the owner's last-known best fit, to be revisited (alternatives, maintenance, C-24) if an expert system is needed. The fuller Clara-specific draft is kept in history at commit `da2e25e`.
 8. Portability (owner request, 2026-12-02): [portability rules](../../standards/portability.md) drafted on this branch: design rules that apply now (declared scope, JSON Schema as the language-neutral schema source, shared conformance fixtures, portable core constructs, declared value semantics, neutral interchange formats, runtime differences confined to ports, dependency counterparts, stable identifiers) and a porting procedure (ADR first, one component at a time, equivalence gate with fixtures and differential tests, no data change in a language port, profile re-check, record updates, retirement).
+9. Remaining drafts (owner request, 2026-12-02), done on this branch:
+   - [Hosted LLM services](../../standards/components/llm-services.md) (`LM-1`–`LM-14`) and the `LanguageModel` port; Perplexity Agent API as the default adapter.
+   - [Views and accessibility](../../standards/views-and-accessibility.md) (`VW-1`–`VW-6`, `AX-1`–`AX-10`), targeting WCAG 2.2 AA, with WCAG2ICT for native interfaces.
+   - Kotlin and profiles §3.1 name Android; ChromeOS removed.
+   - ADR-0002 and ADR-0003 status lines corrected.
+   - Validator requires the new bindings, components and ADR-0005.
+   - [Draft release note 1.2.0.0](../../releases/1.2.0.0.md) and changelog entry.
 
 ## 4. Remaining work
 
-- Kotlin stub and profiles §3.1: name Android as the target; remove ChromeOS.
-- Component rule sets: hosted LLM services port.
+- Owner review of the branch, then the standards review.
+- Approval, merge and tag `standards-1.2.0.0`.
 - Portability transition: existing applications with Zod-sourced schemas (PT-2) record a migration item at next adoption.
-- Native (non-web) VIEW rules and accessibility.
-- ADR-0002 and ADR-0003 status lines.
-- Validator: optional required-file entries for new bindings and components.
-- Release notes and version number for the branch's policy changes.
