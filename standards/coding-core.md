@@ -15,7 +15,7 @@ Check: tool-checked import-boundary rule.
 **C-3 Pure modules have no ambient effects.** No clock, randomness, network, filesystem, environment, or global mutable state. Time and randomness are injected.
 Check: tool-checked (forbidden identifiers or imports) plus review.
 
-**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, clock and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
+**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
 Check: review-checked; import rule in C-2 covers the mechanism.
 
 **C-5 Domain calculation is single-sourced.** A rule or formula appears in one PURE module. Views and controllers never recompute it.

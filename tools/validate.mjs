@@ -84,7 +84,7 @@ const profileDimensions = {
 };
 const reservedValues = { state: ["shared-data"], packaging: ["server-cluster", "batch"], compute: ["kernel"] };
 const bindingClasses = ["application", "platform-shell", "tooling", "analysis", "schema"];
-const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity", "Compute"];
+const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity", "Compute", "LanguageModel"];
 const localizationScopes = ["language", "numeric", "datetime"];
 // Memory-unsafe components (standards/components/memory-unsafe-code.md MU-1, MU-2, MU-7, MU-15, MU-18).
 const unsafeKinds = ["library", "first-party", "unsafe-region"];
