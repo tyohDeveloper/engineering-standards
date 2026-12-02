@@ -84,10 +84,13 @@ Purpose: record the owner's intended scope for languages, operating environments
 - Address and undefined-behavior sanitizers in tests; fuzzing of the boundary.
 - A named subset of an established guideline (candidates: SEI CERT C, C++ Core Guidelines).
 
-## 3. Open questions
+## 3. Decisions
 
-1. Neural programming: a component rule set under the core, a new binding class, or rules within each language binding used (for example Python for training, Rust or TypeScript for inference).
-2. Size: keep the × 1.05 regression check as a reviewed re-baseline gate and make absolute ceilings guidance, or make both guidance.
-3. Packaging: new value names for standard-OS applications, CLIs/daemons and backend services, or removal of the `server-cluster`/`batch` reservations.
-4. Clojure: one binding with JVM and ClojureScript sections, or two bindings.
-5. Secondary languages: bindings written now as stubs, or written at first use with interim exception records.
+1. Neural programming (owner, 2026-12-02): one language-independent component rule set, linked from the core, holds the shared rules (model and weight artifacts, training reproducibility, inference determinism and tolerance, the inference port, weight licensing). Each binding used for neural work adds short notes on its toolchain and mechanisms only. Not a separate language class. Planned location: `standards/components/neural.md`.
+
+## 4. Open questions
+
+1. Size: keep the × 1.05 regression check as a reviewed re-baseline gate and make absolute ceilings guidance, or make both guidance.
+2. Packaging: new value names for standard-OS applications, CLIs/daemons and backend services, or removal of the `server-cluster`/`batch` reservations.
+3. Clojure: one binding with JVM and ClojureScript sections, or two bindings.
+4. Secondary languages: bindings written now as stubs, or written at first use with interim exception records.
