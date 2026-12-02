@@ -355,3 +355,16 @@ test("approved release marked Draft fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Approved release 1\.2\.0\.0 is marked Draft/);
 });
+
+for (const [name, bindings, failure] of [
+  ["python analysis class", [{ language: "typescript", class: "application" }, { language: "python", class: "analysis" }], null],
+  ["python application class", [{ language: "python", class: "application" }], /does not declare class "application"/],
+]) {
+  test(`binding class: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ bindings }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
