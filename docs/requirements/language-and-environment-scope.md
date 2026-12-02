@@ -86,21 +86,20 @@ Purpose: record the owner's intended scope for languages, operating environments
 
 ## 3. Decisions
 
-1. Neural programming (owner, 2026-12-02): one language-independent component rule set, linked from the core, holds the shared rules (model and weight artifacts, training reproducibility, inference determinism and tolerance, the inference port, weight licensing). Each binding used for neural work adds short notes on its toolchain and mechanisms only. Not a separate language class. Planned location: `standards/components/neural.md`.
+1. Neural programming (owner, 2026-12-02): one language-independent component rule set, linked from the core, holds the shared rules (model and weight artifacts, training reproducibility, inference determinism and tolerance, the inference port, weight licensing). Each binding used for neural work adds short notes on its toolchain and mechanisms only. Not a separate language class. Extended on 2026-12-02 to graphics, vector compute and tuple processing, which share the same concerns: one [compute and rendering rule set](../../standards/components/compute.md) with common rules (`CK-n`) and per-domain sections (`NN`, `GR`, `VC`, `TP`), plus a `Compute` port. Open, multi-vendor standards are preferred (aspirational); vendor environments such as CUDA or Metal are recorded port substitutions with an open or CPU path retained. Done on this branch as a draft.
 
-2. Size (owner, 2026-12-02): the gzip regression check (baseline × 1.05) stays a CI gate that requires a reviewed re-baseline; the absolute ceilings in C-24 (5 kB per library, 20 kB per release) become guidance. The rule is "small enough". Standards text to be drafted.
-3. Packaging (owner, 2026-12-02): add packaging values for standard-OS applications (Windows, macOS, Linux), CLIs and daemons, and backend services; `server-cluster` and `batch` stay reserved. Value names and rules to be drafted.
+2. Size (owner, 2026-12-02): the gzip regression check (baseline × 1.05) stays a CI gate that requires a reviewed re-baseline; the absolute ceilings in C-24 (5 kB per library, 20 kB per release) become guidance. The rule is "small enough". Done on this branch: C-21, C-24 and the TypeScript binding.
+3. Packaging (owner, 2026-12-02): add packaging values for standard-OS applications (Windows, macOS, Linux), CLIs and daemons, and backend services; `server-cluster` and `batch` stay reserved. Done on this branch: `os-app`, `os-tool`, `backend-service` in profiles §1, §3.1, §3.6 and §4; [ADR-0005](../adr/0005-standard-os-and-service-packaging.md); validator and tests.
 4. Clojure (owner, 2026-12-02): two bindings. [Clojure](../../standards/bindings/clojure.md) covers the JVM; [ClojureScript](../../standards/bindings/clojurescript.md) covers HTML5 targets. Done on this branch.
 5. Secondary languages (owner, 2026-12-02): draft stubs now; each becomes a full binding at first use. [Java](../../standards/bindings/java.md), [Haskell](../../standards/bindings/haskell.md), [R](../../standards/bindings/r.md), [C](../../standards/bindings/c.md) and [C++](../../standards/bindings/cpp.md) stubs done on this branch.
-6. C and C++ safety (owner, 2026-12-02): a full component rule set, [memory-unsafe code](../../standards/components/memory-unsafe-code.md) (`MU-1`–`MU-19`), referencing SEI CERT C and C++, the C++ Core Guidelines, MISRA C:2025 and C++:2023, the OpenSSF compiler hardening guide, Clang sanitizers and libFuzzer, and CISA/NSA memory-safety guidance. Applies to C and C++ and to unsafe regions in every other language. Done on this branch as a draft. Follow-up: the adoption-record fields it names (`memoryUnsafe`, `memoryUnsafe[].isolation`) need a schema change.
+6. C and C++ safety (owner, 2026-12-02): a full component rule set, [memory-unsafe code](../../standards/components/memory-unsafe-code.md) (`MU-1`–`MU-19`), referencing SEI CERT C and C++, the C++ Core Guidelines, MISRA C:2025 and C++:2023, the OpenSSF compiler hardening guide, Clang sanitizers and libFuzzer, and CISA/NSA memory-safety guidance. Applies to C and C++ and to unsafe regions in every other language. Done on this branch as a draft. Adoption-record `memoryUnsafe` fields added to the template, the rule set and the validator, with tests.
 
 ## 4. Remaining work
 
-- Draft standards text for decisions 2 and 3.
 - Kotlin stub and profiles §3.1: name Android as the target; remove ChromeOS.
-- Linux as a standard-OS application and backend environment.
-- Component rule sets: neural (`standards/components/neural.md`), renderers (graphics, vector code), expert systems, hosted LLM services port.
+- Component rule sets: expert systems; hosted LLM services port.
 - Language and runtime portability: stated goal, procedure, language-neutral schema source, shared conformance fixtures.
 - Native (non-web) VIEW rules and accessibility.
 - ADR-0002 and ADR-0003 status lines.
-- Validator: adoption schema additions; optional required-file entries for new bindings.
+- Validator: optional required-file entries for new bindings and components.
+- Release notes and version number for the branch's policy changes.
