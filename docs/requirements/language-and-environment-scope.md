@@ -1,0 +1,93 @@
+# Language, Environment and Component Scope Requirements
+
+Status: Working requirements (topic file). Not normative. Owner: David Hoyt. Opened 2026-12-02 on branch `proposal/language-and-environment-scope`; merged to `main` only after the details are worked out and approved.
+
+Purpose: record the owner's intended scope for languages, operating environments, datastores and component kinds, and the gaps between that scope and the current standards (policy 1.1.0.0), as input to the standards review.
+
+## 1. Owner requirements
+
+### 1.1 Languages
+
+| Use | Languages |
+|---|---|
+| Application code (primary) | TypeScript, Clojure, ClojureScript, Rust |
+| Android delivery | Kotlin |
+| iOS and macOS delivery | Swift |
+| Development process (build, packaging, release, data preparation) | Python |
+| Backends and standard-OS applications (Windows, macOS, Linux) | Clojure, Rust, Java, Haskell, C++, C |
+| Occasional, mainly when incorporating libraries | Java, Haskell, R, library-specific forms of Python, C++, C |
+
+### 1.2 Operating environments
+
+- Web: HTML5 runtime only, either standalone (single file) or hosted.
+- iOS (standalone app).
+- Android.
+- Windows, macOS, Linux: as shells around the web application and as standard-OS applications and backends.
+- ChromeOS and the Chrome browser are not separate targets.
+
+### 1.3 Datastores
+
+- Postgres.
+- JSON: used today as build-time data for data-driven program construction. Runtime use is possible later, as `jsonb` documents in the database.
+
+### 1.4 Portability
+
+- An application may be moved from one language to another.
+- An application may be moved from one runtime environment to another.
+
+### 1.5 Component kinds
+
+- Renderers, a generic term covering graphics, vector code and neural processing.
+- Expert systems (unlikely). Candidate library: [Clara Rules](https://github.com/oracle-samples/clara-rules) (Clojure and ClojureScript, Apache-2.0).
+- Applications that use Perplexity as a backend tool.
+- LLM-style coding (scope to be defined; see §3).
+
+### 1.6 Principles
+
+- Most core rules apply across languages; some UI rules apply less to some languages or environments.
+- HTML artifact size limits are aspirational. The rule is "small enough".
+- C and C++ need safety-oriented coding standards.
+- The existing library-inclusion rules (C-24) are retained.
+
+## 2. Current coverage and gaps (policy 1.1.0.0)
+
+| Area | Current standards | Gap |
+|---|---|---|
+| TypeScript | Normative `application` binding | None |
+| Clojure / ClojureScript | One draft stub, `application` class | No split between JVM (backend, OS) and ClojureScript (HTML5) toolchains |
+| Rust | Draft stub with proposed matrix; `application` and `platform-shell` | C-18 marked not applicable on the assumption of no native UI |
+| Kotlin | Draft `platform-shell` stub: "Android and ChromeOS shells, if a Play Store edition is ever built" | Name Android as a target; remove ChromeOS |
+| Swift | Draft `platform-shell` stub; default iOS/macOS shell | None |
+| Python | Draft `tooling` stub; `python-analysis` named, not written | Analysis binding and library-specific Python forms |
+| Java, Haskell, C, C++ | No binding; validator rejects undeclared languages | Bindings required |
+| R | Named as an `analysis` example in ADR-0003 only | Binding required |
+| C / C++ safety | Only Rust RS-1 (unsafe confined to an FFI module) | Safety binding (§2.1) |
+| Foreign-function boundaries | C-30 covers schema ownership for cross-binding boundaries | No general rule for calling native libraries from another language |
+| Packaging | `single-file`, `hosted-web`, `native-shell`; `server-cluster`, `batch` reserved | No value for standard-OS applications with their own UI, CLIs/daemons, or backend services in non-TypeScript languages |
+| Linux | Tauri shell permitted (profiles §3.1) | Not listed as a standard-OS application or backend environment |
+| UI rule applicability | C-18 applies "where a VIEW exists"; localization by declared scope | No rules for native (non-web) VIEWs; accessibility undefined (ADR-0003 known gap) |
+| Size | C-24: shipped libraries ≤ 5 kB gzip each, ≤ 20 kB per release; artifact contract assertion 6: gzip ≤ baseline × 1.05, CI-blocking | Conflicts with "small enough"; decide which of the ceilings and the regression ratchet remain gates |
+| JSON | C-14, C-45–C-49 (build-time data); profiles §3.2 (`jsonb` with `schemaVersion`, validated on read and write, promotion to columns) | None |
+| Postgres | Profiles §2.5, §3.2; SQL binding | None |
+| Language portability | Language-independent core, roles, ports, C-30, profiles §3.8 kernel isolation | No stated goal or procedure; schema source is Zod (TypeScript-bound); no shared conformance fixtures proving equivalence across implementations |
+| Runtime portability | Ports with per-packaging defaults; one SQL dialect; editions are separate MODELs | Moves to and from standard-OS applications not covered |
+| Renderers (graphics, vector, neural) | `compute = kernel` reserved; Rust RS-4/RS-5 typed-array kernels; SVG as VIEW assets | No role or rules for GPU/canvas renderers, shader code, SIMD/vector math, or neural inference; no floating-point tolerance rule for non-bit-identical results |
+| Expert systems | None | Rule bases as DATA (C-14, C-45) versus code; rule-engine determinism and testing |
+| Perplexity / LLM services as backend | None | Port for model calls; non-deterministic output versus C-23; recorded fixtures for tests; output validation (C-15); cost and rate limits; data-sent policy; citation handling (C-49) |
+| LLM-style coding | `AGENTS.md` templates; C-28 agent-file style | Scope undefined (§3) |
+| ADR status lines | ADR-0002 and ADR-0003 still say "not yet part of a normative policy release" | Stale since 1.0.0.0 |
+
+### 2.1 C / C++ safety outline (proposed starting point)
+
+- C and C++ only for incorporating existing libraries, reached through one typed boundary; new logic in a memory-safe language.
+- Warnings as errors; clang-tidy and static analysis in CI.
+- Address and undefined-behavior sanitizers in tests; fuzzing of the boundary.
+- A named subset of an established guideline (candidates: SEI CERT C, C++ Core Guidelines).
+
+## 3. Open questions
+
+1. LLM-style coding: rules for code written by LLM agents, prompts and agent instructions as versioned source, application code that calls LLMs, or a combination.
+2. Size: keep the × 1.05 regression check as a reviewed re-baseline gate and make absolute ceilings guidance, or make both guidance.
+3. Packaging: new value names for standard-OS applications, CLIs/daemons and backend services, or removal of the `server-cluster`/`batch` reservations.
+4. Clojure: one binding with JVM and ClojureScript sections, or two bindings.
+5. Secondary languages: bindings written now as stubs, or written at first use with interim exception records.
