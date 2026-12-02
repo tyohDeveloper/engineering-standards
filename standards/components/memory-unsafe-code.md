@@ -4,9 +4,25 @@ Status: Draft (branch `proposal/language-and-environment-scope`). Not normative 
 
 Rules are numbered `MU-n` and stable. They add to the core rules; they never weaken one. Departures are recorded under C-27 with the `MU-n` number.
 
+## Adoption record fields
+
+Each `memoryUnsafe` entry in `STANDARDS-ADOPTION.json` (schema version 2) carries:
+
+| Field | Required | Values | Rule |
+|---|---|---|---|
+| `name` | always | Library or component name | MU-1 |
+| `kind` | always | `library`, `first-party`, `unsafe-region` | MU-1, MU-2 |
+| `language` | always | Language of the unsafe code | MU-1 |
+| `boundary` | always | Path of the single boundary module | MU-3 |
+| `isolation` | always | `out-of-process`, `wasm`, `os-sandbox`, `in-process` | MU-7 |
+| `isolationReason` | when `in-process` | Why in-process use is acceptable | MU-7 |
+| `source` | when `library` | Version and content hash, or lockfile entry | MU-15 |
+| `exception` | when `first-party` | `EXCEPTIONS.md` entry | MU-2 |
+| `reviewPaths` | always | Paths labeled for review | MU-18 |
+
 ## Scope
 
-**MU-1 What counts as memory-unsafe code.** C and C++ source; C and C++ libraries linked or loaded by an application; and unsafe regions in otherwise memory-safe languages: Rust `unsafe` and `extern` blocks, JNI and the Java Foreign Function and Memory API, Kotlin/Native `cinterop`, Haskell FFI, Python C extensions and `ctypes`/`cffi`, Swift `Unsafe*` types. Check: the adoption record lists every memory-unsafe component (`memoryUnsafe` entries); review confirms the list.
+**MU-1 What counts as memory-unsafe code.** C and C++ source; C and C++ libraries linked or loaded by an application; and unsafe regions in otherwise memory-safe languages: Rust `unsafe` and `extern` blocks, JNI and the Java Foreign Function and Memory API, Kotlin/Native `cinterop`, Haskell FFI, Python C extensions and `ctypes`/`cffi`, Swift `Unsafe*` types. Check: the adoption record lists every memory-unsafe component in `memoryUnsafe` (omitted or empty when there are none); the hub validator checks each entry's fields; review confirms the list is complete.
 
 ## Use
 

@@ -32,6 +32,19 @@
       { "name": "<port>", "implementation": "<non-default implementation>", "reason": "<why>" }
     ]
   },
+  "memoryUnsafe": [
+    {
+      "name": "<library or component name>",
+      "kind": "<library | first-party | unsafe-region>",
+      "language": "<c | cpp | rust | java | kotlin | haskell | python | swift>",
+      "boundary": "<path of the single boundary module (MU-3)>",
+      "source": "<version and content hash or lockfile entry; required for library (MU-15)>",
+      "isolation": "<out-of-process | wasm | os-sandbox | in-process> (MU-7)",
+      "isolationReason": "<required when isolation is in-process>",
+      "exception": "<EXCEPTIONS.md entry; required for first-party (MU-2)>",
+      "reviewPaths": ["<paths labeled for MU-18 review>"]
+    }
+  ],
   "bindings": [
     { "language": "typescript", "class": "application" }
   ],

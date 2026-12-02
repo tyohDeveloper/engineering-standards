@@ -209,3 +209,43 @@ test("backend-service without required network fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /backend-service requires network/);
 });
+
+const unsafeEntry = (overrides = {}) => ({
+  name: "libexample", kind: "library", language: "c", boundary: "src/platform/ffi/example.rs",
+  source: "libexample 1.2.3 sha256:" + "b".repeat(64), isolation: "wasm", reviewPaths: ["src/platform/ffi/"],
+  ...overrides,
+});
+
+test("complete memoryUnsafe entry passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ memoryUnsafe: [unsafeEntry()] }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("in-process memoryUnsafe without reason fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+    adoptionV2({ memoryUnsafe: [unsafeEntry({ isolation: "in-process" })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /in-process lacks isolationReason/);
+});
+
+test("first-party memoryUnsafe without exception fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+    adoptionV2({ memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /first-party lacks exception/);
+});
+
+test("library memoryUnsafe without pinned source fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+    adoptionV2({ memoryUnsafe: [unsafeEntry({ source: "" })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /lacks pinned source/);
+});

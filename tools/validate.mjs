@@ -86,6 +86,34 @@ const reservedValues = { state: ["shared-data"], packaging: ["server-cluster", "
 const bindingClasses = ["application", "platform-shell", "tooling", "analysis", "schema"];
 const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity", "Compute"];
 const localizationScopes = ["language", "numeric", "datetime"];
+// Memory-unsafe components (standards/components/memory-unsafe-code.md MU-1, MU-2, MU-7, MU-15, MU-18).
+const unsafeKinds = ["library", "first-party", "unsafe-region"];
+const unsafeIsolation = ["out-of-process", "wasm", "os-sandbox", "in-process"];
+const nonEmpty = (value) => typeof value === "string" && value.length > 0;
+function validateMemoryUnsafe(entries, file) {
+  if (entries === undefined) return;
+  expect(Array.isArray(entries), `memoryUnsafe must be an array: ${file}`);
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const name = entry?.name ?? "?";
+    expect(nonEmpty(entry?.name), `memoryUnsafe entry lacks name: ${file}`);
+    expect(unsafeKinds.includes(entry?.kind), `memoryUnsafe "${name}" has invalid kind "${entry?.kind}": ${file}`);
+    expect(nonEmpty(entry?.language), `memoryUnsafe "${name}" lacks language: ${file}`);
+    expect(nonEmpty(entry?.boundary), `memoryUnsafe "${name}" lacks boundary (MU-3): ${file}`);
+    expect(unsafeIsolation.includes(entry?.isolation),
+      `memoryUnsafe "${name}" has invalid isolation "${entry?.isolation}" (MU-7): ${file}`);
+    if (entry?.isolation === "in-process") {
+      expect(nonEmpty(entry?.isolationReason), `memoryUnsafe "${name}" in-process lacks isolationReason (MU-7): ${file}`);
+    }
+    if (entry?.kind === "library") {
+      expect(nonEmpty(entry?.source), `memoryUnsafe "${name}" lacks pinned source (MU-15): ${file}`);
+    }
+    if (entry?.kind === "first-party") {
+      expect(nonEmpty(entry?.exception), `memoryUnsafe "${name}" first-party lacks exception (MU-2): ${file}`);
+    }
+    expect(Array.isArray(entry?.reviewPaths) && entry.reviewPaths.length > 0,
+      `memoryUnsafe "${name}" lacks reviewPaths (MU-18): ${file}`);
+  }
+}
 function validateLocalization(loc, file) {
   expect(loc && typeof loc === "object", `Missing profile.localization: ${file}`);
   if (!loc) return;
@@ -121,6 +149,7 @@ function validateProfile(record, file) {
     expect(profile.network === "required", `backend-service requires network "required": ${file}`);
   }
   validateLocalization(profile.localization, file);
+  validateMemoryUnsafe(record.memoryUnsafe, file);
   expect(Array.isArray(profile.ports), `Missing profile.ports: ${file}`);
   for (const port of profile.ports ?? []) {
     expect(port && knownPorts.includes(port.name), `Invalid port name "${port?.name}": ${file}`);
