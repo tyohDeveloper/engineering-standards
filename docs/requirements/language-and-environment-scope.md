@@ -94,10 +94,13 @@ Purpose: record the owner's intended scope for languages, operating environments
 5. Secondary languages (owner, 2026-12-02): draft stubs now; each becomes a full binding at first use. [Java](../../standards/bindings/java.md), [Haskell](../../standards/bindings/haskell.md), [R](../../standards/bindings/r.md), [C](../../standards/bindings/c.md) and [C++](../../standards/bindings/cpp.md) stubs done on this branch.
 6. C and C++ safety (owner, 2026-12-02): a full component rule set, [memory-unsafe code](../../standards/components/memory-unsafe-code.md) (`MU-1`–`MU-19`), referencing SEI CERT C and C++, the C++ Core Guidelines, MISRA C:2025 and C++:2023, the OpenSSF compiler hardening guide, Clang sanitizers and libFuzzer, and CISA/NSA memory-safety guidance. Applies to C and C++ and to unsafe regions in every other language. Done on this branch as a draft. Adoption-record `memoryUnsafe` fields added to the template, the rule set and the validator, with tests.
 
+7. Expert systems (owner request, 2026-12-02): [expert-system rule set](../../standards/components/expert-systems.md) drafted on this branch: rule bases as PURE modules with immutable sessions, truth maintenance by default, order-independent conclusions, queries as the output contract, rule parameters as DATA, build-time sessions in ClojureScript, persisted facts rather than sessions, and a testing section (positive and negative tests, data fixtures, order-independence properties, truth maintenance, termination, conflict, dead-rule and performance checks). Open: Clara Rules' last release (0.24.0, 2024-04-21) fails the C-24 12-month release bar; adoption needs a C-27 exception or a new upstream release.
+
 ## 4. Remaining work
 
 - Kotlin stub and profiles §3.1: name Android as the target; remove ChromeOS.
-- Component rule sets: expert systems; hosted LLM services port.
+- Component rule sets: hosted LLM services port.
+- Clara Rules C-24 status: exception or wait for a release.
 - Language and runtime portability: stated goal, procedure, language-neutral schema source, shared conformance fixtures.
 - Native (non-web) VIEW rules and accessibility.
 - ADR-0002 and ADR-0003 status lines.
