@@ -56,7 +56,7 @@ Verification per release: data survives application update, OS restart, and an O
 Data persists in server Postgres under the operator's backups.
 
 Rules:
-- Scheduled logical backups or provider backups with a tested restore.
+- Scheduled logical backups or provider backups with a tested restore. Backups and the tested restore cover every authoritative store, including `Blobs`; the restore test verifies that restored rows reference blobs that are present.
 - Migrations with rollback blocks per the baseline; timestamp-prefixed names; one migration per commit; never edit an applied migration; applied automatically before the application accepts traffic.
 - Row-level security on every user-owned table is mandatory for this class (companion page `coding-standards-hosted-postgres`, confirmed). The application-layer scoping invariant (§3.3, C-10) is additionally required so the same code is correct in classes where RLS is unavailable.
 - Environment separation: distinct databases and secret sets for development, test and production; a committed `.env.example`; a seed script for the owner and an empty store.
