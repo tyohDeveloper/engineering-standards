@@ -203,6 +203,15 @@ Bindings declare a class (ADR-0003 §0): `application`, `platform-shell`, `tooli
 | J Boundaries and secrets (C-30–C-31) | mandatory | mandatory | mandatory | mandatory | mandatory |
 | K Localization (C-32–C-44) | mandatory for declared scope | C-43 where the shell formats anything; otherwise not applicable | not applicable (tooling output is not localized) | not applicable | not applicable (locale data is DATA, not schema) |
 
-## Rule-to-binding matrix
+Rule sets outside this document apply by class as follows. Each set's own text governs where it is narrower.
+
+| Rule set | application | platform-shell | tooling | analysis | schema |
+|---|---|---|---|---|---|
+| [Memory-unsafe code](components/memory-unsafe-code.md) (MU) | by kind of code (MU-1b) | by kind of code | by kind of code | by kind of code | not applicable |
+| [Compute](components/compute.md) (CK, NN, GR, VC, TP) | mandatory for compute components | CK-2, CK-6 for a `Compute` implementation the shell provides | NN-1–NN-3, NN-5, NN-6, CK-4, CK-7, CK-8 for training and artifact production | as tooling | TP-3, TP-4 for queries |
+| [LLM services](components/llm-services.md) (LM) | mandatory where the `LanguageModel` port is used | LM-11 for key storage | LM-3, LM-4, LM-5, LM-10–LM-12 where tooling calls a hosted model | as tooling | not applicable |
+| [Portability](portability.md) (PT) | mandatory | PT-7 | PT-2, PT-6 for output crossing into an application | PT-2, PT-6 as tooling | PT-2 row rules, PT-3 query contracts, PT-6 |
+| [Views and accessibility](views-and-accessibility.md) (VW, AX) | where a VIEW exists; AX-9 for `os-tool` | where the shell renders UI | not applicable | not applicable | not applicable |
+
 
 Each binding file declares its class and lists every `C-n` with one of: `enforced-by-language`, `tool-checked <tool>`, `review-checked`, `advisory`, `not-applicable <reason>`.
