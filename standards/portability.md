@@ -4,7 +4,7 @@ Status: Draft (branch `proposal/language-and-environment-scope`). Not normative 
 
 Goal: an application can move from one language to another, and from one runtime environment to another, without redesigning its domain, its data or its tests. A language move replaces a binding (ADR-0003). A runtime move changes `packaging` or another profile dimension (ADR-0002, ADR-0005).
 
-Rules are numbered `PT-n`. They add to the core rules and never weaken one. Departures are recorded under C-27. The design rules (§1) apply to every application now; the procedure rules (§2) apply when a port is undertaken.
+Rules are numbered `PT-n`. They add to the core rules and never weaken one. Departures are recorded under C-27. The design rules (§1) apply to every application now, within the scope each rule states; the procedure rules (§2) apply when a port is undertaken.
 
 ## 1. Design rules (apply now)
 
@@ -24,7 +24,11 @@ Rules are numbered `PT-n`. They add to the core rules and never weaken one. Depa
 - **Validators agree on edge semantics.** Object schemas state `additionalProperties` explicitly; validators reject unknown keys unless the schema allows them, never silently drop them. Formats used for validation are listed and enabled in every validator (JSON Schema 2020-12 treats `format` as an annotation unless enabled). Integer ranges are declared (PT-5). Fixtures include unknown keys, format edge cases and range limits.
 - **Validators run under the single-file security policy.** Where the Content-Security-Policy omits `'unsafe-eval'` (profiles §3.1), validators must not use run-time code generation: Zod 4 runs with `z.config({ jitless: true })` set at the entry point before any schema is parsed, on a release that skips the eval probe under `jitless`; Ajv uses standalone validation code generated at build time. Check: an e2e test that the built artifact logs no CSP violation.
 
-**PT-3 Behavior is specified by shared fixtures.** Every PURE domain calculation (C-5), STATE transition and query contract has conformance fixtures: input and expected output as JSON files with `schemaVersion`, stored with the application and independent of any language. Every implementation runs the same fixtures. The fixtures are the equivalence oracle for a port. Check: a fixture inventory against the PURE and STATE module list; CI runs them.
+**PT-3 Behavior is specified by shared fixtures.** Conformance fixtures are required for:
+- each component named under PT-1: its public PURE calculations (C-5), STATE transitions and query contracts;
+- each cross-binding contract (C-30): both sides run the same fixtures.
+
+A fixture is an input and expected output as a JSON file with `schemaVersion`, stored with the application and independent of any language. Fixtures cover a component's public contract, not each internal function. Every implementation in scope runs the same fixtures, and they are the equivalence oracle for a port (PT-12). Outside this scope, ordinary C-22 tests suffice; an application with an empty PT-1 list and a single binding owes no fixtures. A component added to the PT-1 list, or a new cross-binding contract, gets its fixtures in the same change. Check: a fixture inventory against the PT-1 list and the cross-binding contracts; CI runs them.
 
 **PT-4 Core code uses portable constructs.** PURE, STATE and DATA hold plain values (records or maps, arrays, strings, numbers, booleans), return errors as values (C-17) and keep data immutable (C-9). Domain logic does not depend on run-time code generation, reflection, prototype or class mutation, or language-specific dispatch that another binding cannot express. Macros are permitted when their expansion is ordinary code. Check: review; binding lint rules.
 
@@ -34,7 +38,7 @@ Rules are numbered `PT-n`. They add to the core rules and never weaken one. Depa
 - Order and position: zero-indexing (C-16a); declared ordering invariants (C-48).
 - Time and identity: UTC with [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) at boundaries; [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562) UUIDs (C-16).
 
-Check: the declaration in the architecture document; PT-3 fixtures include boundary values.
+Check: the declaration in the architecture document; tests include boundary values (PT-3 fixtures where PT-3 applies, C-22 tests elsewhere).
 
 **PT-6 Interchange formats are language-neutral.** Persisted data, exports and cross-binding messages use [JSON](https://www.rfc-editor.org/rfc/rfc8259) with `schemaVersion`, Postgres rows, Apache Arrow or Parquet, or another open format recorded in the architecture document. Language-native serialization (Java serialization, Python pickle, EDN or Transit, language-specific binary formats) is permitted only inside one binding and never at a boundary or in stored data. Check: review; boundary tests.
 
@@ -46,7 +50,7 @@ Check: the declaration in the architecture document; PT-3 fixtures include bound
 
 ## 2. Porting procedure (apply when porting)
 
-**PT-10 A port is an ADR.** The application records an ADR before work starts, stating: source and target (binding, packaging or other dimension); the components in scope; the reason; the approach (§PT-11); the equivalence criteria (§PT-12); the data impact (§PT-13); the rollback; and the retirement of the old implementation. Check: the ADR exists and is accepted before the first port commit.
+**PT-10 A port is an ADR.** The application records an ADR before work starts, stating: source and target (binding, packaging or other dimension); the components in scope; the reason; the approach (§PT-11); the equivalence criteria (§PT-12); the data impact (§PT-13); the rollback; and the retirement of the old implementation. Components in the ADR's scope that are not yet named under PT-1 are added to it, and receive PT-3 fixtures written against the old implementation, before the first port commit. Check: the ADR exists and is accepted before the first port commit.
 
 **PT-11 Port one component at a time behind its port.** The default approach replaces one role-bounded component at a time behind its existing port, with old and new coexisting; C-30 governs the temporary boundary between them. A whole-application rewrite requires the ADR to state why incremental porting does not fit. Check: review against the ADR.
 
