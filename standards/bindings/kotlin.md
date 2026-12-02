@@ -6,7 +6,7 @@ Class: `platform-shell`. Applicability follows the `platform-shell` column in [c
 
 ## Purpose
 
-Android and ChromeOS shells, if a Play Store edition is ever built. No domain logic.
+Android shells for phones, tablets and Android-based laptops, delivered through the Play Store. No domain logic.
 
 ## Expected toolchain and mechanisms (proposed)
 
