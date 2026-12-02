@@ -111,6 +111,7 @@ Multiple applications read one database that a single service owns and writes; c
 - `device-user`: a UUID created on first launch in the OS account's container.
 - `seeded-owner`: one owner row seeded at setup; no login UI. Requires the §2.5 access gate.
 - `authenticated`: login through a real session.
+- **User scope comes only from verified credentials.** The `user_id` that scopes a request derives from a verified end-user credential (a session or token the service validates itself) or from an authorized, verifiable delegation: a token issued for that end user and checked by the service, for example through [OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693). A user identifier supplied by the caller in a body, header, query or path is never trusted as scope. A call that carries only a service credential acts as the service: it may perform service-level or `seeded-owner` actions and nothing scoped to an end user. This applies to every `backend-service`, including multi-user services reached by other applications on behalf of their users. Check: a test where a service credential with a mismatched user claim is denied, and a valid delegation for the same user is allowed.
 - No uniqueness rule may assume a single user. No sharing or visibility features exist until an ADR adds them.
 
 ### 3.4 Editions
@@ -130,7 +131,7 @@ Ports are typed interfaces with semantic names, not implementations. Core code (
 | `Files` | PLATFORM-AMBIENT | Pick, save, share | File System Access API, `<input type=file>` and download fallback | Native dialogs via the shell | Upload/download endpoints |
 | `Secrets` | PLATFORM-AMBIENT | Get and set by name; never logged | None (no secrets in browser-only profiles) | OS keychain via the shell | Environment or KMS |
 | `Jobs` | PLATFORM-AMBIENT | Resumable from checkpoint; one run per scope; progress and cancellation | Web Worker | Web Worker or shell background task | Server worker |
-| `Identity` | PLATFORM-AMBIENT | Resolves current user identifier only | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, Better Auth with CASL (or casbin) authorization and argon2 hashing per the companion page's mandated bindings |
+| `Identity` | PLATFORM-AMBIENT | Resolves the current user identifier from verified credentials only (§3.3) | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, Better Auth with CASL (or casbin) authorization and argon2 hashing per the companion page's mandated bindings |
 | `Compute` | PLATFORM-AMBIENT | Selects and drives a compute backend for PURE kernels; fallback chain declared ([compute components](components/compute.md) CK-2, CK-6) | WebGPU, WebGL 2 fallback, CPU | As single-file / hosted-web inside the shell | CPU; recorded accelerator implementation |
 | `LanguageModel` | PLATFORM-AMBIENT | Provider-neutral calls to hosted LLM services ([LLM services](components/llm-services.md)) | None in the browser (no secrets); through a backend | Through a backend, or a user-supplied key in the OS credential store | Perplexity Agent API adapter |
 | Clock, identifiers | PLATFORM-PURE binding (§18) | UTC; UUID v7 | Mandated binding | Mandated binding | Mandated binding |
@@ -144,7 +145,7 @@ Defaults for the ADR-0005 packaging values:
 | `Files` | Native dialogs through the UI toolkit | Paths from arguments or configuration | Upload and download endpoints |
 | `Secrets` | OS credential store (macOS Keychain, Windows Credential Manager, Linux Secret Service) | OS credential store or environment | Environment or KMS |
 | `Jobs` | Background threads or tasks with progress and cancellation | The process itself; daemons under the service manager | Server worker |
-| `Identity` | OS-account UUID (`device-user`) | None or `device-user` | Authenticated service or user credentials |
+| `Identity` | OS-account UUID (`device-user`) | None or `device-user` | Verified end-user credentials or verified delegation; service credentials grant service-level access only (§3.3) |
 | `Compute` | Native WebGPU implementation or Vulkan, CPU fallback | As `os-app` | CPU; recorded accelerator implementation |
 | `LanguageModel` | Through a backend, or a user-supplied key in the OS credential store | As `os-app` | Perplexity Agent API adapter |
 | Clock, identifiers | Mandated binding | Mandated binding | Mandated binding |
@@ -185,8 +186,13 @@ An adoption record lists which ports the application uses and, where it departs 
 ## 5. Declaration and checks
 
 - Applications declare all seven dimensions and the ports used in `STANDARDS-ADOPTION.json` schema version 2.
-- Hub check: presence and allowed values (`tools/validate.mjs`).
-- Application checks: import direction for ports; engine prohibition under `single-file`; bundle completeness under `native-shell` and `os-app`; signing under `os-app`; documented exit codes under `os-tool`; published contract schema under `backend-service`; backup-before-migrate under `device-durable`; scoping invariant tests under any `identity` other than `none`.
+- Hub check (`tools/validate.mjs`): presence and allowed values of each dimension, the per-packaging fields (`shell`, `ui`, `privileges`), and these cross-dimension constraints:
+  - `single-file`: `network = none`; `store` is `none` or `blob-only`; `state` is `none`, `session` or `browser-local`;
+  - `os-app` and `os-tool`: `state` is not `browser-local`;
+  - `backend-service`: `network = required`; `identity` is `authenticated` or `seeded-owner`.
+  Other combinations are checked by the application checks and architecture review below, not by the hub.
+- Hub field checks: no template placeholders (`<…>`) and no leading or trailing whitespace in any string; binding languages are lower-case names with a binding file; each `checks[]` entry has a `requirement`, an `enforcement` of `automated` or `manual-review`, and a `command` when automated.
+- Application checks: import direction for ports; engine prohibition under `single-file`; bundle completeness under `native-shell` and `os-app`; signing under `os-app`; documented exit codes under `os-tool`; published contract schema under `backend-service`; backup-before-migrate under `device-durable`; scoping invariant tests under any `identity` other than `none`; the §3.3 mismatched-user-claim test under `backend-service`.
 - Architecture review adds: declared profile matches ports and store actually used.
 
 ## 6. External constraints referenced
