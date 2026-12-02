@@ -62,4 +62,4 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 ## Interoperability with the TypeScript binding
 
 - The WASM boundary is a port (C-4). TypeScript treats the kernel as PLATFORM-PURE; Rust treats the host as PLATFORM-AMBIENT.
-- Shared schemas are generated from one source (proposed: JSON Schema emitted from Rust types, consumed by Zod via a generator) so C-15 holds on both sides.
+- Shared schemas follow [portability](../portability.md) PT-2: JSON Schema is the source; Rust types and Zod validators are generated from it or tested against it, so C-15 holds on both sides.

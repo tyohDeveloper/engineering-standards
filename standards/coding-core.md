@@ -129,7 +129,7 @@ Check: validator for declaration; architecture review for match.
 
 ## J. Boundaries and secrets
 
-**C-30 One schema source per cross-binding boundary.** Where code in two bindings exchanges data (shell↔web message port, WASM↔host, SQL↔application, analysis output→application data), one side owns the schema and the other is generated from it or validated against it. The boundary is a port (C-4).
+**C-30 One schema source per cross-binding boundary.** Where code in two bindings exchanges data (shell↔web message port, WASM↔host, SQL↔application, analysis output→application data), one side owns the schema and the other is generated from it or validated against it. The boundary is a port (C-4). The source is language-neutral where [portability](portability.md) PT-2 applies.
 Check: review-checked; generated artifacts diffed in CI where applicable.
 
 **C-31 No secrets in code, configuration, logs or fixtures.** Secrets reach code only through the `Secrets` port or an injected runtime environment. Signing keys and store credentials used by tooling are read from the environment or an OS keychain at run time. CI runs a secret scanner.
