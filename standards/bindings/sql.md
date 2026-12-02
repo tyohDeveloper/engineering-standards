@@ -16,7 +16,7 @@ Shipped data definitions: DDL, migrations, seed data, constraints, and database 
 - CI applies all migrations to an empty database and to a snapshot from the previous release (C-19).
 - Constraints that matter (foreign keys, uniqueness, check constraints) live in the schema (profiles §3.8). Scoping to a user, library or session is not a schema obligation (C-10 not applicable). Row-level security policies required by profiles §2.5 for `hosted-durable` are written in this binding as a profile obligation, not a C-10 obligation.
 - No domain calculation in database functions (C-5 trigger); functions are limited to integrity and indexing support.
-- Schema is the single source for row types; application types are generated from it (C-30).
+- Schema is the single source for row types; application types are generated from it (C-30). Where an ORM's table definitions author the schema (Drizzle for TypeScript), migrations are generated from them and committed, and CI fails if regenerating produces a diff. Applying table definitions directly to a database without committed migrations (for example `drizzle-kit push`) is limited to local development.
 - `sqlfluff` or the migration tool's linter; a dialect-subset check against the PGlite support list.
 - No credentials in migration files or seed data (C-31).
 
