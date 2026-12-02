@@ -2,7 +2,7 @@
 
 ## Status and date
 
-Accepted by owner, 2026-10-30, including the five language classes, the class boundary trigger, C-30 and C-31, and the C-10 not-applicable ruling for the `schema` class. Owner: David Hoyt / tyohDeveloper. Not yet part of a normative policy release.
+Accepted by owner, 2026-10-30, including the five language classes, the class boundary trigger, C-30 and C-31, and the C-10 not-applicable ruling for the `schema` class. Owner: David Hoyt / tyohDeveloper. Normative from policy release 1.0.0.0 (ADR-0004).
 
 ## Context
 

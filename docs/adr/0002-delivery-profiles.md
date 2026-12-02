@@ -2,7 +2,7 @@
 
 ## Status and date
 
-Accepted by owner, 2026-10-30 (decisions 1–4 below). Owner: David Hoyt / tyohDeveloper. Not yet part of a normative policy release; the migration steps in governance/authority-and-release.md (wiki export and reconciliation) remain prerequisites to release. Not adopted by any application.
+Accepted by owner, 2026-10-30 (decisions 1–4 below). Owner: David Hoyt / tyohDeveloper. Normative from policy release 1.0.0.0 (ADR-0004), after the wiki export and reconciliation prerequisites were completed. Extended by ADR-0005 (packaging values).
 
 ## Context
 
