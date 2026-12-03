@@ -79,3 +79,8 @@ Check: review-checked; the decision-question template carries both sections.
 
 **KR-15 The next item comes from the graph and priorities, not from discussion order.** Ready items are those with no unresolved blockers (KR-8). Among ready items, order by the first priority layer, then the level (KR-11); unspecified items are offered first, together, for a priority decision (KR-13), not as the next work item. This removes circular reasoning about what to handle next.
 Check: review-checked; tool-checkable where the tracker exposes dependencies and labels.
+
+## F. Decision changelogs
+
+**KR-16 A changelog may record decisions, one entry each, from the start.** Proposed for release 1.4.1.0 (#59). A repository may keep a changelog of decisions before its first tagged release, and should where decisions are made before a release. It is the same changelog file, with an Unreleased section; the first release adds its version heading. A decision entry names the decision and its issue (KR-4) and names where the current statement lives (KR-2), without restating it (KR-1). Each decision has its own entry, even when one issue settles several. An entry carries a date. Where order within a day matters it also carries a time with a numeric UTC offset, for example `2026-12-03 15:24 -06:00`, not a zone name. The date and time are when the decision was recorded in its home (the commit that recorded it), not when its issue closed. Entries that describe a release's changes are not decision entries; they describe what changed.
+Check: review-checked.
