@@ -27,8 +27,9 @@ class Rules:
     """lock: the native lock ("flock" on macOS and Linux, "lockfileex" on Windows; required), or as
     controls "posix" (process-scoped lockf) and "ofd" (F_OFD_SETLK), both forbidden."""
 
-    def __init__(self, identity=True, ordered=True, reclaim=2.0, idle=86400.0, lock=NATIVE):
+    def __init__(self, identity=True, ordered=True, reclaim=2.0, idle=86400.0, lock=NATIVE, strict_resume=True):
         self.identity, self.ordered, self.reclaim, self.idle, self.lock = identity, ordered, reclaim, idle, lock
+        self.strict_resume = strict_resume  # False: the 1.2.1.0 model, which created a lock file on resume (control)
 
 
 OFD_SETLK = 37 if WINDOWS else getattr(fcntl, "F_OFD_SETLK", 37)  # Linux value
@@ -111,8 +112,9 @@ class Session:
             raise FileNotFoundError(errno.ENOENT, "session directory being deleted", self.dir) from error
         self.fd = open_lock(self.dir, create=True)
 
-    def lock(self, retries=3, initialize=True):
+    def lock(self, retries=3, initialize=True, reopen=None):
         """Lock after open(); on 'changed', wait briefly, reopen the path and try again."""
+        reopen = reopen or self.open
         for attempt in range(retries):
             state = try_lock(self.fd, self.dir, self.rules)
             if state != "changed":
@@ -122,7 +124,7 @@ class Session:
             if attempt == retries - 1:
                 break
             time.sleep(random.uniform(0.01, 0.1))
-            self.open()
+            reopen()
         if state == "changed":
             state = "busy"  # retries exhausted; no descriptor is left open
         elif state == "busy":
@@ -136,13 +138,31 @@ class Session:
         self.open()
         return self.lock()
 
+    def _after_check(self):
+        """Hook for tests: runs after the resume's existence check, before it reads the activity time."""
+
+    def _open_existing(self):
+        """A resume opens the existing lock file and never creates the directory or the lock file (§2.2.1 Resume)."""
+        self.fd = open_lock(self.dir, create=not self.rules.strict_resume)
+
     def resume(self):
-        """Resume an existing session: the idle limit is applied before any write."""
+        """Resume an existing session: the idle limit is applied before any write.
+
+        Returns 'ok', 'busy', 'expired', or 'missing' when the directory or its lock file is gone
+        at any point before the lock is verified (ended or reclaimed meanwhile).
+        """
         if not os.path.isdir(self.dir):
             return "missing"
-        _, before = meta(self.dir)  # taken before the lock file can be created, which changes the directory time
-        self.open()
-        state = self.lock(initialize=False)  # taking the lock writes nothing
+        try:
+            self._after_check()
+            _, before = meta(self.dir)  # read before any file is opened; raises FileNotFoundError if the directory went
+            self._open_existing()
+            state = self.lock(initialize=False, reopen=self._open_existing)  # taking the lock writes nothing
+        except FileNotFoundError:
+            if self.fd is not None:
+                os.close(self.fd)
+                self.fd = None
+            return "missing"
         if state != "ok":
             return state
         recorded = os.path.exists(os.path.join(self.dir, "meta"))
