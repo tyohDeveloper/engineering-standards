@@ -37,14 +37,15 @@
   "memoryUnsafe": [
     {
       "name": "<library or component name>",
-      "kind": "<library | first-party | unsafe-region>",
-      "language": "<c | cpp | rust | java | kotlin | haskell | python | swift | typescript>",
-      "boundary": "<path of the single boundary module (MU-3)>",
+      "kind": "<library | boundary-adapter | first-party | unsafe-region>",
+      "use": "<shipped (default) | unshipped: library used only by tooling or analysis code>",
+      "language": "<c | cpp | rust | java | clojure | kotlin | haskell | python | r | swift | typescript>",
+      "boundary": "<path of the single boundary module (MU-3); omit when use is unshipped>",
       "source": "<version and content hash or lockfile entry; required for library (MU-15)>",
       "isolation": "<out-of-process | wasm | os-sandbox | in-process> (MU-7)",
       "isolationReason": "<required when isolation is in-process>",
       "exception": "<exceptions document entry; required for first-party (MU-2)>",
-      "standard": "<c17 | c++20 | ...; required for first-party C or C++ (MU-8)>",
+      "standard": "<c17 | c++20 | ...; required for first-party or boundary-adapter C or C++ (MU-8)>",
       "reviewPaths": ["<paths labeled for MU-18 review>"]
     }
   ],

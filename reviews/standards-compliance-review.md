@@ -11,6 +11,7 @@ Read the application's adoption record, complete standards copy, role/path mappi
 - Run the repository's declared validation, lint, typecheck, tests, build, architecture, data, and artifact checks as applicable.
 - Examine function/file limits, responsibility naming, import boundaries, dead code, data externalization, and pure-function tests.
 - Verify mandated bindings and exception expiry where present.
+- Check the component rule sets the adoption record triggers: MU entries against MU-1b, compute components against CK-1, `LanguageModel` use against LM, PT-1 components against PT-2 and PT-3, views against VW and AX-8, and `device-durable` README disclosure (profiles §2.4).
 - Compare documentation claims with actual enforcement; a no-op or incomplete checker is a gap, not a pass.
 
 ## Report

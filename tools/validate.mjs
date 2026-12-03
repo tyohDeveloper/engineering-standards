@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -92,7 +93,7 @@ const bindingClasses = ["application", "platform-shell", "tooling", "analysis", 
 const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity", "Compute", "LanguageModel"];
 const localizationScopes = ["language", "numeric", "datetime"];
 // Memory-unsafe components (standards/components/memory-unsafe-code.md MU-1, MU-2, MU-7, MU-15, MU-18).
-const unsafeKinds = ["library", "first-party", "unsafe-region"];
+const unsafeKinds = ["library", "boundary-adapter", "first-party", "unsafe-region"];
 const unsafeIsolation = ["out-of-process", "wasm", "os-sandbox", "in-process"];
 const nonEmpty = (value) => typeof value === "string" && value.length > 0;
 const muStandards = {
@@ -109,24 +110,38 @@ function validateMemoryUnsafe(entries, file) {
     expect(/^[a-z][a-z0-9]*$/.test(entry?.language ?? "") &&
       fs.existsSync(path.join(root, "standards", "bindings", `${entry.language}.md`)),
       `memoryUnsafe "${name}" language "${entry?.language}" has no binding: ${file}`);
-    expect(nonEmpty(entry?.boundary), `memoryUnsafe "${name}" lacks boundary (MU-3): ${file}`);
-    expect(unsafeIsolation.includes(entry?.isolation),
-      `memoryUnsafe "${name}" has invalid isolation "${entry?.isolation}" (MU-7): ${file}`);
+    expect([undefined, "shipped", "unshipped"].includes(entry?.use), `memoryUnsafe "${name}" has invalid use "${entry?.use}": ${file}`);
+    const unshipped = entry?.use === "unshipped";
+    expect(!unshipped || entry?.kind === "library", `memoryUnsafe "${name}" use "unshipped" applies only to kind "library": ${file}`);
+    if (!unshipped) {
+      expect(nonEmpty(entry?.boundary), `memoryUnsafe "${name}" lacks boundary (MU-3): ${file}`);
+    }
+    if (!unshipped || entry?.isolation !== undefined) {
+      expect(unsafeIsolation.includes(entry?.isolation),
+        `memoryUnsafe "${name}" has invalid isolation "${entry?.isolation}" (MU-7): ${file}`);
+    }
     if (entry?.isolation === "in-process") {
       expect(nonEmpty(entry?.isolationReason), `memoryUnsafe "${name}" in-process lacks isolationReason (MU-7): ${file}`);
     }
     if (entry?.kind === "library") {
       expect(nonEmpty(entry?.source), `memoryUnsafe "${name}" lacks pinned source (MU-15): ${file}`);
     }
+    if (entry?.kind === "boundary-adapter") {
+      expect(["c", "cpp"].includes(entry?.language), `memoryUnsafe "${name}" boundary-adapter must be C or C++: ${file}`);
+    }
     if (entry?.kind === "first-party") {
       expect(nonEmpty(entry?.exception), `memoryUnsafe "${name}" first-party lacks exception (MU-2): ${file}`);
+    }
+    if (["first-party", "boundary-adapter"].includes(entry?.kind)) {
       if (["c", "cpp"].includes(entry?.language)) {
         expect((muStandards[entry.language] ?? []).includes(entry?.standard),
           `memoryUnsafe "${name}" first-party needs a supported ${entry.language} standard (MU-8: ${muStandards[entry.language].join(", ")}): ${file}`);
       }
     }
-    expect(Array.isArray(entry?.reviewPaths) && entry.reviewPaths.length > 0 && entry.reviewPaths.every(nonEmpty),
-      `memoryUnsafe "${name}" lacks reviewPaths (MU-18): ${file}`);
+    if (!unshipped || entry?.reviewPaths !== undefined) {
+      expect(Array.isArray(entry?.reviewPaths) && entry.reviewPaths.length > 0 && entry.reviewPaths.every(nonEmpty),
+        `memoryUnsafe "${name}" lacks reviewPaths (MU-18): ${file}`);
+    }
   }
 }
 function validateLocalization(loc, file) {
@@ -165,6 +180,8 @@ function validateProfile(record, file) {
   }
   if (profile.packaging === "os-app") {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
+    expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
+      `os-app requires an application-class binding: ${file}`);
   }
   if (profile.packaging === "os-tool") {
     expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
@@ -212,7 +229,19 @@ function validateProfile(record, file) {
 }
 const approvedReleases = readJson("releases/approved.json").releases ?? [];
 const approvedVersions = approvedReleases.map((release) => release.version);
+const tagCommit = (tag) => {
+  try {
+    return execFileSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", `${tag}^{commit}`],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch { return undefined; }
+};
 for (const release of approvedReleases) {
+  if (release.commit !== undefined) {
+    expect(/^[a-f0-9]{40}$/.test(release.commit), `Approved release ${release.version} has an invalid commit`);
+    const tagged = tagCommit(release.tag);
+    expect(tagged === undefined || tagged === release.commit,
+      `Approved release ${release.version} commit does not match tag ${release.tag}`);
+  }
   const note = path.join(root, "releases", `${release.version}.md`);
   expect(fs.existsSync(note), `Approved release ${release.version} has no release note`);
   expect(/^standards-\d+\.\d+\.\d+\.\d+$/.test(release.tag ?? "") && release.tag === `standards-${release.version}`,
@@ -229,7 +258,12 @@ for (const file of adoptionFiles) {
   expect(record.status === "adopted", `Adoption not approved: ${file}`);
   expect(/^[a-f0-9]{40}$/.test(record.sourceCommit), `Unpinned adoption: ${file}`);
   for (const key of ["applicationRepository", "policyVersion", "approvedBy", "adoptedOn"]) {
-    expect(nonEmpty(record[key]) && !record[key].includes("<"), `Incomplete ${key}: ${file}`);
+    expect(nonEmpty(record[key]), `Incomplete ${key}: ${file}`);
+  }
+  const release = approvedReleases.find((entry) => entry.version === record.policyVersion);
+  if (release?.commit !== undefined) {
+    expect(record.sourceCommit === release.commit,
+      `sourceCommit does not match the commit of release ${record.policyVersion} (releases/approved.json): ${file}`);
   }
   if (record.sourceTag !== undefined) {
     expect(record.sourceTag === `standards-${record.policyVersion}`,
@@ -247,7 +281,7 @@ for (const file of adoptionFiles) {
     }
   }
   for (const value of stringsIn(record)) {
-    expect(!/^<[^<>]+>$/.test(value), `Template placeholder "${value}": ${file}`);
+    expect(!/(^|[\s("'=:])<[^<>@]+>/.test(value), `Template placeholder "${value}": ${file}`);
     expect(value === value.trim(), `Leading or trailing whitespace in "${value}": ${file}`);
   }
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);

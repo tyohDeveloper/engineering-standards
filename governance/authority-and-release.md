@@ -22,7 +22,7 @@ These prerequisites were completed for the authority transfer and are kept as th
 - Change enforcement alongside enforceable rules; identify human-reviewed requirements explicitly.
 - Run `npm run validate` for hub integrity, plus the applicable checker tests.
 - Record version meaning, source provenance, affected requirements, and adoption effects.
-- In the approval commit, add the version to [`releases/approved.json`](../releases/approved.json); the validator accepts an adoption record's `policyVersion` only if it is listed there and its release note is not marked Draft.
+- In the approval commit, add the version to [`releases/approved.json`](../releases/approved.json); the validator accepts an adoption record's `policyVersion` only if it is listed there and its release note is not marked Draft. After tagging, a follow-up commit adds the tag's commit hash to the entry (`commit`); the validator then requires each adoption record's `sourceCommit` to equal it, and checks it against the tag where the tag is present.
 - Create a standards-specific tag only after approval; do not create application/data tags from this hub.
 - Refresh Project Files deliberately and record their exact source commit.
 

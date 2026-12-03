@@ -11,15 +11,16 @@ Each `memoryUnsafe` entry in `STANDARDS-ADOPTION.json` (schema version 2) carrie
 | Field | Required | Values | Rule |
 |---|---|---|---|
 | `name` | always | Library or component name | MU-1 |
-| `kind` | always | `library`, `first-party`, `unsafe-region` | MU-1, MU-2 |
+| `kind` | always | `library`, `boundary-adapter`, `first-party`, `unsafe-region` | MU-1, MU-2 |
+| `use` | optional | `shipped` (default) or `unshipped`: a `library` used only by `tooling` or `analysis` code that is never shipped | MU-1b |
 | `language` | always | Language of the unsafe code | MU-1 |
-| `boundary` | always | Path of the single boundary module | MU-3 |
-| `isolation` | always | `out-of-process`, `wasm`, `os-sandbox`, `in-process` | MU-7 |
+| `boundary` | unless `use` is `unshipped` | Path of the single boundary module | MU-3 |
+| `isolation` | unless `use` is `unshipped` | `out-of-process`, `wasm`, `os-sandbox`, `in-process` | MU-7 |
 | `isolationReason` | when `in-process` | Why in-process use is acceptable | MU-7 |
 | `source` | when `library` | Version and content hash, or lockfile entry | MU-15 |
-| `exception` | when `first-party` | `EXCEPTIONS.md` entry | MU-2 |
-| `standard` | when `first-party` and `language` is `c` or `cpp` | Language standard, for example `c17` or `c++20` | MU-8 |
-| `reviewPaths` | always | Paths labeled for review | MU-18 |
+| `exception` | when `first-party` (not for `boundary-adapter`) | Exceptions document entry | MU-2 |
+| `standard` | when `first-party` or `boundary-adapter` and `language` is `c` or `cpp` | Language standard, for example `c17` or `c++20` | MU-8 |
+| `reviewPaths` | unless `use` is `unshipped` | Paths labeled for review | MU-18 |
 
 ## Scope
 
@@ -42,16 +43,17 @@ Check: review of the dependency manifest against the list.
 
 | Code | Rules |
 |---|---|
-| First-party C or C++, including boundary adapters | All |
+| First-party C or C++ (`first-party`), and boundary adapters written in C or C++ (`boundary-adapter`) | All; only `first-party` needs the MU-2 exception |
 | First-party unsafe regions | MU-3–MU-7, MU-12, MU-13, MU-17, MU-18 |
 | Incorporated library built from source | MU-3–MU-7, MU-13, MU-15–MU-18; MU-11 flags where its build allows; MU-12 runs the application's boundary tests against the sanitized build |
 | Incorporated library used prebuilt, including prebuilt WASM | MU-3–MU-7, MU-13, MU-15–MU-18 |
+| Library used only by unshipped `tooling` or `analysis` code (`use: unshipped`), for example Python packages with C extensions such as NumPy, PyTorch or `uharfbuzz` | MU-15, MU-16; MU-7 only where the code parses untrusted input (files or network content from outside the project). MU-3–MU-6, MU-13 and MU-17–MU-18 do not apply: such code has no role rules (C-1–C-10) and does not ship. |
 
 MU-8–MU-10 and MU-14 never apply to third-party source; the application does not rewrite or lint code it incorporates. A prebuilt library is verified by its pin and provenance (MU-15), not by rebuilding it. For WASM builds, the WASM sandbox satisfies MU-7 and replaces the native hardening flags of MU-11.
 
 ## Use
 
-**MU-2 Incorporate, do not author.** C and C++ are used to incorporate existing maintained libraries. New first-party logic is written in a memory-safe language, following [CISA and NSA guidance](https://www.cisa.gov/resources-tools/resources/memory-safe-languages-reducing-vulnerabilities-modern-software-development) to write new code in memory-safe languages. First-party C or C++ beyond the boundary adapter of MU-3 requires a recorded exception stating why no memory-safe option fits (performance measurement, platform requirement, or library ABI). Check: review; exception record.
+**MU-2 Incorporate, do not author.** C and C++ are used to incorporate existing maintained libraries. New first-party logic is written in a memory-safe language, following [CISA and NSA guidance](https://www.cisa.gov/resources-tools/resources/memory-safe-languages-reducing-vulnerabilities-modern-software-development) to write new code in memory-safe languages. A boundary adapter written in C or C++ (`kind: boundary-adapter`) needs no exception. First-party C or C++ beyond the boundary adapter of MU-3 (`kind: first-party`) requires a recorded exception stating why no memory-safe option fits (performance measurement, platform requirement, or library ABI). Check: review; exception record.
 
 **MU-3 One boundary per library.** Each incorporated library is reached through one boundary module that is a typed port (C-4) with one schema source (C-30). The boundary is the only code that sees the library's pointers, handles or types. Callers receive owned, validated values and typed results. Check: import or crate-graph rule in the host binding; review.
 
@@ -116,7 +118,7 @@ The table gives the boundary mechanism per host; the rules applied follow MU-1b 
 | Java / Clojure (JVM) | Foreign Function and Memory API or JNI in one module | MU-8–MU-11 for any first-party C/C++ shim |
 | Kotlin | `cinterop` or JNI in one module | As JVM |
 | Haskell | FFI imports in one module | As JVM |
-| Python (tooling, analysis) | `cffi` or extension module in one module | Prebuilt wheels are prebuilt libraries (MU-15) |
+| Python (tooling, analysis) | None for unshipped code; `cffi` or an extension module in one module if Python ever ships | Packages with C extensions are `use: unshipped` libraries (MU-1b): pinned (MU-15) and monitored (MU-16) |
 | Swift | `Unsafe*` confined to one module | Unsafe regions |
 | TypeScript (browser) | WASM-compiled C/C++ through the WASM port | WASM satisfies MU-7; first-party C/C++ compiled to WASM follows MU-8–MU-10 and MU-12 in a native test build |
 | C / C++ application code | Under a recorded MU-2 exception | All |

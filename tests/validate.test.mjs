@@ -71,7 +71,7 @@ function adoptionV2(overrides = {}) {
   return JSON.stringify({
     schemaVersion: 2, status: "adopted", applicationRepository: "tyohDeveloper/example",
     policyVersion: "1.1.1.0", sourceRepository: "https://github.com/tyohDeveloper/engineering-standards",
-    sourceCommit: "a".repeat(40), approvedBy: "owner", adoptedOn: "2026-10-30",
+    sourceCommit: "bbf37cb106110395cb695b6f002fc786ee308f5d", approvedBy: "owner", adoptedOn: "2026-10-30",
     profile: { state: "session", packaging: "single-file", store: "blob-only", identity: "none",
       network: "none", compute: "interactive", localization: { scope: "none" },
       ports: [{ name: "Blobs", implementation: "default" }, { name: "Files", implementation: "default" }] },
@@ -338,7 +338,7 @@ for (const [name, version, failure] of [
 ]) {
   test(`adoption pin: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ policyVersion: version }));
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ policyVersion: version, ...(version === "1.0.1.1" ? { sourceCommit: "9f00458c2f11e8e057dc987b926b4cf1ec4db43e" } : {}) }));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -385,6 +385,44 @@ const r7Cases = [
 ];
 for (const [name, change, failure] of r7Cases) {
   test(`R7: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+const adapter = { kind: "boundary-adapter", source: undefined, standard: "c17" };
+const muCases = [
+  ["C boundary adapter without exception", { memoryUnsafe: [unsafeEntry(adapter)] }, null],
+  ["C boundary adapter without standard", { memoryUnsafe: [unsafeEntry({ ...adapter, standard: undefined })] }, /needs a supported c standard/],
+  ["Rust boundary adapter", { memoryUnsafe: [unsafeEntry({ ...adapter, language: "rust" })] }, /boundary-adapter must be C or C\+\+/],
+  ["first-party C beyond adapter without exception", { memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, standard: "c17" })] }, /first-party lacks exception/],
+  ["unshipped tooling library without boundary or review paths", { memoryUnsafe: [unsafeEntry({ use: "unshipped", boundary: undefined, isolation: undefined, reviewPaths: undefined })] }, null],
+  ["unshipped first-party code", { memoryUnsafe: [unsafeEntry({ ...adapter, use: "unshipped" })] }, /applies only to kind "library"/],
+  ["shipped library without boundary", { memoryUnsafe: [unsafeEntry({ boundary: undefined })] }, /lacks boundary/],
+];
+for (const [name, change, failure] of muCases) {
+  test(`MU kinds: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+for (const [name, change, failure] of [
+  ["approvedBy with name and email", { approvedBy: "David Hoyt <50533494+tyohDeveloper@users.noreply.github.com>" }, null],
+  ["embedded template placeholder", { approvedBy: "owner <name>" }, /Template placeholder/],
+  ["sourceCommit not the release commit", { sourceCommit: "a".repeat(40) }, /sourceCommit does not match the commit of release 1\.1\.1\.0/],
+  ["os-app without application-class binding", {
+    profile: { state: "none", packaging: "os-app", ui: "toolkit", store: "none", identity: "none",
+      network: "none", compute: "interactive", localization: { scope: "none" }, ports: [] },
+    bindings: [{ language: "python", class: "tooling" }] }, /os-app requires an application-class binding/],
+]) {
+  test(`adoption fields: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
     fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
     const result = run(directory);

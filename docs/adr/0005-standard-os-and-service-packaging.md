@@ -28,7 +28,6 @@ The `packaging` dimension (ADR-0002) covers HTML5 delivery (`single-file`, `host
 ## Consequences
 
 - Applications in the new languages can declare a profile once a binding is adopted.
-- Native VIEW rules beyond C-18 identifier mapping, and accessibility, remain open items.
 - The `os-app` local Postgres engine is an application choice recorded per adoption until a default is measured.
 
 ## Supersession
