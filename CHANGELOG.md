@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.0 (#92, council F-23): new rule LM-15, untrusted content placed in prompts is labeled, delimited data that never grants tool authority, and model-proposed actions pass the same authorization as user requests.
+
 - Proposed for 1.4.2.0 (#95, council F-26): the release workflow compares added or changed rule IDs with the release note, states the version component and why, and moves included CHANGELOG entries out of Unreleased at tagging. Earlier releases are not reclassified.
 
 - Proposed for 1.4.2.0 (#80, council F-11): the profiles §3.6 `Store` contract is language-neutral (Postgres dialect, PGlite subset, schema-sourced row types); Drizzle moves to the TypeScript binding Toolchain.

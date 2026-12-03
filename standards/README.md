@@ -23,7 +23,7 @@ This table is the one list of standards pages. `tools/validate.mjs` checks that 
 | [Views and accessibility](views-and-accessibility.md) | normative | `VW-1`–`VW-6` and `AX-1`–`AX-10`, targeting WCAG 2.2 AA (from 1.2.0.0). |
 | [Memory-unsafe code](components/memory-unsafe-code.md) | normative | `MU-1`–`MU-19` for C, C++ and unsafe regions in other languages (from 1.2.0.0). |
 | [Compute and rendering](components/compute.md) | normative | `CK-1`–`CK-11` with sections `NN`, `GR`, `VC`, `TP` (from 1.2.0.0). |
-| [Hosted LLM services](components/llm-services.md) | normative | `LM-1`–`LM-14` for the provider-neutral `LanguageModel` port (from 1.2.0.0). |
+| [Hosted LLM services](components/llm-services.md) | normative | `LM-1`–`LM-15` for the provider-neutral `LanguageModel` port (from 1.2.0.0). |
 | [Expert-system components](components/expert-systems.md) | draft | Written when an expert system is needed. |
 | [Knowledge records](knowledge-records.md) | advisory | `KR-1`–`KR-16` for requirements, decisions, questions, issues and topic pages (from 1.4.0.0, ADR-0007; KR-16 from 1.4.1.0). |
 | [Architecture](architecture.md) | navigation | Roles, determinism, datastore ownership, authority. |
