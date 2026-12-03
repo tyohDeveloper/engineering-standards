@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-- Proposed KR-16, decision changelogs (#59), for release 1.4.1.0: a changelog may record decisions before the first tag, one entry per decision, naming its issue and where the current statement lives without restating it, dated, with an optional time and numeric UTC offset. Forward only.
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+
+## 1.4.1.0 — 2026-12-03
+
+- Release 1.4.1.0, owner-approved 2026-12-03 (PR #60, decided in #59): KR-16 decision changelogs. A changelog may record decisions before the first tag; one entry per decision, naming its issue and where the current statement lives without restating it; dated, with an optional time and numeric UTC offset. Advisory and forward only. See the [release note](releases/1.4.1.0.md).
 
 ## 1.4.0.0 — 2026-12-03
 
