@@ -12,13 +12,13 @@ Goal: no duplicated knowledge, and no circular reasoning about what to handle ne
 
 ## A. One source of truth
 
-**KR-1 Each item of knowledge has exactly one authoritative record.** A requirement, decision, direction, open question, priority, or dependency is stated in one place. Other places do not restate it; at most they refer to it by name (KR-4). A restatement found elsewhere is a defect, like a duplicated value (C-34).
+**KR-1 Each item of knowledge has exactly one authoritative record.** A requirement, decision, direction, open question, priority, or dependency is stated in one place. Other places do not restate it; at most they refer to it by name (KR-4). A restatement found elsewhere is a defect, like a duplicated value (C-34). Two kinds of record are not copies, provided neither claims to be the current statement: a dated record (an ADR, a changelog entry, a release note, a closed issue) and a navigation summary (a README's documentation list, an index page).
 Check: review-checked; duplicate-text detection where available.
 
-**KR-2 Each repository declares where each kind of record lives.** One table maps kinds of record to their single home: for example, agreed requirements in the requirements document; concepts, decisions, directions, and open questions on their topic page; a question's discussion and resolution in its issue; data structure in the schemas; status and contribution rules in the README. The table is the one place that says where things go.
+**KR-2 Each repository declares where each kind of record lives.** One table maps kinds of record to their single home: for example, agreed requirements in the requirements document; concepts, decisions, and directions on their topic page; an open question, with its discussion and resolution, in its issue, which the topic page names; data structure in the schemas; status and contribution rules in the README. The table is the one place that says where things go.
 Check: review-checked; the table exists and every record kind in use appears in it.
 
-**KR-3 A record moves; it is not copied.** When an item changes kind (an open question becomes a decision, or a decision becomes a requirement), it moves to its new home and is removed from the old one.
+**KR-3 A record moves; it is not copied.** When an item changes kind (an open question becomes a decision, or a decision becomes a requirement), it moves to its new home and is removed from the old one. The old home may keep a reference by name.
 Check: review-checked.
 
 ## B. Semantic references
