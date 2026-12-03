@@ -2,7 +2,7 @@
 
 ## Status and date
 
-Proposed for owner approval, 2026-10-30, on branch `release/1.0.0.0`. Takes effect when release 1.0.0.0 is tagged. Owner: David Hoyt / tyohDeveloper.
+Accepted by owner, 2026-10-30; in effect since tag `standards-1.0.0.0` (`6adc1ad`), created the same day. Proposed on branch `release/1.0.0.0`. Owner: David Hoyt / tyohDeveloper.
 
 ## Context
 
@@ -37,7 +37,7 @@ Since then: the ten wiki pages were exported verbatim with provenance (`referenc
 
 - Thread of record: Perplexity Computer task `e2eee077-6a89-4764-8822-68cf0f3ba8f3`.
 - Reconciliation: `governance/wiki-reconciliation.md`; exports and hashes in `references/source-manifest.json`.
-- Approval: pending owner review of this branch; effective at tag `standards-1.0.0.0`.
+- Approval: owner-approved 2026-10-30; effective at tag `standards-1.0.0.0` (`6adc1ad`).
 
 ## Supersession
 
