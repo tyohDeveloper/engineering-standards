@@ -39,7 +39,7 @@
       "name": "<library or component name>",
       "kind": "<library | boundary-adapter | first-party | unsafe-region>",
       "use": "<shipped (default) | unshipped: library used only by tooling or analysis code>",
-      "language": "<c | cpp | rust | java | kotlin | haskell | python | swift | typescript>",
+      "language": "<c | cpp | rust | java | clojure | kotlin | haskell | python | r | swift | typescript>",
       "boundary": "<path of the single boundary module (MU-3); omit when use is unshipped>",
       "source": "<version and content hash or lockfile entry; required for library (MU-15)>",
       "isolation": "<out-of-process | wasm | os-sandbox | in-process> (MU-7)",
