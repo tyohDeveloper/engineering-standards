@@ -571,3 +571,29 @@ test("--adoption without a file fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /--adoption needs a file path/);
 });
+
+test("standards page missing from the index fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "standards/components/new-rules.md"), "# New rules\n\nStatus: Normative.\n");
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Standards index does not list/);
+});
+
+test("status line that disagrees with the index fails", (t) => {
+  const directory = fixture(t);
+  const file = path.join(directory, "standards/knowledge-records.md");
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("Status: Advisory", "Status: Normative"));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Status of .*knowledge-records\.md is "normative", index says "advisory"/);
+});
+
+test("agent contract without the standards index fails", (t) => {
+  const directory = fixture(t);
+  const file = path.join(directory, "AGENTS.md");
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replaceAll("standards/README.md#index", "standards/README.md"));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /AGENTS\.md does not point to the standards index/);
+});
