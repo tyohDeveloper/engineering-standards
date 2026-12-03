@@ -14,16 +14,17 @@ No application repository was changed by creating this hub. Registered adoptions
 
 ## Quickstart
 
-Requires Node.js 22 or newer; no dependency installation is needed.
+Requires Node.js 22 or newer, and Python 3 for the session race tests; no dependency installation is needed.
 
 ```sh
 git clone https://github.com/tyohDeveloper/engineering-standards.git
 cd engineering-standards
 npm run validate
 npm test
+npm run test:session
 ```
 
-This documentation repository has no application build or deployed site. Validation checks local Markdown links, source-snapshot hashes, release identifiers, and adoption-record metadata; it does not claim to validate application architecture. The test suite verifies that corrupted snapshots, broken links, unapproved adoptions, and unsafe source paths fail validation.
+This documentation repository has no application build or deployed site. Validation checks local Markdown links, source-snapshot hashes, release identifiers, and adoption-record metadata; it does not claim to validate application architecture. `npm test` checks that the validator rejects bad records and files: corrupted snapshots, broken links, unapproved or mis-pinned adoptions, invalid profile values, and incomplete `memoryUnsafe` entries. `npm run test:session` runs the profiles §2.2.1 session-lock race tests against a reference model, on Linux and macOS in CI. [`tests/browser-session/`](tests/browser-session/README.md) is a manual headed-browser test of the §2.2 browser session rule.
 
 ## Structure
 
@@ -33,11 +34,14 @@ This documentation repository has no application build or deployed site. Validat
 | [governance/](governance/authority-and-release.md) | Authority, releases, update propagation, and version meanings. |
 | [reviews/](reviews/architecture-review.md) | Repeatable review procedures suitable for later packaging as personal Skills. |
 | [templates/](templates/README.md) | Application adoption, architecture, coding guidance, exceptions, and release templates. |
-| [adoption/](adoption/README.md) | Explicit records of application adoption; initially empty. |
+| [adoption/](adoption/README.md) | Explicit records of application adoption, one per application. |
 | [lifecycle/](lifecycle/README.md) | Draft, non-normative business-to-CI lifecycle layer above the standards, with an HTML field guide to Anthropic's tools. |
 | [docs/adr/](docs/adr/0001-establish-standards-hub.md) | Immutable architecture/governance decision records. |
+| [docs/requirements/](docs/requirements/language-and-environment-scope.md) | Evolving owner requirements and decision logs for proposals in progress. |
+| [docs/pilots/](docs/pilots/1.2.0.0-pilot.md) | Pilot statements: scope, authority, exclusions, controls and exit for trials of draft releases. |
+| [tests/](tests/browser-session/README.md) | Validator tests, the session-lock race tests (`tests/session-lock/`) and the manual browser session test (`tests/browser-session/`). |
 | [references/](references/README.md) | Unmodified, commit-pinned source snapshots and provenance manifest. |
-| [releases/](releases/0.1.0.0.md) | Human-readable release meaning, scope, verification, and adoption effects. |
+| [releases/](releases/approved.json) | Release notes (meaning, scope, verification, adoption effects) and `approved.json`, the list of owner-approved releases. Latest approved: [1.1.2.0](releases/1.1.2.0.md); draft: [1.2.0.0](releases/1.2.0.0.md). |
 | [tools/validate.mjs](tools/validate.mjs) | Hub-integrity checks. |
 | [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) | Perplexity Project purpose, authority boundaries, and synchronization contract. |
 | [AGENTS.md](AGENTS.md) | Instructions specifically for agents maintaining this hub. |
