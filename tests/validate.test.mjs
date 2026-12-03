@@ -168,7 +168,7 @@ test("binding class not declared by binding file fails", (t) => {
 test("rust declared as platform-shell passes", (t) => {
   const directory = fixture(t);
   fs.writeFileSync(path.join(directory, "adoption/example.json"),
-    adoptionV2({ bindings: [{ language: "rust", class: "platform-shell" }, { language: "sql", class: "schema" }] }));
+    adoptionV2({ bindings: [{ language: "typescript", class: "application" }, { language: "rust", class: "platform-shell" }] }));
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
