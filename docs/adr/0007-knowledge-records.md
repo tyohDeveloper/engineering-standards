@@ -26,7 +26,7 @@ The coding core applies single sourcing (C-5, C-34), references by name (C-18), 
 
 - Adopting repositories gain a declared home table (KR-2), stable identifiers, and labels for priority levels.
 - Some checks become tool-checkable (internal-hyperlink lint, dependency cycle check, one level label per issue); none are built in this proposal.
-- Open questions in issue-43: where the rules finally live (this document, the lifecycle requirements stage, or governance); whether the hub applies them to its own documents, which today link by hyperlink; whether the level scale is fixed.
+- Each part and open question is a sub-issue of issue-43, resolved there.
 
 ## Evidence and approval
 
