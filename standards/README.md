@@ -15,6 +15,7 @@ This page is a navigation aid. Authority: the tagged hub release (ADR-0004). Whe
 - [Views and accessibility](views-and-accessibility.md) (normative from 1.2.0.0): view rules `VW-1`–`VW-6` for web and native interfaces and accessibility rules `AX-1`–`AX-10`, targeting WCAG 2.2 AA.
 - [Artifact contract](artifact-contract.md) (accepted, imported from the companion page): single-file polyglot shape, six verification assertions, minifier configuration, test-ID manifest.
 - [Delivery profiles](profiles.md) (normative from 1.0.0.0, ADR-0002): seven declared dimensions, state classes, value-bound rules, platform ports.
+- [Knowledge records](knowledge-records.md) (proposed, ADR-0007): rules `KR-1`–`KR-15` for requirements, decisions, questions, issues and topic pages: one source of truth, references by semantic name, decisions as a DAG, two-layer priorities.
 - [Authority governance](../governance/authority-and-release.md): authority and release requirements.
 
 ## Durable datastore architecture

@@ -1,0 +1,37 @@
+# ADR-0007: Knowledge Records Follow the Code Rules
+
+## Status and date
+
+Proposed 2026-12-03. Owner: David Hoyt / tyohDeveloper. Tracked in issue-43.
+
+## Context
+
+The coding core applies single sourcing (C-5, C-34), references by name (C-18), and one-way dependency (C-2, ADR-0006) to code. The records around code (requirements, decisions, directions, open questions, issues, topic pages, plans, priorities) have no such rules. In practice they are restated in several places, cross-linked by location, and decided in discussion order, so copies drift, links break on reorganization, and decisions wait on each other in circles.
+
+## Decision
+
+1. Add `standards/knowledge-records.md`, rules KR-1 to KR-15: one source of truth for every record kind; references by semantic name, not hyperlink, path, or section title; decisions as a DAG recorded as tracker dependencies; a requirements hierarchy; a two-layer priority with an `unspecified` level; a priority choice in every decision question; and next-item selection from the graph and priorities.
+2. The rules are strongly recommended (SHOULD), not gates. A record that cannot meet one says so where it departs; a standing departure is an exception.
+3. Add `templates/DECISION-QUESTION.md`, a generic issue template.
+4. Examples are generic (ADR-0006).
+
+## Alternatives rejected and why
+
+- **Mandatory rules (MUST).** Rejected: some trackers and tools can only link by URL or cannot record dependencies; a gate would force exceptions everywhere.
+- **Section-anchored hyperlinks as references.** Rejected: anchors change when sections are renamed or split, and break silently.
+- **Leave records to each application.** Rejected: the same failures recur in every repository, and the code rules already show the remedy.
+- **Priority as a single level.** Rejected: an item that supports a later capability should not jump ahead of core work because of its level alone.
+
+## Consequences
+
+- Adopting repositories gain a declared home table (KR-2), stable identifiers, and labels for priority levels.
+- Some checks become tool-checkable (internal-hyperlink lint, dependency cycle check, one level label per issue); none are built in this proposal.
+- Open questions in issue-43: where the rules finally live (this document, the lifecycle requirements stage, or governance); whether the hub applies them to its own documents, which today link by hyperlink; whether the level scale is fixed.
+
+## Evidence and approval
+
+Proposal: issue-43. Not yet approved.
+
+## Supersession
+
+None.

@@ -1,0 +1,77 @@
+# Knowledge Records: Single Source, Semantic References, Decision DAG, Priorities
+
+Status: **proposed** (ADR-0007, issue-43). Not part of a tagged policy release. Normative only when an owner-approved release includes it.
+
+The coding core already single-sources code (C-5, C-34), refers to identifiers by name (C-18), and keeps dependencies one-way (C-2, ADR-0006). These rules apply the same ideas to the records around code: requirements, decisions, directions, open questions, issues, topic pages, plans, and priorities.
+
+**Strength.** Each rule is **strongly recommended** (SHOULD). Some cannot be met in every case, for example in a tool that can only link by URL. Where a rule is not met, the record that departs from it says so, briefly, at the point of departure. A standing departure across a repository is an exception under the usual process.
+
+Goal: no duplicated knowledge, and no circular reasoning about what to handle next.
+
+## A. One source of truth
+
+**KR-1 Each item of knowledge has exactly one authoritative record.** A requirement, decision, direction, open question, priority, or dependency is stated in one place. Other places do not restate it; at most they refer to it by name (KR-4). A restatement found elsewhere is a defect, like a duplicated value (C-34).
+Check: review-checked; duplicate-text detection where available.
+
+**KR-2 Each repository declares where each kind of record lives.** One table maps kinds of record to their single home: for example, agreed requirements in the requirements document; concepts, decisions, directions, and open questions on their topic page; a question's discussion and resolution in its issue; data structure in the schemas; status and contribution rules in the README. The table is the one place that says where things go.
+Check: review-checked; the table exists and every record kind in use appears in it.
+
+**KR-3 A record moves; it is not copied.** When an item changes kind (an open question becomes a decision, or a decision becomes a requirement), it moves to its new home and is removed from the old one.
+Check: review-checked.
+
+## B. Semantic references
+
+**KR-4 Cross-record references use semantic names, not locations.** A reference names the item by its stable identifier, such as `R-13`, `ADR-0007`, `C-5`, `issue-43`, or `pr-43`. Across repositories, the repository name comes first (`engineering-standards issue-43`). A whole page may be named by its title. References do not use hyperlinks, file paths, or section and subsection titles, which change when documents are reorganized.
+Check: tool-checkable lint that reports internal hyperlinks outside navigation; review for section-title references.
+
+**KR-5 Hyperlinks are for navigation and external sources only.** Navigation lists (a README's documentation list, an index page, a wiki home page, page footers) and citations of external sources may use hyperlinks. Content does not.
+Check: same lint as KR-4.
+
+**KR-6 Identifiers are stable.** An identifier is never reused or renumbered. A retired item keeps its identifier and says what replaced it.
+Check: review-checked.
+
+**KR-7 Cross-area references are rare.** Where references between areas multiply, the records are probably split in the wrong place; prefer moving the item (KR-3) over adding references.
+Check: review-checked.
+
+## C. Decisions form a DAG
+
+**KR-8 Decision dependencies form a directed acyclic graph where possible.** A decision depends only on decisions that can be made before it. Dependencies are recorded once, as the issue tracker's "blocked by" relationships, not in prose (KR-1).
+Check: tool-checkable cycle detection over tracker dependencies.
+
+**KR-9 Cycles are noticed and broken.** A cycle is not forbidden, but it is reported and broken where it can be: by splitting a decision, by deciding one side provisionally, or by recording that the items must be decided together as one decision.
+Check: the cycle check in KR-8; review for how each remaining cycle is handled.
+
+**KR-10 Requirements form a hierarchy.** A requirement may refine a parent requirement, naming it (KR-4). The hierarchy is a tree or DAG, never a cycle.
+Check: review-checked; tool-checkable where parents are machine-readable.
+
+## D. Priorities
+
+**KR-11 Priority has two layers.** The first layer is the capability or area an item supports, in an order the repository declares once (KR-2), for example a core capability before its extensions. The second layer is a level within that layer:
+
+| Level | Meaning |
+|---|---|
+| must | Required. |
+| high | Wanted soon. |
+| medium | Wanted. |
+| nice to have | Welcome if cheap. |
+| low | Unlikely soon. |
+| very low | Unlikely. |
+| almost certainly never | Kept so it is not lost or re-raised. |
+| unspecified | Not yet set. |
+
+A repository may rename levels to fit its tracker, but keeps their order.
+Check: review-checked.
+
+**KR-12 Each item's priority is recorded once.** As an issue label, or beside an agreed requirement. Not in prose elsewhere.
+Check: tool-checkable: each open decision issue has exactly one level label.
+
+**KR-13 Unspecified is a valid level.** Setting a priority is itself a decision, so an unspecified item may be brought up for decision ahead of its eventual level.
+Check: review-checked.
+
+**KR-14 Decision questions offer a priority choice.** Whenever a decision question is put to the owner, by an issue or by an agent during a session, the choices include changing the item's priority (to any level, including deferring) as well as the answer options. Choosing a new priority is a complete response; the answer can wait.
+Check: review-checked; the decision-question template carries both sections.
+
+## E. What to handle next
+
+**KR-15 The next item comes from the graph and priorities, not from discussion order.** Ready items are those with no unresolved blockers (KR-8). Among ready items, order by the first priority layer, then the level (KR-11); unspecified items are offered for prioritization (KR-13). This removes circular reasoning about what to handle next.
+Check: review-checked; tool-checkable where the tracker exposes dependencies and labels.
