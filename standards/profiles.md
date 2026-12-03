@@ -173,7 +173,7 @@ Defaults for the ADR-0005 packaging values:
 | `LanguageModel` | Through a backend, or a user-supplied key in the OS credential store | As `os-app` | Perplexity Agent API adapter |
 | Clock, identifiers | Mandated binding | Mandated binding | Mandated binding |
 
-An adoption record lists which ports the application uses and, where it departs from the default, the implementation chosen. Applications also commit three declaration files from the PLATFORM/MODEL/REMOTE companion page: `.architecture-bindings.json` (mandated bindings per target with integrity hashes), `datastore-ownership.json` (the MODEL or REMOTE owner of each store), and the PLATFORM-PURE allowlist (C-4, C-25).
+An adoption record lists which ports the application uses and, where it departs from the default, the implementation chosen. Applications also commit three declaration files from the PLATFORM/MODEL/REMOTE companion page: `.architecture-bindings.json` (mandated bindings per target with integrity hashes), `datastore-ownership.json` (the MODEL or REMOTE owner of each store; required when `store` is not `none`), and the PLATFORM-PURE allowlist (C-4, C-25).
 
 ### 3.7 Localization
 - `scope = none`: no translated text and no locale-sensitive formatting; strings and formats are fixed in the base language. Core group K does not apply.
