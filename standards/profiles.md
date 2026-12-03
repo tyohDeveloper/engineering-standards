@@ -28,16 +28,17 @@ Each class states a guarantee and how it is verified. A storage engine never def
 No user data persists. Bundled read-only data is permitted.
 
 ### 2.2 `session` (window session)
-Data survives reloads, navigation between pages of the same application, and switching away from the window or app. It ends on any of: the window or tab closes (where the platform reports it), an explicit end action (New, Done, Quit), or an idle limit declared by the application (default 24 hours).
+Data survives reloads, navigation between pages of the same application, and switching away from the window or app. It ends on any of: the window or tab closes (where the platform reports it), an explicit end action (New, Done, Quit), or an idle limit declared by the application (default 24 hours). In a browser, the data of a closed tab is removed at its idle limit, because a page cannot tell a close from a discard (below).
 
 Rules:
 - A session identifier is held in tab-scoped storage (`sessionStorage` or shell equivalent). Session data is held in origin storage (IndexedDB or OPFS) or the shell's temporary directory, keyed by that identifier.
-- On launch without a session identifier, the application creates one. It then deletes the data of other sessions that have ended: a session has ended when its writer lock is not held and its last recorded activity is older than a reclaim delay declared by the application (default 60 seconds), or when its idle limit has passed. Each session records its last activity time with its data. A session whose writer lock is held is never deleted.
+- On launch without a session identifier, the application creates one. It then deletes the data of other sessions that have ended: a session has ended when its writer lock is not held and its idle limit has passed. Each session records its last activity time with its data. A session whose writer lock is held is never deleted.
+- A free writer lock alone never ends a session, and there is no shorter reclaim delay. Browsers release the lock of a tab they discard to save memory, fire the same `pagehide` event (`persisted` false) as for a real close, and return the tab later with its identifier, expecting its data. A page cannot tell a discard from a close, so the data of a closed tab stays until its idle limit, or until the session's own explicit end action deletes it at once.
 - One writer per session, enforced with an exclusive lock (Web Locks API or shell equivalent). A second window on the same session is read-only with a visible notice.
 - Platforms that kill suspended processes (iOS) are documented as ending the session only by the end action or idle limit, not by process death.
 - Warn before close while unsaved output exists.
 
-Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab, and a fresh tab, window or second instance opened while another session is live (the live session's data survives, including across its own reload), and a later launch after a session closed (the closed session's data is removed).
+Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab, and a fresh tab, window or second instance opened while another session is live (the live session's data survives, including across its own reload), a later launch after a closed session's idle limit (its data is removed), and a tab discarded by the browser (for example from `chrome://discards`), a fresh tab opened while it is discarded, and a return to the discarded tab (its data survives).
 
 ### 2.3 `browser-local`
 Data persists in origin storage under browser eviction rules. The application requests persistence (`navigator.storage.persist()`), ships export and import from the first release, and states in its README that the browser may evict data. Pages opened from `file://` are out of scope for this class because origin handling is inconsistent across browsers.
