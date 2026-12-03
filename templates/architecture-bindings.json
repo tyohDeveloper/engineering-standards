@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "description": "Bindings (C-25, profiles \u00a73.6): standing policy with an owner and a yearly review, separate from the exceptions document. The application's check command compares this file with the lockfile and the source imports.",
+  "bindings": [
+    {
+      "id": "BND-0001",
+      "capability": "<concern, for example Date and time (C-16)>",
+      "authority": "<org-mandated | team-editable>",
+      "owner": "<owner>",
+      "policyReference": "<rule, ADR or document>",
+      "reviewOn": "<YYYY-MM-DD, yearly>",
+      "targets": [
+        {
+          "target": "<browser | server | os-app | ...>",
+          "specifier": "<import specifier>",
+          "package": "<package name>",
+          "version": "<locked version>",
+          "integrity": "<lockfile integrity hash>",
+          "importedBy": [
+            "<path of each importing module>"
+          ]
+        }
+      ]
+    }
+  ],
+  "notMandated": {
+    "<concern>": "<how it is met without a library>"
+  }
+}

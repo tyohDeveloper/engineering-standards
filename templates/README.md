@@ -7,6 +7,7 @@ These are starting documents, not automatically adopted instructions.
 - [Application coding guidance](CODING-STANDARDS.application.md): adopted policy and local checks.
 - [Application agent guidance](AGENTS.application.md): cross-agent contract.
 - [Exceptions](EXCEPTIONS.md): policy deviations separate from standing mandates.
+- [Bindings manifest](architecture-bindings.json): `.architecture-bindings.json` for C-25 (profiles §3.6).
 - [ADR](ADR.md): decision, alternatives rejected, consequences.
 - [Release meaning](RELEASE.md): version scope and adoption effects.
 
