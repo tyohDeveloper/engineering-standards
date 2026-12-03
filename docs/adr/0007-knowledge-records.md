@@ -11,19 +11,22 @@ The coding core applies single sourcing (C-5, C-34), references by name (C-18), 
 ## Decision
 
 1. Add `standards/knowledge-records.md`, rules KR-1 to KR-15: one source of truth for every record kind; references by semantic name, not hyperlink, path, or section title; decisions as a DAG recorded as tracker dependencies; a requirements hierarchy; a two-layer priority with an `unspecified` level; a priority choice in every decision question; and next-item selection from the graph and priorities.
-2. The rules are strongly recommended (SHOULD), not gates. A record that cannot meet one says so where it departs; a standing departure is an exception.
+2. The rules are strongly recommended (SHOULD), not gates (issue-56). A record that cannot meet one says so where it departs; a standing departure is an exception.
 3. Add `templates/DECISION-QUESTION.md`, a generic issue template.
 4. Examples are generic (ADR-0006).
+5. The rules apply forward only: to records created or substantively changed after adoption. Existing records are not rewritten to conform, in the hub or in adopting repositories (issue-52).
 
 ## Alternatives rejected and why
 
 - **Mandatory rules (MUST).** Rejected: some trackers and tools can only link by URL or cannot record dependencies; a gate would force exceptions everywhere.
 - **Section-anchored hyperlinks as references.** Rejected: anchors change when sections are renamed or split, and break silently.
 - **Leave records to each application.** Rejected: the same failures recur in every repository, and the code rules already show the remedy.
+- **Retroactive conformance.** Rejected: rewriting settled requirements, decisions and records to meet a newer rule risks changing what was agreed, for no gain in the work already done (issue-52).
 - **Priority as a single level.** Rejected: an item that supports a later capability should not jump ahead of core work because of its level alone.
 
 ## Consequences
 
+- The hub applies the rules to its own new text only; no cleanup release follows (issue-52).
 - Adopting repositories gain a declared home table (KR-2), stable identifiers, and labels for priority levels.
 - Some checks become tool-checkable (internal-hyperlink lint, dependency cycle check, one level label per issue); none are built in this proposal.
 - Each part and open question is a sub-issue of issue-43, resolved there.

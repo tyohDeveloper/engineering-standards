@@ -6,6 +6,8 @@ The coding core already single-sources code (C-5, C-34), refers to identifiers b
 
 **Strength.** Each rule is **strongly recommended** (SHOULD). Some cannot be met in every case, for example in a tool that can only link by URL. Where a rule is not met, the record that departs from it says so, briefly, at the point of departure. A standing departure across a repository is an exception under the usual process.
 
+**Forward only.** The rules apply to records created or substantively changed after a repository adopts them. Records that existed before adoption, including requirements, decisions, ADRs, issues, topic pages, changelogs and release notes, are not rewritten to conform, in the hub or in an adopting repository. Changing settled records to meet a newer rule risks altering what was agreed. A pre-existing record that departs from a rule is not a defect and needs no departure note.
+
 Goal: no duplicated knowledge, and no circular reasoning about what to handle next.
 
 ## A. One source of truth
