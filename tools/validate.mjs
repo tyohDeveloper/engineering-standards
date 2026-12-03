@@ -339,6 +339,38 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);
   if (record.schemaVersion === 2) validateProfile(record, file);
 }
+// Standards index (standards/README.md): one row per page, one status word, matching the page's Status line.
+{
+  const statuses = ["normative", "advisory", "draft", "navigation"];
+  const indexText = fs.readFileSync(path.join(root, "standards", "README.md"), "utf8");
+  const section = indexText.split(/^## Index$/m)[1]?.split(/^## /m)[0] ?? "";
+  expect(section !== "", "standards/README.md has no Index section");
+  const listed = new Map();
+  for (const row of section.split("\n").filter((line) => /^\|\s*\[/.test(line))) {
+    const [pages, status] = row.split("|").slice(1, 3).map((cell) => cell.trim());
+    expect(statuses.includes(status), `Standards index: unknown status "${status}"`);
+    for (const match of pages.matchAll(/\]\(([^)#\s]+)\)/g)) {
+      const page = path.join("standards", match[1]);
+      expect(!listed.has(page), `Standards index lists ${page} twice`);
+      listed.set(page, status);
+    }
+  }
+  const pages = files.map((file) => path.relative(root, file))
+    .filter((file) => file.startsWith("standards" + path.sep) && file.endsWith(".md") && file !== path.join("standards", "README.md"));
+  for (const page of pages) {
+    const status = listed.get(page);
+    expect(status !== undefined, `Standards index does not list ${page}`);
+    if (status === undefined) continue;
+    const line = fs.readFileSync(path.join(root, page), "utf8").match(/^Status:\s*(\w+)/m)?.[1]?.toLowerCase();
+    expect(line === status, `Status of ${page} is "${line ?? "missing"}", index says "${status}"`);
+  }
+  for (const page of listed.keys()) expect(pages.includes(page), `Standards index lists missing page ${page}`);
+  for (const entry of ["README.md", "AGENTS.md"]) {
+    expect(fs.readFileSync(path.join(root, entry), "utf8").includes("standards/README.md#index"),
+      `${entry} does not point to the standards index`);
+  }
+}
+
 const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep) && file.endsWith(".md"))
   .map((file) => path.basename(file, ".md"));
 for (const id of releaseIds) expect(/^\d+\.\d+\.\d+\.\d+$/.test(id), `Invalid release ID: ${id}`);

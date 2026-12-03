@@ -6,7 +6,7 @@ Visibility: public since 2026-10-30 (owner decision after release 1.0.0.0), per 
 
 ## Status and authority
 
-The tagged hub release is the authoritative statement of the standards from release 1.0.0.0 ([ADR-0004](docs/adr/0004-authority-transfer.md)); `main` between releases is proposed text, and branches are proposals. Within a release, the normative documents govern: the [coding core](standards/coding-core.md), [bindings](standards/bindings/), [delivery profiles](standards/profiles.md), [durable datastore classification](standards/durable-state-model.md), [artifact contract](standards/artifact-contract.md), and the sections of the pinned v2.2 baseline they cite by number. Orientation summaries (`standards/README.md`, `standards/architecture.md`, `standards/coding.md`) are navigation only. The `programming` wiki pages and the rest of the source snapshots are historical evidence. Released policy versions are listed in [releases/](releases/).
+The tagged hub release is the authoritative statement of the standards from release 1.0.0.0 ([ADR-0004](docs/adr/0004-authority-transfer.md)); `main` between releases is proposed text, and branches are proposals. Within a release, the pages marked `normative` or `advisory` in the [standards index](standards/README.md#index) govern, with the sections of the pinned v2.2 baseline they cite by number. The index is the one list of standards pages and their status; draft binding stubs and navigation summaries do not bind. The `programming` wiki pages and the rest of the source snapshots are historical evidence. Released policy versions are listed in [releases/](releases/).
 
 Historical identifiers: hub scaffold `0.1.0.0` and imported baseline `2.2` (portable edition) are separate from the hub policy versions. See [authority and release governance](governance/authority-and-release.md).
 
@@ -30,7 +30,7 @@ This documentation repository has no application build or deployed site. Validat
 
 | Directory / file | Purpose |
 |---|---|
-| [standards/](standards/README.md) | Shared architecture/coding orientation; imported originals retain authority over these summaries. |
+| [standards/](standards/README.md) | The standards, with an index giving each page's status. |
 | [governance/](governance/authority-and-release.md) | Authority, releases, [adoption](governance/adoption.md), update propagation, and version meanings. |
 | [reviews/](reviews/architecture-review.md) | Repeatable review procedures suitable for later packaging as personal Skills. |
 | [templates/](templates/README.md) | Application adoption, architecture, coding guidance, exceptions, and release templates. |
