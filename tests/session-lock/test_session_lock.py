@@ -129,7 +129,6 @@ time.sleep(3)
 '''
 
 
-@unittest.skipUnless(sys.platform.startswith("linux"), "open-file-description locks are Linux-only")
 class OneLockTypePerStore(Case):
     """Another process holds the session with flock; this one tries to take it."""
 
@@ -151,6 +150,7 @@ class OneLockTypePerStore(Case):
     def test_current_rule_flock_everywhere_reports_busy(self):
         self.assertEqual(self.take_while_held("flock"), "busy")
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "open-file-description locks are Linux-only")
     def test_control_mixed_flock_and_ofd_gives_two_writers(self):
         self.assertEqual(self.take_while_held("ofd"), "ok")
 
@@ -329,8 +329,8 @@ def stress(mode):
                               stdout=subprocess.PIPE, text=True)
              for role in ("end", "clean", "crash", "w1", "w2", "w3")]
     totals = [0, 0, 0]
-    for p in procs:
-        out, _ = p.communicate()
+    outputs = [p.communicate()[0] for p in procs]
+    for p, out in zip(procs, outputs):
         assert p.returncode == 0 and len(out.split()) == 3, f"stress worker failed: {p.args[6]}"
         for i, value in enumerate(map(int, out.split())):
             totals[i] += value

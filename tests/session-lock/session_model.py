@@ -4,6 +4,7 @@ Not production code: it exists so the rule's race cases can be executed.
 `identity=False` and `ordered=False` reproduce the rule before release-1.2.0.0
 change R13 (no lock-identity check; whole-tree delete), as controls.
 """
+import errno
 import fcntl
 import json
 import os
@@ -44,9 +45,17 @@ def _verified(fd, path):
     return (mine.st_dev, mine.st_ino) == (here.st_dev, here.st_ino)
 
 
+GONE = (errno.ENOENT, errno.EINVAL)  # macOS reports EINVAL for O_CREAT in a directory being removed
+
+
 def open_lock(directory, create):
     flags = os.O_RDWR | os.O_CLOEXEC | (os.O_CREAT if create else 0)
-    return os.open(os.path.join(directory, LOCK), flags)
+    try:
+        return os.open(os.path.join(directory, LOCK), flags)
+    except OSError as error:
+        if error.errno in GONE:
+            raise FileNotFoundError(error.errno, "session directory gone", directory) from error
+        raise
 
 
 def try_lock(fd, directory, rules):
@@ -228,7 +237,9 @@ class Cleaner:
         self._after_reading()
         try:
             self.fd = os.open(LOCK, os.O_RDWR | os.O_CLOEXEC | os.O_CREAT | os.O_EXCL, dir_fd=self.dfd)
-        except (FileExistsError, FileNotFoundError):  # created by another process, or the directory went away
+        except OSError as error:  # created by another process, or the directory went away
+            if not (isinstance(error, FileExistsError) or error.errno in GONE):
+                raise
             self._close_dir()
             return False
         if not self._same_directory():               # the directory at the path is not the one read
