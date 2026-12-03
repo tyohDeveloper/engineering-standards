@@ -333,11 +333,12 @@ for (const [name, change, failure] of fieldCases) {
 
 for (const [name, version, failure] of [
   ["nonexistent policyVersion", "9.9.9.9", /not an approved release/],
-  ["draft policyVersion", "1.2.0.0", /not an approved release/],
+  ["draft policyVersion", "9.0.0.0", /not an approved release/],
   ["approved policyVersion", "1.0.1.1", null],
 ]) {
   test(`adoption pin: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "releases/9.0.0.0.md"), "# Standards Release 9.0.0.0 (Draft)\n\nStatus: Draft. Test fixture.\n");
     fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ policyVersion: version, ...(version === "1.0.1.1" ? { sourceCommit: "9f00458c2f11e8e057dc987b926b4cf1ec4db43e" } : {}) }));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
@@ -349,11 +350,12 @@ test("approved release marked Draft fails", (t) => {
   const directory = fixture(t);
   const list = path.join(directory, "releases/approved.json");
   const data = JSON.parse(fs.readFileSync(list, "utf8"));
-  data.releases.push({ version: "1.2.0.0", approvedOn: "2026-12-02", tag: "standards-1.2.0.0" });
+  data.releases.push({ version: "9.0.0.0", approvedOn: "2026-12-02", tag: "standards-9.0.0.0" });
   fs.writeFileSync(list, JSON.stringify(data));
+  fs.writeFileSync(path.join(directory, "releases/9.0.0.0.md"), "# Standards Release 9.0.0.0 (Draft)\n\nStatus: Draft. Test fixture.\n");
   const result = run(directory);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Approved release 1\.2\.0\.0 is marked Draft/);
+  assert.match(result.stderr, /Approved release 9\.0\.0\.0 is marked Draft/);
 });
 
 for (const [name, bindings, failure] of [
