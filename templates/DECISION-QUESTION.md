@@ -4,7 +4,7 @@ about: A question that needs a decision (KR-14). Context lives in its single hom
 labels: question, decision, "priority: unspecified"
 ---
 
-Context: <page title>, by name (KR-4).
+Context: <page title or identifier>, by name (KR-4).
 
 Questions:
 - <question>

@@ -1,6 +1,6 @@
 # Knowledge Records: Single Source, Semantic References, Decision DAG, Priorities
 
-Status: **proposed** (ADR-0007, issue-43). Not part of a tagged policy release. Normative only when an owner-approved release includes it.
+Status: **proposed** (ADR-0007, #43). Not part of a tagged policy release. Normative only when an owner-approved release includes it.
 
 The coding core already single-sources code (C-5, C-34), refers to identifiers by name (C-18), and keeps dependencies one-way (C-2, ADR-0006). These rules apply the same ideas to the records around code: requirements, decisions, directions, open questions, issues, topic pages, plans, and priorities.
 
@@ -23,8 +23,8 @@ Check: review-checked.
 
 ## B. Semantic references
 
-**KR-4 Cross-record references use semantic names, not locations.** A reference names the item by its stable identifier, such as `R-13`, `ADR-0007`, `C-5`, `issue-43`, or `pr-43`. Across repositories, the repository name comes first (`engineering-standards issue-43`). A whole page may be named by its title. References do not use hyperlinks, file paths, or section and subsection titles, which change when documents are reorganized.
-Check: tool-checkable lint that reports internal hyperlinks outside navigation; review for section-title references.
+**KR-4 Cross-record references use semantic names, not locations.** A reference names the item by its stable identifier, such as `R-13`, `ADR-0007`, or `C-5`. Tracker items use the tracker's own reference form: on GitHub, `#43` within a repository and `owner/repo#43` across repositories (issues and pull requests share one number space). Where a tracker has no such form, use `issue-43` and `pr-43`, with the repository name first across repositories (`engineering-standards issue-43`). A whole page may be named by its title. References do not use hyperlinks, file paths, section or subsection titles, or section numbers (`§3.6`), which change when documents are reorganized.
+Check: tool-checkable lint that reports internal hyperlinks outside navigation; review for section-title and section-number references.
 
 **KR-5 Hyperlinks are for navigation and external sources only.** Navigation lists (a README's documentation list, an index page, a wiki home page, page footers) and citations of external sources may use hyperlinks. Content does not.
 Check: same lint as KR-4.
