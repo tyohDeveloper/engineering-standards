@@ -72,7 +72,7 @@ Check: tool-checkable: each open decision issue has exactly one level label.
 **KR-13 Unspecified is a valid level.** Setting a priority is itself a decision, so an unspecified item may be brought up for decision ahead of its eventual level.
 Check: review-checked.
 
-**KR-14 Decision questions offer a priority choice.** Whenever a decision question is put to the owner, by an issue or by an agent during a session, the choices include changing the item's priority (to any level, including deferring) as well as the answer options. Choosing a new priority is a complete response; the answer can wait.
+**KR-14 Decision questions offer a priority choice.** Whenever a decision question about a tracked item (a requirement, decision, issue, or open question) is put to the owner, in an issue or by an agent during a session, the choices include changing the item's priority (to any level, including deferring) as well as the answer options. Choosing a new priority is a complete response; the answer can wait. Operational questions, such as approving a merge, choosing an account, or providing a credential, are not decision questions and carry no priority choice.
 Check: review-checked; the decision-question template carries both sections.
 
 ## E. What to handle next

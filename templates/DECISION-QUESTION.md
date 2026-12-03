@@ -1,6 +1,6 @@
 ---
 name: Decision question
-about: A question that needs a decision (KR-14). Context lives in its single home (KR-1).
+about: A question that needs a decision about a tracked item (KR-14). Context lives in its single home (KR-1).
 labels: question, decision, "priority: unspecified"
 ---
 

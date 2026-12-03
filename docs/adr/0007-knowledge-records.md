@@ -10,7 +10,7 @@ The coding core applies single sourcing (C-5, C-34), references by name (C-18), 
 
 ## Decision
 
-1. Add `standards/knowledge-records.md`, rules KR-1 to KR-15: one source of truth for every record kind; references by semantic name, not hyperlink, path, or section title; decisions as a DAG recorded as tracker dependencies; a requirements hierarchy; a two-layer priority with an `unspecified` level; a priority choice in every decision question; and next-item selection from the graph and priorities.
+1. Add `standards/knowledge-records.md`, rules KR-1 to KR-15: one source of truth for every record kind; references by semantic name, not hyperlink, path, or section title; decisions as a DAG recorded as tracker dependencies; a requirements hierarchy; a two-layer priority with an `unspecified` level; a priority choice in every decision question about a tracked item; and next-item selection from the graph and priorities.
 2. The rules are strongly recommended (SHOULD), not gates (#56). A record that cannot meet one says so where it departs; a standing departure is an exception.
 3. Add `templates/DECISION-QUESTION.md`, a generic issue template.
 4. Examples are generic (ADR-0006).
