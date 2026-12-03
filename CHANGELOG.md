@@ -23,7 +23,7 @@
 
 ## 1.2.0.0 — 2026-12-03
 
-- Release 1.2.0.0, owner-approved 2026-12-03 (proposed on branch `proposal/language-and-environment-scope`; pilot closed early): language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility, plus approved-release pinning and binding promotion; see the [draft release note](releases/1.2.0.0.md).
+- Release 1.2.0.0, owner-approved 2026-12-03 (proposed on branch `proposal/language-and-environment-scope`; pilot closed early): language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility, plus approved-release pinning and binding promotion; see the [release note](releases/1.2.0.0.md).
 
 - Profiles §2.2.1: session-lock model and race tests run on Windows in CI (`LockFileEx`, `FileIdInfo`); two Windows details added to the lockless-directory path from that run: a directory being removed (`ERROR_SHARING_VIOLATION`) is skipped, and cleanup closes its directory handle before removing the directory (issue #30).
 
