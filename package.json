@@ -8,6 +8,7 @@
   },
   "scripts": {
     "validate": "node tools/validate.mjs",
-    "test": "node --test tests/validate.test.mjs"
+    "test": "node --test tests/validate.test.mjs",
+    "test:session": "python3 -m unittest discover -s tests/session-lock -v"
   }
 }
