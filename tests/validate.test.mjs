@@ -430,3 +430,21 @@ for (const [name, change, failure] of [
     else assert.equal(result.status, 0, result.stderr);
   });
 }
+
+for (const [name, change, failure] of [
+  ["C header in text", { checks: [{ requirement: "MU-8 includes <stdio.h> only through the adapter", command: "make check", enforcement: "automated" }] }, null],
+  ["path placeholder", { applicationRepository: "tyohDeveloper/<name>" }, /Template placeholder/],
+  ["URL placeholder", { checks: [{ requirement: "C-2", command: "curl https://example.org/<owner>", enforcement: "automated" }] }, /Template placeholder/],
+  ["os-tool without application-class binding", {
+    profile: { state: "none", packaging: "os-tool", privileges: [], store: "none", identity: "none",
+      network: "none", compute: "interactive", localization: { scope: "none" }, ports: [] },
+    bindings: [{ language: "python", class: "tooling" }] }, /os-tool requires an application-class binding/],
+]) {
+  test(`placeholders and classes: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}

@@ -180,8 +180,10 @@ function validateProfile(record, file) {
   }
   if (profile.packaging === "os-app") {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
+  }
+  if (["os-app", "os-tool", "backend-service"].includes(profile.packaging)) {
     expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
-      `os-app requires an application-class binding: ${file}`);
+      `${profile.packaging} requires an application-class binding: ${file}`);
   }
   if (profile.packaging === "os-tool") {
     expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
@@ -290,7 +292,9 @@ for (const file of adoptionFiles) {
     }
   }
   for (const value of stringsIn(record)) {
-    expect(!/(^|[\s("'=:])<[^<>@]+>/.test(value), `Template placeholder "${value}": ${file}`);
+    const placeholders = [...value.matchAll(/(^|[^A-Za-z0-9_])<([^<>@]+)>/g)]
+      .filter((match) => !/^[\w./+-]+\.(h|hh|hpp|hxx|inc)$/.test(match[2]));
+    expect(placeholders.length === 0, `Template placeholder "${value}": ${file}`);
     expect(value === value.trim(), `Leading or trailing whitespace in "${value}": ${file}`);
   }
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);
