@@ -1,6 +1,6 @@
 # Compute and Rendering Components
 
-Status: Draft (branch `proposal/language-and-environment-scope`). Not normative until approved and released. Language-independent component rule set linked from the [coding core](../coding-core.md). Bindings add short notes on toolchain and mechanisms only.
+Status: Normative from release 1.2.0.0. Language-independent component rule set linked from the [coding core](../coding-core.md). Bindings add short notes on toolchain and mechanisms only.
 
 Covers neural networks, graphics rendering, vector compute and tuple processing. They share one rule base (`CK-n`); each has a short section of its own (`NN-n`, `GR-n`, `VC-n`, `TP-n`). Rules add to the core rules and never weaken one. Departures are recorded under C-27.
 

@@ -2,10 +2,6 @@
 
 ## Unreleased
 
-- Profiles §2.2.1 (draft): session-lock model and race tests run on Windows in CI (`LockFileEx`, `FileIdInfo`); two Windows details added to the lockless-directory path from that run: a directory being removed (`ERROR_SHARING_VIOLATION`) is skipped, and cleanup closes its directory handle before removing the directory (issue #30).
-
-- Draft 1.2.0.0, on `main` as a draft (not approved or tagged; proposed on branch `proposal/language-and-environment-scope`): language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility, plus approved-release pinning and binding promotion; see the [draft release note](releases/1.2.0.0.md).
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
@@ -17,6 +13,13 @@
 - Unicode-Explorer record updated to application commit 3c00a6e: EXC-0001, EXC-0002, EXC-0003 closed (dead code, license inventory, secret scanning now automated).
 
 - Adoption records at 1.0.1.1 for Unicode-Explorer, history-and-prehistory, Book-Converter, multiCalc, Css-editor, income-tiles and Monaco-JSON-Editor (application PRs merged 2026-10-30). Examples and name recorded out of scope in their own READMEs (non-application repositories; no record).
+
+
+## 1.2.0.0 — 2026-12-03
+
+- Release 1.2.0.0, owner-approved 2026-12-03 (proposed on branch `proposal/language-and-environment-scope`; pilot closed early): language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility, plus approved-release pinning and binding promotion; see the [draft release note](releases/1.2.0.0.md).
+
+- Profiles §2.2.1: session-lock model and race tests run on Windows in CI (`LockFileEx`, `FileIdInfo`); two Windows details added to the lockless-directory path from that run: a directory being removed (`ERROR_SHARING_VIOLATION`) is skipped, and cleanup closes its directory handle before removing the directory (issue #30).
 
 ## 1.1.2.0 — 2026-12-02
 
