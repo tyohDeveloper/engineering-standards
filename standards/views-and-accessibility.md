@@ -12,7 +12,7 @@ Rules are numbered `VW-n` (views) and `AX-n` (accessibility). They add to the co
 
 **VW-3 Views are tested by identifier on each platform.** VIEW tests use the platform's UI automation framework, recorded in the binding, and reference identifiers only (C-22). Check: CI job per shipped platform.
 
-**VW-4 Design tokens are DATA.** Color, spacing, typography and motion values are one token set shared by all editions (C-14). Light, dark and high-contrast themes come from the same tokens. Check: token schema test; a search for literal colors in views.
+**VW-4 Design tokens are DATA.** Color, spacing, typography and motion values are one token set shared by all editions (C-14). Light, dark and high-contrast themes come from the same tokens. The token set is one file in a declared format: a JSON token file (for example the [Design Tokens Community Group format](https://www.designtokens.org/)) or, while the application has a single web edition, a stylesheet containing only custom-property definitions. Views refer to tokens by name. When a second edition needs the tokens, the set moves to JSON and each edition's form is generated from it (C-30). Check: a test that parses the token file and checks its names and values; a search for literal colors in views.
 
 **VW-5 Platform conventions are followed.** Native interfaces follow the host platform's conventions for menus, shortcuts, dialogs and navigation through the chosen toolkit. A deliberate departure is recorded with its reason. Check: review.
 
