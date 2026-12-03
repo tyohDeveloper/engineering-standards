@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.0 (#95, council F-26): the release workflow compares added or changed rule IDs with the release note, states the version component and why, and moves included CHANGELOG entries out of Unreleased at tagging. Earlier releases are not reclassified.
+
 - Proposed for 1.4.2.0 (#80, council F-11): the profiles §3.6 `Store` contract is language-neutral (Postgres dialect, PGlite subset, schema-sourced row types); Drizzle moves to the TypeScript binding Toolchain.
 
 - Proposed for 1.4.2.0 (#97, council F-29): profiles §3.6 port tables say "Hub default binding" for clock and identifiers, matching the statement below them that these libraries are hub defaults, not mandates.
