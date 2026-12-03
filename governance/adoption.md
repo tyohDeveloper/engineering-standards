@@ -20,7 +20,7 @@ git clone --branch standards-<version> https://github.com/tyohDeveloper/engineer
 node "$RUNNER_TEMP/standards/tools/validate.mjs" --adoption STANDARDS-ADOPTION.json
 ```
 
-The validator checks that the release is approved, that `sourceCommit` is the commit of its tag, that the profile is complete and coherent, and that every check names a requirement and an enforcement. It cannot prove that the application runs the checks it claims. An application pinning a release before 1.3.0.0 runs the validator from `standards-1.3.0.0` or later until it moves to a newer release.
+The validator checks that the release is approved, that `sourceCommit` is the commit of its tag, that the profile declares every dimension with an allowed value and meets the cross-dimension constraints listed in [profiles §5](../standards/profiles.md#5-declaration-and-checks), and that every check names a requirement, using only rule IDs the standards define, and an enforcement. Other combinations of profile values are left to the application's checks and architecture review. It cannot prove that the application runs the checks it claims. An application pinning a release before 1.3.0.0 runs the validator from `standards-1.3.0.0` or later until it moves to a newer release.
 
 ## Findings
 

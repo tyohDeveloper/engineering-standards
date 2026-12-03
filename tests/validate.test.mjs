@@ -597,3 +597,35 @@ test("agent contract without the standards index fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /AGENTS\.md does not point to the standards index/);
 });
+
+test("check naming an undefined rule ID fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
+    checks: [{ requirement: "C-999 made-up rule; E-8 exception", command: "npm run lint", enforcement: "automated" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /checks\[0\] names C-999, which no standards page defines/);
+  assert.doesNotMatch(result.stderr, /E-8/);
+});
+
+test("state none with a store fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
+    profile: { state: "none", packaging: "single-file", store: "blob-only", identity: "none", network: "none",
+      compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Blobs", implementation: "default" }] },
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /state "none" requires store "none"/);
+});
+
+test("cpp binding without a memoryUnsafe entry fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
+    bindings: [{ language: "typescript", class: "application" }, { language: "cpp", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /a cpp binding requires a memoryUnsafe entry in cpp \(MU-1\)/);
+});
