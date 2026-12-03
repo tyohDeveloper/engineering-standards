@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Draft 1.2.2.0 (branch `proposal/1.2.2.0`, not approved): browser cleanup holds each session's lock (`ifAvailable`) while deciding (S-1); §2.2.1 resume never creates files and reports a vanished session as missing (S-2); the validator pins records against the tag when a release has no recorded commit (S-4). Release note: `releases/1.2.2.0.md`.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
