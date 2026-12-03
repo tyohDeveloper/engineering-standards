@@ -12,7 +12,11 @@
 
 - Adoption records at 1.0.1.1 for Unicode-Explorer, history-and-prehistory, Book-Converter, multiCalc, Css-editor, income-tiles and Monaco-JSON-Editor (application PRs merged 2026-10-30). Examples and name recorded out of scope in their own READMEs (non-application repositories; no record).
 
-## 1.1.1.0 — pending merge
+## 1.1.2.0
+
+- Session cleanup (profiles §2.2): a free writer lock never ends a browser session; sessions are reclaimed only at their idle limit or by their end action, because a discarded tab drops its lock and returns with its identifier (council question Q-R1). Verification adds a discard case. [1.1.2.0 release note](releases/1.1.2.0.md).
+
+## 1.1.1.0
 
 - Session cleanup (profiles §2.2) deletes only ended sessions; a live session's data is never deleted. Verification adds a fresh-tab or second-instance case (council finding K-02).
 - Hosted backup and restore (profiles §2.5) cover `Blobs` (K-20).
