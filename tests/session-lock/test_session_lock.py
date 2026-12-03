@@ -137,18 +137,49 @@ class OneLockTypePerStore(Case):
         here = os.path.dirname(os.path.abspath(__file__))
         holder = subprocess.Popen([sys.executable, "-c", HOLDER, here, self.root, "flock"],
                                   stdout=subprocess.PIPE, text=True)
-        self.assertEqual(holder.stdout.readline().strip(), "ok")
+        contender = Session(self.root, "s", "retained", Rules(lock=mine))
         try:
-            return Session(self.root, "s", "retained", Rules(lock=mine)).start()
+            self.assertEqual(holder.stdout.readline().strip(), "ok")
+            return contender.start()
         finally:
+            if contender.fd is not None:
+                os.close(contender.fd)
             holder.kill()
             holder.wait()
+            holder.stdout.close()
 
     def test_current_rule_flock_everywhere_reports_busy(self):
         self.assertEqual(self.take_while_held("flock"), "busy")
 
     def test_control_mixed_flock_and_ofd_gives_two_writers(self):
         self.assertEqual(self.take_while_held("ofd"), "ok")
+
+
+class ResumeAppliesIdleLimitFirst(Case):
+    """A retained session resumed after its idle limit is expired, not resumed."""
+
+    def test_expired_session_is_not_resumed(self):
+        rules = Rules(idle=60)
+        s = Session(self.root, "s", "retained", rules)
+        s.start()
+        s.save(["old"])
+        with open(os.path.join(s.dir, "meta"), "w") as f:
+            f.write('{"kind": "retained", "t": %f}' % (time.time() - 120))
+        os.close(s.fd)
+        r = Session(self.root, "s", "retained", rules)
+        self.assertEqual(r.resume(), "expired")
+        self.assertIsNone(read(self.root, "s"))
+
+    def test_live_session_resumes_with_data(self):
+        rules = Rules(idle=60)
+        s = Session(self.root, "s", "retained", rules)
+        s.start()
+        s.save(["kept"])
+        os.close(s.fd)
+        r = Session(self.root, "s", "retained", rules)
+        self.assertEqual(r.resume(), "ok")
+        self.assertEqual(read(self.root, "s"), ["kept"])
+        os.close(r.fd)
 
 
 class DirectoryWithoutLockFile(Case):
@@ -178,6 +209,41 @@ class DirectoryWithoutLockFile(Case):
         self.assertEqual(c.run(), "keep")
         self.assertTrue(os.path.isdir(d))
 
+    def test_transient_meta_meanwhile_still_uses_idle_limit(self):
+        d = self.make(120)
+        c = Cleaner(d, Rules(idle=60, reclaim=0))
+        c.open()
+        self.assertTrue(c._claim_lockless())
+        with open(os.path.join(d, "meta"), "w") as f:     # a transient session finished starting meanwhile
+            f.write('{"kind": "transient", "t": %f}' % (time.time() - 5))
+        self.assertEqual(c.run(), "keep")                  # reclaim delay never applies on this path
+        self.assertTrue(os.path.isdir(d))
+
+    def test_replaced_directory_is_not_reclaimed(self):
+        """The directory is replaced between the reading and the exclusive create."""
+        import session_model
+        d = self.make(120)
+        c = Cleaner(d, Rules(idle=60))
+        c.open()
+        real, calls = session_model._dir_id, []
+
+        def replaced_after_reading(directory):
+            calls.append(directory)
+            if len(calls) == 1:
+                identity = real(directory)
+                os.rmdir(directory)                        # the old directory goes away
+                os.makedirs(directory)                     # a new session directory, same name
+                return identity
+            return real(directory)
+
+        session_model._dir_id = replaced_after_reading
+        try:
+            self.assertFalse(c._claim_lockless())
+        finally:
+            session_model._dir_id = real
+        self.assertTrue(os.path.isdir(d))
+        self.assertIsNone(c.fd)
+
     def test_reclaimed_after_idle_limit(self):
         d = self.make(120)
         c = Cleaner(d, Rules(idle=60))
@@ -188,28 +254,58 @@ class DirectoryWithoutLockFile(Case):
 
 STRESS_SECONDS = float(os.environ.get("STRESS_SECONDS", "8"))
 WORKER = r'''
-import os, sys, time
+import json, os, sys, time
 sys.path.insert(0, sys.argv[1])
-from session_model import Rules, Session
+from session_model import Cleaner, Rules, Session
 root, mode, role, until = sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5])
 rules = Rules() if mode == "current" else Rules(identity=False, ordered=False)
-bad = saves = 0
+bad = saves = lost = n = 0
+d = os.path.join(root, "s")
 while time.time() < until:
+    if role == "clean":                               # cleanup with no idle allowance: deletes whatever it can lock
+        c = Cleaner(d, Rules(identity=rules.identity, ordered=rules.ordered, reclaim=0, idle=0))
+        try:
+            c.open()
+            c.run()
+        except FileNotFoundError:
+            pass
+        continue
+    if role == "crash":                               # a session killed while holding its lock
+        pid = os.fork()
+        if pid == 0:
+            s = Session(root, "s", "retained", rules)
+            try:
+                if s.start() == "ok":
+                    s.save(["crash"])
+            except FileNotFoundError:
+                pass
+            os._exit(9)
+        os.waitpid(pid, 0)
+        continue
     s = Session(root, "s", "retained", rules)
     try:
         if s.start() != "ok":
-            os.close(s.fd); continue
+            continue
         if role == "end":
             s.end(); continue
-        s.save([role]); saves += 1
+        n += 1
+        mine = [role, n]
+        s.save(mine); saves += 1
         if not s.lock_is_current():
             bad += 1
-        os.close(s.fd)
-    except (FileNotFoundError, OSError):
+        else:                                         # lost-save oracle: read back under the verified lock
+            try:
+                with open(os.path.join(d, "data.json")) as f:
+                    if json.load(f) != mine:
+                        lost += 1
+            except (FileNotFoundError, ValueError):   # deleted or torn by another writer
+                lost += 1
+    except FileNotFoundError:
+        pass
+    finally:
         if s.fd is not None:
-            try: os.close(s.fd)
-            except OSError: pass
-print(saves, bad)
+            os.close(s.fd)
+print(saves, bad, lost)
 '''
 
 
@@ -219,30 +315,31 @@ def stress(mode):
     here = os.path.dirname(os.path.abspath(__file__))
     procs = [subprocess.Popen([sys.executable, "-c", WORKER, here, root, mode, role, until],
                               stdout=subprocess.PIPE, text=True)
-             for role in ("end", "w1", "w2", "w3")]
-    totals = [0, 0]
+             for role in ("end", "clean", "crash", "w1", "w2", "w3")]
+    totals = [0, 0, 0]
     for p in procs:
         out, _ = p.communicate()
-        saves, bad = map(int, out.split())
-        totals[0] += saves
-        totals[1] += bad
+        assert p.returncode == 0 and len(out.split()) == 3, f"stress worker failed: {p.args[6]}"
+        for i, value in enumerate(map(int, out.split())):
+            totals[i] += value
     return totals
 
 
 class Stress(unittest.TestCase):
-    """One end loop and three save loops on one session identifier, as separate processes."""
+    """End, cleanup, crash and three save loops on one session identifier, as separate processes."""
 
     def test_current_rule_no_save_under_a_stale_lock(self):
-        saves, bad = stress("current")
-        print(f"\ncurrent rule: {saves} saves, {bad} under a stale lock", file=sys.stderr)
+        saves, bad, lost = stress("current")
+        print(f"\ncurrent rule: {saves} saves, {bad} under a stale lock, {lost} lost", file=sys.stderr)
         self.assertGreater(saves, 100)
         self.assertEqual(bad, 0)
+        self.assertEqual(lost, 0)
 
     @unittest.skipUnless(os.environ.get("STRESS_CONTROL"), "probabilistic; set STRESS_CONTROL=1 (the deterministic control is StartAfterEndAndRestart)")
     def test_control_before_r13_saves_under_stale_locks(self):
-        saves, bad = stress("before")
-        print(f"\nrule before R13: {saves} saves, {bad} under a stale lock", file=sys.stderr)
-        self.assertGreater(bad, 0)
+        saves, bad, lost = stress("before")
+        print(f"\nrule before R13: {saves} saves, {bad} under a stale lock, {lost} lost", file=sys.stderr)
+        self.assertGreater(bad + lost, 0)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ change R13 (no lock-identity check; whole-tree delete), as controls.
 import fcntl
 import json
 import os
+import random
 import shutil
 import struct
 import time
@@ -76,19 +77,29 @@ class Session:
         self.dir, self.kind, self.rules, self.fd = os.path.join(root, sid), kind, rules, None
 
     def open(self):
-        os.makedirs(self.dir, exist_ok=True)
+        try:
+            os.mkdir(self.dir)
+        except FileExistsError:
+            pass
         self.fd = open_lock(self.dir, create=True)
 
     def lock(self, retries=3):
-        """Lock after open(); on 'changed', reopen the path and try again."""
-        for _ in range(retries):
+        """Lock after open(); on 'changed', wait briefly, reopen the path and try again."""
+        for attempt in range(retries):
             state = try_lock(self.fd, self.dir, self.rules)
             if state != "changed":
                 break
             os.close(self.fd)
+            self.fd = None
+            if attempt == retries - 1:
+                break
+            time.sleep(random.uniform(0.01, 0.1))
             self.open()
         if state == "changed":
-            state = "busy"  # retries exhausted
+            state = "busy"  # retries exhausted; no descriptor is left open
+        elif state == "busy":
+            os.close(self.fd)
+            self.fd = None
         if state == "ok" and not os.path.exists(os.path.join(self.dir, "meta")):
             self.touch()
         return state
@@ -97,11 +108,28 @@ class Session:
         self.open()
         return self.lock()
 
+    def resume(self):
+        """Resume an existing session: the idle limit is applied before any write."""
+        if not os.path.isdir(self.dir):
+            return "missing"
+        self.open()
+        state = self.lock()
+        if state != "ok":
+            return state
+        _, t = meta(self.dir)
+        if time.time() - t > self.rules.idle:
+            delete_directory(self.dir, self.rules)
+            os.close(self.fd)
+            self.fd = None
+            return "expired"
+        return "ok"
+
     def touch(self):
         with open(os.path.join(self.dir, "meta"), "w") as f:
             json.dump({"kind": self.kind, "t": time.time()}, f)
 
     def save(self, items):
+        """A write: updates data and the last-activity time. Reads do not count as activity."""
         with open(os.path.join(self.dir, "data.json"), "w") as f:
             json.dump(items, f)
         self.touch()
@@ -139,6 +167,11 @@ def read(root, sid):
         return json.load(f)
 
 
+def _dir_id(directory):
+    st = os.stat(directory)
+    return st.st_dev, st.st_ino
+
+
 def meta(directory):
     try:
         with open(os.path.join(directory, "meta")) as f:
@@ -170,6 +203,7 @@ class Cleaner:
     def _claim_lockless(self):
         """No lock file: judge the idle limit first, then create the lock file exclusively."""
         try:
+            self.dir_id = _dir_id(self.dir)            # identity and reading taken together
             _, t = meta(self.dir)
         except FileNotFoundError:
             return False
@@ -178,6 +212,10 @@ class Cleaner:
         try:
             self.fd = os.open(os.path.join(self.dir, LOCK), os.O_RDWR | os.O_CLOEXEC | os.O_CREAT | os.O_EXCL)
         except (FileExistsError, FileNotFoundError):  # created by another process, or the directory went away
+            return False
+        if _dir_id(self.dir) != self.dir_id:           # created inside a replacement directory
+            os.close(self.fd)
+            self.fd = None
             return False
         self.created = t   # pre-create reading; the new file just changed the directory time
         return True
@@ -189,8 +227,16 @@ class Cleaner:
         try:
             if state != "ok":
                 return f"skip: {state}"
-            recorded = os.path.exists(os.path.join(self.dir, "meta"))
-            stale = (time.time() - self.created > self.rules.idle) if (self.created and not recorded) else expired(self.dir, self.rules)
+            if self.created is not False:
+                if _dir_id(self.dir) != self.dir_id:   # directory replaced since the reading
+                    unlock(self.fd, self.rules)
+                    return "skip: replaced"
+                # Lockless path: the idle limit alone decides, never the reclaim delay.
+                recorded = os.path.exists(os.path.join(self.dir, "meta"))
+                t = meta(self.dir)[1] if recorded else self.created
+                stale = time.time() - t > self.rules.idle
+            else:
+                stale = expired(self.dir, self.rules)
             if not stale:
                 unlock(self.fd, self.rules)
                 return "keep"
@@ -198,3 +244,4 @@ class Cleaner:
             return "deleted"
         finally:
             os.close(self.fd)
+            self.fd = None
