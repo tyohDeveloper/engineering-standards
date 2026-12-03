@@ -1,6 +1,6 @@
 # Shared Architecture Orientation
 
-**Status:** Derived summary of imported v2.2; not an independent normative release.
+Status: Navigation. Derived summary of imported v2.2; not an independent normative release.
 
 ## Roles, not fixed directory shapes
 

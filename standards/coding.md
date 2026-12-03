@@ -1,6 +1,6 @@
 # Shared Coding Orientation
 
-**Status:** Derived summary of imported v2.2; not an independent normative release.
+Status: Navigation. Derived summary of imported v2.2; not an independent normative release.
 
 From release 1.0.0.0 the normative statement is the [language-independent core](coding-core.md) with [per-language bindings](bindings/) (ADR-0003, ADR-0004). The imported portable baseline 2.2 summarized below is the predecessor; it is kept unchanged as history ([provenance](../docs/history/sources/README.md)) and governs only an application that still pins it.
 
