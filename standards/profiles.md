@@ -28,20 +28,21 @@ Each class states a guarantee and how it is verified. A storage engine never def
 No user data persists. Bundled read-only data is permitted.
 
 ### 2.2 `session` (window session)
-Data survives reloads, navigation between pages of the same application, and switching away from the window or app. It ends on any of: the window or tab closes (where the platform reports it), an explicit end action (New, Done, Quit), or an idle limit declared by the application (default 24 hours).
+Data survives reloads, navigation between pages of the same application, and switching away from the window or app. It ends on any of: the window or tab closes (where the platform reports it), an explicit end action (New, Done, Quit), or an idle limit declared by the application (default 24 hours). In a browser, the data of a closed tab is removed at its idle limit, because a page cannot tell a close from a discard (below).
 
 Rules:
 - A session identifier is held in tab-scoped storage (`sessionStorage` or shell equivalent). Session data is held in origin storage (IndexedDB or OPFS) or the shell's temporary directory, keyed by that identifier.
-- On launch without a session identifier, the application creates one. It then deletes the data of other sessions that have ended: a session has ended when its writer lock is not held and its last recorded activity is older than a reclaim delay declared by the application (default 60 seconds), or when its idle limit has passed. Each session records its last activity time with its data. A session whose writer lock is held is never deleted.
+- On launch without a session identifier, the application creates one. It then deletes the data of other sessions that have ended: a session has ended when its writer lock is not held and its idle limit has passed. Each session records its last activity time with its data. A session whose writer lock is held is never deleted.
+- A free writer lock alone never ends a session, and there is no shorter reclaim delay. Browsers release the lock of a tab they discard to save memory, fire the same `pagehide` event (`persisted` false) as for a real close, and return the tab later with its identifier, expecting its data. A page cannot tell a discard from a close, so the data of a closed tab stays until its idle limit, or until the session's own explicit end action deletes it at once.
 - One writer per session, enforced with an exclusive lock (Web Locks API or shell equivalent). A second window on the same session is read-only with a visible notice.
 - Platforms that kill suspended processes (iOS) are documented as ending the session only by the end action or idle limit, not by process death.
 - Warn before close while unsaved output exists.
 
-Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab, and a fresh tab, window or second instance opened while another session is live (the live session's data survives, including across its own reload), and a later launch after a session closed (the closed session's data is removed).
+Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab, and a fresh tab, window or second instance opened while another session is live (the live session's data survives, including across its own reload), a later launch after a closed session's idle limit (its data is removed), and a tab discarded by the browser (for example from `chrome://discards`), a fresh tab opened while it is discarded, and a return to the discarded tab (its data survives).
 
 #### 2.2.1 Equivalents for `os-app` and `os-tool`
 
-The §2.2 guarantee applies unchanged, and its cleanup rule applies with the distinction between `transient` and `retained` sessions below; these are the mechanisms that stand in for tabs, `sessionStorage` and Web Locks outside a browser.
+The §2.2 guarantee applies unchanged, and its cleanup rule applies with the distinction between `transient` and `retained` sessions below. Outside a browser, a free writer lock means the holding process has exited, because the OS releases a file lock only then; so `transient` sessions may also be reclaimed after a reclaim delay declared by the application (default 60 seconds), which §2.2 does not allow for browsers; these are the mechanisms that stand in for tabs, `sessionStorage` and Web Locks outside a browser.
 
 - **Session scope.** `os-app`: one session per application window, or per process for a single-window application. `os-tool`: one session per invocation, unless the tool offers a named session (for example `--session <id>`) that spans invocations; a daemon's session lasts for its process unless it declares otherwise.
 - **Identifier.** Generated at session start and held in process memory. An `os-app` that restores windows after its own restart stores the identifier with its window state; a named `os-tool` session takes it from the caller.
