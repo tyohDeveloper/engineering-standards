@@ -1,6 +1,6 @@
 # Memory-Unsafe Code Safety Rules
 
-Status: Draft (branch `proposal/language-and-environment-scope`). Not normative until approved and released. Language-independent component rule set linked from the [coding core](../coding-core.md); the [C](../bindings/c.md) and [C++](../bindings/cpp.md) bindings state toolchain mechanisms only.
+Status: Normative from release 1.2.0.0. Language-independent component rule set linked from the [coding core](../coding-core.md); the [C](../bindings/c.md) and [C++](../bindings/cpp.md) bindings state toolchain mechanisms only.
 
 Rules are numbered `MU-n` and stable. They add to the core rules; they never weaken one. Departures are recorded under C-27 with the `MU-n` number.
 

@@ -33,7 +33,7 @@ Do not copy `.git/`, installed dependencies, caches, downloaded scratch files, o
 - Done 2026-10-30: tag `standards-1.0.0.0` on `6adc1ad`; Project Files refreshed; wiki pages replaced with pointers (knowledge commit `cb5c015`); repository made public.
 - Version number resolved 2026-10-30: `1.0.0.0`, per the first-component rule for authority changes.
 - Done 2026-11-07 to 2026-12-02: releases `1.1.0.0` (durable-datastore classification), `1.1.1.0` (council corrections) and `1.1.2.0` (browser session reclaim at the idle limit), each tagged and listed in `releases/approved.json`.
-- Open: draft `1.2.0.0` (language and environment scope) is on `main` as a draft. Before the owner release decision: the Windows session-lock test, the [pilot](docs/pilots/1.2.0.0-pilot.md) and its post-pilot review, and a final criterion re-rating. Decisions are logged in [language and environment scope](docs/requirements/language-and-environment-scope.md).
+- Done 2026-12-03: release `1.2.0.0` (language, environment and component scope) approved by the owner and tagged; the pilot was closed early with OmniUnit evidence. Decisions are logged in [language and environment scope](docs/requirements/language-and-environment-scope.md).
 - Done 2026-12-02: Engineering Standards Project Files snapshot refreshed from `standards-1.0.1.0` to `standards-1.1.2.0` (`88d6ac1`); all 77 files verified against the tag tree; `SOURCE-SYNC.json` records the commit, file list and checks.
 - Register application adoption only after checking local role/path mappings and enforcement.
 - Decide which procedures to package as personal Skills; none is created by this scaffold.

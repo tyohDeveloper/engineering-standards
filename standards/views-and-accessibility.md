@@ -1,6 +1,6 @@
 # Views and Accessibility
 
-Status: Draft (branch `proposal/language-and-environment-scope`). Not normative until approved and released. Core-level standard alongside the [coding core](coding-core.md). Applies wherever a VIEW exists: HTML5, native shells, `os-app` native interfaces and Android. `os-tool` programs follow AX-9 only.
+Status: Normative from release 1.2.0.0. Core-level standard alongside the [coding core](coding-core.md). Applies wherever a VIEW exists: HTML5, native shells, `os-app` native interfaces and Android. `os-tool` programs follow AX-9 only.
 
 Rules are numbered `VW-n` (views) and `AX-n` (accessibility). They add to the core rules and never weaken one. Departures are recorded under C-27.
 

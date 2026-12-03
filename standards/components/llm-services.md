@@ -1,6 +1,6 @@
 # Hosted LLM Service Components
 
-Status: Draft (branch `proposal/language-and-environment-scope`). Not normative until approved and released. Language-independent component rule set linked from the [coding core](../coding-core.md).
+Status: Normative from release 1.2.0.0. Language-independent component rule set linked from the [coding core](../coding-core.md).
 
 Covers calls from an application to hosted large-language-model services: generated answers, search-grounded answers, structured extraction, embeddings and agent runs. Neural models the application runs itself are [compute components](compute.md) (NN rules). Rules are numbered `LM-n`, add to the core rules and never weaken one. Departures are recorded under C-27.
 

@@ -1,6 +1,6 @@
 # Language and Runtime Portability
 
-Status: Draft (branch `proposal/language-and-environment-scope`). Not normative until approved and released. Core-level standard alongside the [coding core](coding-core.md) and [delivery profiles](profiles.md).
+Status: Normative from release 1.2.0.0. Core-level standard alongside the [coding core](coding-core.md) and [delivery profiles](profiles.md).
 
 Goal: an application can move from one language to another, and from one runtime environment to another, without redesigning its domain, its data or its tests. A language move replaces a binding (ADR-0003). A runtime move changes `packaging` or another profile dimension (ADR-0002, ADR-0005).
 
