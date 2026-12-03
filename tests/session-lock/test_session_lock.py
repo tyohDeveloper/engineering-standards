@@ -206,6 +206,7 @@ class Stress(unittest.TestCase):
         self.assertGreater(saves, 100)
         self.assertEqual(bad, 0)
 
+    @unittest.skipUnless(os.environ.get("STRESS_CONTROL"), "probabilistic; set STRESS_CONTROL=1 (the deterministic control is StartAfterEndAndRestart)")
     def test_control_before_r13_saves_under_stale_locks(self):
         saves, bad = stress("before")
         print(f"\nrule before R13: {saves} saves, {bad} under a stale lock", file=sys.stderr)
