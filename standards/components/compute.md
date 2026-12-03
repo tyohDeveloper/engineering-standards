@@ -42,44 +42,44 @@ Vendor-specific environments (for example CUDA, Metal, Core ML, DirectX, TensorR
 
 ## Neural networks
 
-**NN-1** Model architecture is code; hyperparameters and training configuration are DATA with `schemaVersion`.
+**NN-1** Model architecture is code; hyperparameters and training configuration are DATA with `schemaVersion`. Check: review; the configuration schema test (C-15).
 
-**NN-2** Training is reproducible from a recorded script: seeds, dataset versions by hash, a locked environment, and recorded hardware. Training runs in the `tooling` or `analysis` class, and the trained model enters an application as DATA (CK-7). Metrics carry a declared tolerance, because training on different hardware is not bit-identical.
+**NN-2** Training is reproducible from a recorded script: seeds, dataset versions by hash, a locked environment, and recorded hardware. Training runs in the `tooling` or `analysis` class, and the trained model enters an application as DATA (CK-7). Metrics carry a declared tolerance, because training on different hardware is not bit-identical. Check: the training script and its recorded seeds, dataset hashes, lockfile and hardware; a re-run within the declared tolerance.
 
-**NN-3** Exported models use ONNX where the model's operators are supported; any other format is recorded with its reason (CK-5).
+**NN-3** Exported models use ONNX where the model's operators are supported; any other format is recorded with its reason (CK-5). Check: the model file's format in the repository; a recorded reason for any non-ONNX format.
 
-**NN-4** Inference runs through the `Compute` port. The model file's hash is checked at load. Inputs and outputs are validated against declared shapes and types (C-15).
+**NN-4** Inference runs through the `Compute` port. The model file's hash is checked at load. Inputs and outputs are validated against declared shapes and types (C-15). Check: the C-2 import rules (inference only through `Compute`); a test that a model file with a wrong hash is rejected at load; boundary tests for shapes and types.
 
-**NN-5** Evaluation uses a fixed, versioned held-out set. Metrics are recorded per model version, and a regression beyond a declared threshold blocks release.
+**NN-5** Evaluation uses a fixed, versioned held-out set. Metrics are recorded per model version, and a regression beyond a declared threshold blocks release. Check: the versioned evaluation set and per-version metric record; a CI or release gate that fails beyond the threshold.
 
-**NN-6** Training-data provenance and licenses are recorded. Personal data is not used without a recorded basis.
+**NN-6** Training-data provenance and licenses are recorded. Personal data is not used without a recorded basis. Check: the provenance and license record for each dataset; review of the recorded basis for personal data.
 
 ## Graphics
 
-**GR-1** Renderers draw state. Scene descriptions are produced by PURE or STATE; the renderer performs no domain calculation (C-5).
+**GR-1** Renderers draw state. Scene descriptions are produced by PURE or STATE; the renderer performs no domain calculation (C-5). Check: the C-2 and C-3 import rules for renderer modules; review for domain calculation in renderers.
 
-**GR-2** Shaders are single-sourced where possible: WGSL for WebGPU, and GLSL or SPIR-V for Vulkan. Translation between shader languages uses pinned tools, and translated output is never hand-edited.
+**GR-2** Shaders are single-sourced where possible: WGSL for WebGPU, and GLSL or SPIR-V for Vulkan. Translation between shader languages uses pinned tools, and translated output is never hand-edited. Check: one shader source per shader in the repository; pinned translation tools in the lockfile or build; a CI step that regenerates translated output and fails on any difference.
 
-**GR-3** Rendering is tested by comparing images with reference images under a declared per-pixel tolerance. CI runs these tests on a software renderer so results do not depend on the runner's GPU.
+**GR-3** Rendering is tested by comparing images with reference images under a declared per-pixel tolerance. CI runs these tests on a software renderer so results do not depend on the runner's GPU. Check: image-comparison tests with the declared tolerance; the CI job's software renderer.
 
-**GR-4** Vector graphics interchange uses SVG; paths and styles are data. Text is shaped through the platform or a maintained shaping library, never by hand.
+**GR-4** Vector graphics interchange uses SVG; paths and styles are data. Text is shaped through the platform or a maintained shaping library, never by hand. Check: review; a search for hand-written glyph or shaping code.
 
-**GR-5** Content drawn to a canvas or GPU surface carries a text alternative where it conveys information ([AX-5](../views-and-accessibility.md)).
+**GR-5** Content drawn to a canvas or GPU surface carries a text alternative where it conveys information ([AX-5](../views-and-accessibility.md)). Check: as AX-5.
 
 ## Vector compute
 
-**VC-1** SIMD code uses the binding's portable SIMD abstraction (for example WASM SIMD in HTML5 targets), with a scalar fallback that is the CK-3 reference.
+**VC-1** SIMD code uses the binding's portable SIMD abstraction (for example WASM SIMD in HTML5 targets), with a scalar fallback that is the CK-3 reference. Check: a test that runs the scalar fallback and compares it with the SIMD path (CK-3).
 
-**VC-2** Data layout (array-of-structs or struct-of-arrays, alignment, stride) is declared at the kernel interface; interfaces use typed arrays or slices (profiles §3.8, RS-4).
+**VC-2** Data layout (array-of-structs or struct-of-arrays, alignment, stride) is declared at the kernel interface; interfaces use typed arrays or slices (profiles §3.8, RS-4). Check: the kernel interface declaration; boundary tests for layout and stride.
 
-**VC-3** Fast-math and reassociation compiler options are prohibited in `bit-exact` kernels, and permitted in `tolerance-bounded` kernels only when the declared tolerance covers them.
+**VC-3** Fast-math and reassociation compiler options are prohibited in `bit-exact` kernels, and permitted in `tolerance-bounded` kernels only when the declared tolerance covers them. Check: the build configuration of each kernel against its declared determinism level (CK-4).
 
 ## Tuple processing
 
-**TP-1** Tuples are records in relations, batches or streams. Their schemas are declared and validated at boundaries (C-15). Apache Arrow is the in-memory interchange for columnar batches, Parquet the file format, and JSON lines with `schemaVersion` the format for small exchanges.
+**TP-1** Tuples are records in relations, batches or streams. Their schemas are declared and validated at boundaries (C-15). Apache Arrow is the in-memory interchange for columnar batches, Parquet the file format, and JSON lines with `schemaVersion` the format for small exchanges. Check: boundary validation tests (C-15); review of interchange formats.
 
-**TP-2** Operators are PURE. Streaming operators declare their ordering, windowing and late-data semantics. Writes are idempotent or keyed (profiles §3.8).
+**TP-2** Operators are PURE. Streaming operators declare their ordering, windowing and late-data semantics. Writes are idempotent or keyed (profiles §3.8). Check: the C-3 rules for operator modules; the declared ordering, windowing and late-data semantics; a replay test that repeats a write and finds no duplicate.
 
-**TP-3** Filtering, joining and aggregating data held in the application's store run as queries in the MODEL. An in-memory or embedded analytical engine is a recorded `Compute` or `Store` port implementation. Business predicates and constants used by those queries live in PURE and are passed to the query as parameters. C-5 takes precedence: a per-row domain formula is computed by the PURE function on the query's results, not in SQL. Where data volume requires evaluating it in the query, that is a recorded C-27 exception, and a test proves the SQL form equal to the PURE function (C-46).
+**TP-3** Filtering, joining and aggregating data held in the application's store run as queries in the MODEL. An in-memory or embedded analytical engine is a recorded `Compute` or `Store` port implementation. Business predicates and constants used by those queries live in PURE and are passed to the query as parameters. C-5 takes precedence: a per-row domain formula is computed by the PURE function on the query's results, not in SQL. Where data volume requires evaluating it in the query, that is a recorded C-27 exception, and a test proves the SQL form equal to the PURE function (C-46). Check: review of queries for per-row domain formulas; the C-27 entry and the C-46 equality test for any formula evaluated in SQL; the recorded port implementation for an analytical engine.
 
-**TP-4** Null handling, ordering and duplicate semantics are declared, and ordering invariants are tested (C-48).
+**TP-4** Null handling, ordering and duplicate semantics are declared, and ordering invariants are tested (C-48). Check: the declaration in the architecture document; ordering tests (C-48).
