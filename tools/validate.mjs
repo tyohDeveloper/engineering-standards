@@ -229,6 +229,12 @@ function validateProfile(record, file) {
 }
 const approvedReleases = readJson("releases/approved.json").releases ?? [];
 const approvedVersions = approvedReleases.map((release) => release.version);
+const inGit = (() => {
+  try {
+    return execFileSync("git", ["-C", root, "rev-parse", "--show-toplevel"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === root;
+  } catch { return false; }
+})();
 const tagCommit = (tag) => {
   try {
     return execFileSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", `${tag}^{commit}`],
@@ -238,9 +244,12 @@ const tagCommit = (tag) => {
 for (const release of approvedReleases) {
   if (release.commit !== undefined) {
     expect(/^[a-f0-9]{40}$/.test(release.commit), `Approved release ${release.version} has an invalid commit`);
-    const tagged = tagCommit(release.tag);
-    expect(tagged === undefined || tagged === release.commit,
-      `Approved release ${release.version} commit does not match tag ${release.tag}`);
+    if (inGit) {
+      const tagged = tagCommit(release.tag);
+      expect(tagged !== undefined, `Approved release ${release.version} tag ${release.tag} is missing; fetch tags (git fetch --tags)`);
+      expect(tagged === undefined || tagged === release.commit,
+        `Approved release ${release.version} commit does not match tag ${release.tag}`);
+    }
   }
   const note = path.join(root, "releases", `${release.version}.md`);
   expect(fs.existsSync(note), `Approved release ${release.version} has no release note`);
