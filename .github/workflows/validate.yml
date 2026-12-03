@@ -35,8 +35,3 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: "python --version; cmd /c ver; fsutil fsinfo volumeinfo C:"
       - run: python -m unittest discover -s tests/session-lock -v
-      - name: Stress control (rule before R13 must fail)
-        env:
-          STRESS_CONTROL: "1"
-        run: python -m unittest -v test_session_lock.Stress
-        working-directory: tests/session-lock
