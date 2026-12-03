@@ -14,8 +14,14 @@ LOCK = "lock"
 
 
 class Rules:
-    def __init__(self, identity=True, ordered=True, reclaim=2.0, idle=86400.0):
-        self.identity, self.ordered, self.reclaim, self.idle = identity, ordered, reclaim, idle
+    """lock: "flock" (open-file lock, required) or "posix" (process-scoped fcntl/lockf, forbidden)."""
+
+    def __init__(self, identity=True, ordered=True, reclaim=2.0, idle=86400.0, lock="flock"):
+        self.identity, self.ordered, self.reclaim, self.idle, self.lock = identity, ordered, reclaim, idle, lock
+
+
+def unlock(fd, rules):
+    fcntl.flock(fd, fcntl.LOCK_UN) if rules.lock == "flock" else fcntl.lockf(fd, fcntl.LOCK_UN)
 
 
 def _verified(fd, path):
@@ -36,11 +42,14 @@ def open_lock(directory, create):
 def try_lock(fd, directory, rules):
     """Non-blocking lock. Returns 'ok', 'busy' or 'changed' (lock identity failed)."""
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
+        if rules.lock == "flock":
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        else:
+            fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (BlockingIOError, PermissionError):
         return "busy"
     if rules.identity and not _verified(fd, os.path.join(directory, LOCK)):
-        fcntl.flock(fd, fcntl.LOCK_UN)
+        unlock(fd, rules)
         return "changed"
     return "ok"
 
@@ -63,6 +72,8 @@ class Session:
                 break
             os.close(self.fd)
             self.open()
+        if state == "changed":
+            state = "busy"  # retries exhausted
         if state == "ok" and not os.path.exists(os.path.join(self.dir, "meta")):
             self.touch()
         return state
@@ -107,12 +118,16 @@ def delete_directory(directory, rules):
 
 def read(root, sid):
     path = os.path.join(root, sid, "data.json")
-    return json.load(open(path)) if os.path.exists(path) else None
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return json.load(f)
 
 
 def meta(directory):
     try:
-        m = json.load(open(os.path.join(directory, "meta")))
+        with open(os.path.join(directory, "meta")) as f:
+            m = json.load(f)
         return m["kind"], m["t"]
     except (OSError, ValueError, KeyError):
         return "retained", os.path.getmtime(directory)
@@ -131,20 +146,35 @@ class Cleaner:
         self.dir, self.rules, self.fd = directory, rules, None
 
     def open(self):
+        self.created = False
         try:
             self.fd = open_lock(self.dir, create=not self.rules.identity)
         except FileNotFoundError:
             self.fd = None
 
+    def _claim_lockless(self):
+        """No lock file: judge the idle limit first, then create the lock file exclusively."""
+        _, t = meta(self.dir)
+        if time.time() - t <= self.rules.idle:
+            return False
+        try:
+            self.fd = os.open(os.path.join(self.dir, LOCK), os.O_RDWR | os.O_CREAT | os.O_EXCL)
+        except FileExistsError:
+            return False
+        self.created = t   # pre-create reading; the new file just changed the directory time
+        return True
+
     def run(self):
-        if self.fd is None:
+        if self.fd is None and not self._claim_lockless():
             return "skip: starting"
         state = try_lock(self.fd, self.dir, self.rules)
         try:
             if state != "ok":
                 return f"skip: {state}"
-            if not expired(self.dir, self.rules):
-                fcntl.flock(self.fd, fcntl.LOCK_UN)
+            recorded = os.path.exists(os.path.join(self.dir, "meta"))
+            stale = (time.time() - self.created > self.rules.idle) if (self.created and not recorded) else expired(self.dir, self.rules)
+            if not stale:
+                unlock(self.fd, self.rules)
                 return "keep"
             delete_directory(self.dir, self.rules)
             return "deleted"

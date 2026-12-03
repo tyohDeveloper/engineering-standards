@@ -95,6 +95,65 @@ class DeletionLeavesRestartedSession(Case):
         self.assertTrue(z.lock_is_current())
 
 
+class TwoWindowsOneProcess(Case):
+    """An os-app process with two windows: window B's cleanup meets window A's live, idle transient session."""
+
+    def run_case(self, rules):
+        a = Session(self.root, "a", "transient", rules)
+        self.assertEqual(a.start(), "ok")
+        a.save(["draft"])
+        with open(os.path.join(a.dir, "meta"), "w") as f:
+            f.write('{"kind": "transient", "t": 0}')   # idle past the reclaim delay
+        cleaner = Cleaner(a.dir, rules)                # same process, separate open of the lock file
+        cleaner.open()
+        return cleaner.run(), read(self.root, "a")
+
+    def test_current_rule_open_file_lock_protects_sibling_window(self):
+        result, data = self.run_case(CURRENT)
+        self.assertEqual(result, "skip: busy")
+        self.assertEqual(data, ["draft"])
+
+    def test_control_process_scoped_lock_deletes_sibling_window(self):
+        result, data = self.run_case(Rules(lock="posix"))
+        self.assertEqual(result, "deleted")
+        self.assertIsNone(data)
+
+
+class DirectoryWithoutLockFile(Case):
+    """A session that crashed while starting: a directory with no lock file."""
+
+    def make(self, age):
+        d = os.path.join(self.root, "half")
+        os.makedirs(d)
+        os.utime(d, (time.time() - age, time.time() - age))
+        return d
+
+    def test_kept_before_idle_limit(self):
+        d = self.make(10)
+        c = Cleaner(d, Rules(idle=60))
+        c.open()
+        self.assertEqual(c.run(), "skip: starting")
+        self.assertTrue(os.path.isdir(d))
+        self.assertFalse(os.path.exists(os.path.join(d, "lock")))   # probe created nothing
+
+    def test_kept_if_activity_recorded_meanwhile(self):
+        d = self.make(120)
+        c = Cleaner(d, Rules(idle=60))
+        c.open()
+        self.assertTrue(c._claim_lockless())
+        with open(os.path.join(d, "meta"), "w") as f:     # the session finished starting meanwhile
+            f.write('{"kind": "retained", "t": %f}' % time.time())
+        self.assertEqual(c.run(), "keep")
+        self.assertTrue(os.path.isdir(d))
+
+    def test_reclaimed_after_idle_limit(self):
+        d = self.make(120)
+        c = Cleaner(d, Rules(idle=60))
+        c.open()
+        self.assertEqual(c.run(), "deleted")
+        self.assertFalse(os.path.isdir(d))
+
+
 STRESS_SECONDS = float(os.environ.get("STRESS_SECONDS", "8"))
 WORKER = r'''
 import os, sys, time
