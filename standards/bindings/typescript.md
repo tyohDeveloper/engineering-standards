@@ -34,7 +34,7 @@ Class: `application`.
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
 | C-14 | tool-checked | Schemas in `data/schemas/`; build script validates `data/**/*.json` with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone) |
 | C-15 | tool-checked | Every port method parses with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone; Drizzle-generated validators for rows); `schemaVersion` literal in every document schema |
-| C-16 | tool-checked | Mandated bindings per `.architecture-bindings.json` (date-time library, `uuid` v7); `no-restricted-globals` on `Date` outside PLATFORM-PURE |
+| C-16 | tool-checked | Bindings per `.architecture-bindings.json` (the application's date-time library; `uuid` v7, the hub default, where identifiers are generated); `no-restricted-globals` on `Date` outside PLATFORM-PURE |
 | C-17 | tool-checked | `Result<T, E>` type from a responsibility-named result module; `@typescript-eslint/only-throw-error`; `no-throw-literal`; throwing allowed only inside PLATFORM-AMBIENT adapters and the entry point |
 | C-18 | tool-checked | `data-testid` naming rule; tests use `getByTestId` only |
 | C-19 | CI | `tsc --noEmit`, `eslint --max-warnings 0`, `prettier --check`, `vitest run`, schema validation, `knip`, size check; custom checkers written against the TypeScript AST (`ts-morph` or typescript-eslint rules), failure messages prefixed with the `C-n` enforced. GitHub Actions `runs-on` pinned to a versioned image (for example `ubuntu-24.04`), never `ubuntu-latest`; Playwright browser installs are the usual casualty of a floating image |
