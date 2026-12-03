@@ -2,7 +2,7 @@
 
 ## Status and date
 
-Proposed, 2026-12-03; decisions 3 and 6 revised by the owner the same day. Owner: David Hoyt / tyohDeveloper. Tracked in [issue #38](https://github.com/tyohDeveloper/engineering-standards/issues/38). Takes effect in release 1.3.0.0 when approved.
+Accepted by owner, 2026-12-03; normative from release 1.3.0.0. Proposed 2026-12-03; decisions 3 and 6 revised by the owner the same day. Owner: David Hoyt / tyohDeveloper. Tracked in [issue #38](https://github.com/tyohDeveloper/engineering-standards/issues/38).
 
 ## Context
 
@@ -32,7 +32,7 @@ Applications adopt the standards by pinning a hub release in their own adoption 
 
 ## Evidence and approval
 
-Owner statements, 2026-12-03. Inventory of references and plan: issue #38. Approval pending (release 1.3.0.0).
+Owner statements, 2026-12-03. Inventory of references and plan: issue #38. Accepted by the owner, 2026-12-03, after review of PR #39.
 
 ## Supersession
 

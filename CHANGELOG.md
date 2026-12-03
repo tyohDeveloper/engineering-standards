@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-- Draft 1.3.0.0 (PR #39, not approved): ADR-0006 one-way dependency. Normative text names no application; non-normative history moved to `docs/history/`; the adoption registry is retired, and applications check their own record with `validate.mjs --adoption`. See the [draft release note](releases/1.3.0.0.md).
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+
+## 1.3.0.0 — 2026-12-03
+
+- Release 1.3.0.0, owner-approved 2026-12-03 (PR #39): ADR-0006 one-way dependency. Normative text names no application; non-normative history moved to `docs/history/`; the adoption registry is retired, and applications check their own record with `validate.mjs --adoption`. See the [release note](releases/1.3.0.0.md).
 
 ## 1.2.2.0 — 2026-12-03
 
