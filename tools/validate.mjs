@@ -64,6 +64,8 @@ const files = walk(root);
 for (const file of files.filter((item) => item.endsWith(".md"))) {
   const relative = path.relative(root, file);
   if (relative.startsWith(["docs", "history", "sources", "source-snapshots", ""].join(path.sep))) continue;
+  // Council records are kept verbatim; their links point into the tree they reviewed.
+  if (relative.startsWith(["docs", "history", "councils", ""].join(path.sep)) && path.basename(file) !== "README.md") continue;
   const text = fs.readFileSync(file, "utf8");
   for (const match of text.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
     const link = match[1];

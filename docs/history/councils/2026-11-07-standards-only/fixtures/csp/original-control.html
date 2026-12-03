@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; frame-src 'none'; object-src 'none'"/>
+<title>t</title></head><body><pre id="out">pending</pre>
+<script>
+var r={};var out=document.getElementById('out');
+function done(){out.textContent=JSON.stringify(r);}
+var png='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+var img=new Image();
+img.onload=function(){r.dataImg='loaded';};img.onerror=function(){r.dataImg='blocked';};img.src=png;
+try{var w=new Worker(URL.createObjectURL(new Blob(['postMessage(1)'])));w.onmessage=function(){r.blobWorker='ran';};w.onerror=function(){r.blobWorker='error';};}catch(e){r.blobWorker='throw:'+e.name;}
+setTimeout(done,1500);
+</script></body></html>

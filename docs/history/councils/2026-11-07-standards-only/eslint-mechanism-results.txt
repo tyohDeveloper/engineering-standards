@@ -1,0 +1,22 @@
+v9.39.5
+
+Control: Date is restricted
+
+/home/user/workspace/council-run-2026-11-07/probe.js
+  1:5  error  Unexpected use of 'Date'  no-restricted-globals
+
+✖ 1 problem (1 error, 0 warnings)
+
+Observed exit: 1
+
+Challenge: dotted Math.random as specified in TypeScript binding
+Observed exit: 0
+
+Repair control: property-specific rule
+
+/home/user/workspace/council-run-2026-11-07/probe.js
+  1:1  error  'Math.random' is restricted from being used  no-restricted-properties
+
+✖ 1 problem (1 error, 0 warnings)
+
+Observed exit: 1

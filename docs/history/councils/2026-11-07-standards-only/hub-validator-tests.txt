@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: unchanged scaffold passes
+ok 1 - unchanged scaffold passes
+  ---
+  duration_ms: 43.078401
+  type: 'test'
+  ...
+# Subtest: modified historical snapshot fails
+ok 2 - modified historical snapshot fails
+  ---
+  duration_ms: 57.989771
+  type: 'test'
+  ...
+# Subtest: broken local Markdown link fails
+ok 3 - broken local Markdown link fails
+  ---
+  duration_ms: 50.166399
+  type: 'test'
+  ...
+# Subtest: unapproved application adoption fails
+ok 4 - unapproved application adoption fails
+  ---
+  duration_ms: 52.4058
+  type: 'test'
+  ...
+# Subtest: unsafe source snapshot paths fail
+ok 5 - unsafe source snapshot paths fail
+  ---
+  duration_ms: 51.796428
+  type: 'test'
+  ...
+# Subtest: schema 2 adoption with valid profile passes
+ok 6 - schema 2 adoption with valid profile passes
+  ---
+  duration_ms: 53.671789
+  type: 'test'
+  ...
+# Subtest: reserved profile value fails
+ok 7 - reserved profile value fails
+  ---
+  duration_ms: 49.670532
+  type: 'test'
+  ...
+# Subtest: non-default port without reason fails
+ok 8 - non-default port without reason fails
+  ---
+  duration_ms: 49.890999
+  type: 'test'
+  ...
+# Subtest: language localization without domains fails
+ok 9 - language localization without domains fails
+  ---
+  duration_ms: 50.719129
+  type: 'test'
+  ...
+# Subtest: OmniUnit-shaped localization passes
+ok 10 - OmniUnit-shaped localization passes
+  ---
+  duration_ms: 51.87815
+  type: 'test'
+  ...
+# Subtest: native-shell without shell toolkit fails
+ok 11 - native-shell without shell toolkit fails
+  ---
+  duration_ms: 55.839053
+  type: 'test'
+  ...
+# Subtest: undeclared language binding fails
+ok 12 - undeclared language binding fails
+  ---
+  duration_ms: 49.739411
+  type: 'test'
+  ...
+# Subtest: binding class not declared by binding file fails
+ok 13 - binding class not declared by binding file fails
+  ---
+  duration_ms: 52.472365
+  type: 'test'
+  ...
+# Subtest: rust declared as platform-shell passes
+ok 14 - rust declared as platform-shell passes
+  ---
+  duration_ms: 49.331758
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 783.604234
