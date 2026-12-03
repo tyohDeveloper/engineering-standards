@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed ADR-0007 and `standards/knowledge-records.md` (KR-1 to KR-15), with `templates/DECISION-QUESTION.md`, pending owner approval (#43): one source of truth for requirements, decisions and questions; references by semantic name; decisions as a DAG; two-layer priorities; forward only, existing records are not rewritten. No policy version change.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
