@@ -180,8 +180,10 @@ function validateProfile(record, file) {
   }
   if (profile.packaging === "os-app") {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
+  }
+  if (["os-app", "os-tool", "backend-service"].includes(profile.packaging)) {
     expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
-      `os-app requires an application-class binding: ${file}`);
+      `${profile.packaging} requires an application-class binding: ${file}`);
   }
   if (profile.packaging === "os-tool") {
     expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
@@ -229,6 +231,12 @@ function validateProfile(record, file) {
 }
 const approvedReleases = readJson("releases/approved.json").releases ?? [];
 const approvedVersions = approvedReleases.map((release) => release.version);
+const inGit = (() => {
+  try {
+    return execFileSync("git", ["-C", root, "rev-parse", "--show-toplevel"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === root;
+  } catch { return false; }
+})();
 const tagCommit = (tag) => {
   try {
     return execFileSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", `${tag}^{commit}`],
@@ -238,9 +246,12 @@ const tagCommit = (tag) => {
 for (const release of approvedReleases) {
   if (release.commit !== undefined) {
     expect(/^[a-f0-9]{40}$/.test(release.commit), `Approved release ${release.version} has an invalid commit`);
-    const tagged = tagCommit(release.tag);
-    expect(tagged === undefined || tagged === release.commit,
-      `Approved release ${release.version} commit does not match tag ${release.tag}`);
+    if (inGit) {
+      const tagged = tagCommit(release.tag);
+      expect(tagged !== undefined, `Approved release ${release.version} tag ${release.tag} is missing; fetch tags (git fetch --tags)`);
+      expect(tagged === undefined || tagged === release.commit,
+        `Approved release ${release.version} commit does not match tag ${release.tag}`);
+    }
   }
   const note = path.join(root, "releases", `${release.version}.md`);
   expect(fs.existsSync(note), `Approved release ${release.version} has no release note`);
@@ -281,7 +292,9 @@ for (const file of adoptionFiles) {
     }
   }
   for (const value of stringsIn(record)) {
-    expect(!/(^|[\s("'=:])<[^<>@]+>/.test(value), `Template placeholder "${value}": ${file}`);
+    const placeholders = [...value.matchAll(/(^|[^A-Za-z0-9_])<([^<>@]+)>/g)]
+      .filter((match) => !/^[\w./+-]+\.(h|hh|hpp|hxx|inc)$/.test(match[2]));
+    expect(placeholders.length === 0, `Template placeholder "${value}": ${file}`);
     expect(value === value.trim(), `Leading or trailing whitespace in "${value}": ${file}`);
   }
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);

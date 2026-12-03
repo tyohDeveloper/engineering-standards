@@ -129,7 +129,6 @@ time.sleep(3)
 '''
 
 
-@unittest.skipUnless(sys.platform.startswith("linux"), "open-file-description locks are Linux-only")
 class OneLockTypePerStore(Case):
     """Another process holds the session with flock; this one tries to take it."""
 
@@ -151,6 +150,7 @@ class OneLockTypePerStore(Case):
     def test_current_rule_flock_everywhere_reports_busy(self):
         self.assertEqual(self.take_while_held("flock"), "busy")
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "open-file-description locks are Linux-only")
     def test_control_mixed_flock_and_ofd_gives_two_writers(self):
         self.assertEqual(self.take_while_held("ofd"), "ok")
 
@@ -166,6 +166,17 @@ class ResumeAppliesIdleLimitFirst(Case):
         with open(os.path.join(s.dir, "meta"), "w") as f:
             f.write('{"kind": "retained", "t": %f}' % (time.time() - 120))
         os.close(s.fd)
+        r = Session(self.root, "s", "retained", rules)
+        self.assertEqual(r.resume(), "expired")
+        self.assertIsNone(read(self.root, "s"))
+
+    def test_expired_session_without_metadata_is_not_resumed(self):
+        rules = Rules(idle=60)
+        d = os.path.join(self.root, "s")
+        os.makedirs(d)
+        with open(os.path.join(d, "data.json"), "w") as f:
+            f.write('["old"]')
+        os.utime(d, (time.time() - 120, time.time() - 120))   # no meta: the directory time is the activity
         r = Session(self.root, "s", "retained", rules)
         self.assertEqual(r.resume(), "expired")
         self.assertIsNone(read(self.root, "s"))
@@ -220,29 +231,27 @@ class DirectoryWithoutLockFile(Case):
         self.assertTrue(os.path.isdir(d))
 
     def test_replaced_directory_is_not_reclaimed(self):
-        """The directory is replaced between the reading and the exclusive create."""
-        import session_model
-        d = self.make(120)
-        c = Cleaner(d, Rules(idle=60))
-        c.open()
-        real, calls = session_model._dir_id, []
+        """The directory is replaced, with an old modification time, between the reading and the create.
 
-        def replaced_after_reading(directory):
-            calls.append(directory)
-            if len(calls) == 1:
-                identity = real(directory)
-                os.rmdir(directory)                        # the old directory goes away
-                os.makedirs(directory)                     # a new session directory, same name
-                return identity
-            return real(directory)
+        On ext4 a removed directory's inode is usually reused at once, so an identity
+        check by path alone passes on the replacement; holding the directory open prevents that.
+        """
+        for _ in range(50):
+            d = self.make(120)
+            c = Cleaner(d, Rules(idle=60))
+            c.open()
 
-        session_model._dir_id = replaced_after_reading
-        try:
-            self.assertFalse(c._claim_lockless())
-        finally:
-            session_model._dir_id = real
-        self.assertTrue(os.path.isdir(d))
-        self.assertIsNone(c.fd)
+            def replace():
+                os.rmdir(d)
+                os.makedirs(d)                         # a new session directory, same name
+                os.utime(d, (time.time() - 120, time.time() - 120))
+
+            c._after_reading = replace
+            self.assertEqual(c.run(), "skip: starting")
+            self.assertTrue(os.path.isdir(d))
+            self.assertFalse(os.path.exists(os.path.join(d, "lock")))
+            self.assertIsNone(c.dfd)
+            os.rmdir(d)
 
     def test_reclaimed_after_idle_limit(self):
         d = self.make(120)
@@ -283,9 +292,11 @@ while time.time() < until:
         os.waitpid(pid, 0)
         continue
     s = Session(root, "s", "retained", rules)
+    acquired = False
     try:
         if s.start() != "ok":
             continue
+        acquired = True
         if role == "end":
             s.end(); continue
         n += 1
@@ -301,7 +312,8 @@ while time.time() < until:
             except (FileNotFoundError, ValueError):   # deleted or torn by another writer
                 lost += 1
     except FileNotFoundError:
-        pass
+        if acquired and role != "end":                # a write failed while this process held the lock
+            lost += 1
     finally:
         if s.fd is not None:
             os.close(s.fd)
@@ -317,8 +329,8 @@ def stress(mode):
                               stdout=subprocess.PIPE, text=True)
              for role in ("end", "clean", "crash", "w1", "w2", "w3")]
     totals = [0, 0, 0]
-    for p in procs:
-        out, _ = p.communicate()
+    outputs = [p.communicate()[0] for p in procs]
+    for p, out in zip(procs, outputs):
         assert p.returncode == 0 and len(out.split()) == 3, f"stress worker failed: {p.args[6]}"
         for i, value in enumerate(map(int, out.split())):
             totals[i] += value

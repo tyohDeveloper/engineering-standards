@@ -4,6 +4,7 @@ Not production code: it exists so the rule's race cases can be executed.
 `identity=False` and `ordered=False` reproduce the rule before release-1.2.0.0
 change R13 (no lock-identity check; whole-tree delete), as controls.
 """
+import errno
 import fcntl
 import json
 import os
@@ -44,9 +45,17 @@ def _verified(fd, path):
     return (mine.st_dev, mine.st_ino) == (here.st_dev, here.st_ino)
 
 
+GONE = (errno.ENOENT, errno.EINVAL)  # macOS reports EINVAL for O_CREAT in a directory being removed
+
+
 def open_lock(directory, create):
     flags = os.O_RDWR | os.O_CLOEXEC | (os.O_CREAT if create else 0)
-    return os.open(os.path.join(directory, LOCK), flags)
+    try:
+        return os.open(os.path.join(directory, LOCK), flags)
+    except OSError as error:
+        if error.errno in GONE:
+            raise FileNotFoundError(error.errno, "session directory gone", directory) from error
+        raise
 
 
 def try_lock(fd, directory, rules):
@@ -83,7 +92,7 @@ class Session:
             pass
         self.fd = open_lock(self.dir, create=True)
 
-    def lock(self, retries=3):
+    def lock(self, retries=3, initialize=True):
         """Lock after open(); on 'changed', wait briefly, reopen the path and try again."""
         for attempt in range(retries):
             state = try_lock(self.fd, self.dir, self.rules)
@@ -100,8 +109,8 @@ class Session:
         elif state == "busy":
             os.close(self.fd)
             self.fd = None
-        if state == "ok" and not os.path.exists(os.path.join(self.dir, "meta")):
-            self.touch()
+        if initialize and state == "ok" and not os.path.exists(os.path.join(self.dir, "meta")):
+            self.touch()  # start order: kind and first activity only after the verified lock
         return state
 
     def start(self):
@@ -112,16 +121,20 @@ class Session:
         """Resume an existing session: the idle limit is applied before any write."""
         if not os.path.isdir(self.dir):
             return "missing"
+        _, before = meta(self.dir)  # taken before the lock file can be created, which changes the directory time
         self.open()
-        state = self.lock()
+        state = self.lock(initialize=False)  # taking the lock writes nothing
         if state != "ok":
             return state
-        _, t = meta(self.dir)
+        recorded = os.path.exists(os.path.join(self.dir, "meta"))
+        t = meta(self.dir)[1] if recorded else before
         if time.time() - t > self.rules.idle:
             delete_directory(self.dir, self.rules)
             os.close(self.fd)
             self.fd = None
             return "expired"
+        if not os.path.exists(os.path.join(self.dir, "meta")):
+            self.touch()
         return "ok"
 
     def touch(self):
@@ -167,11 +180,6 @@ def read(root, sid):
         return json.load(f)
 
 
-def _dir_id(directory):
-    st = os.stat(directory)
-    return st.st_dev, st.st_ino
-
-
 def meta(directory):
     try:
         with open(os.path.join(directory, "meta")) as f:
@@ -191,7 +199,7 @@ class Cleaner:
     """Cleanup of one other session directory, split into steps for interleaving."""
 
     def __init__(self, directory, rules):
-        self.dir, self.rules, self.fd = directory, rules, None
+        self.dir, self.rules, self.fd, self.dfd = directory, rules, None, None
 
     def open(self):
         self.created = False
@@ -200,25 +208,52 @@ class Cleaner:
         except FileNotFoundError:
             self.fd = None
 
-    def _claim_lockless(self):
-        """No lock file: judge the idle limit first, then create the lock file exclusively."""
+    def _after_reading(self):
+        """Hook for tests: runs between the reading and the exclusive create."""
+
+    def _same_directory(self):
         try:
-            self.dir_id = _dir_id(self.dir)            # identity and reading taken together
-            _, t = meta(self.dir)
+            here = os.stat(self.dir)
         except FileNotFoundError:
             return False
-        if time.time() - t <= self.rules.idle:
-            return False
+        mine = os.fstat(self.dfd)
+        return (mine.st_dev, mine.st_ino) == (here.st_dev, here.st_ino)
+
+    def _claim_lockless(self):
+        """No lock file: hold the directory open, judge the idle limit, then create the lock file in it."""
         try:
-            self.fd = os.open(os.path.join(self.dir, LOCK), os.O_RDWR | os.O_CLOEXEC | os.O_CREAT | os.O_EXCL)
-        except (FileExistsError, FileNotFoundError):  # created by another process, or the directory went away
+            self.dfd = os.open(self.dir, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        except FileNotFoundError:
             return False
-        if _dir_id(self.dir) != self.dir_id:           # created inside a replacement directory
+        # Holding the directory open keeps its inode from being reused while it is compared.
+        try:
+            with open(os.open("meta", os.O_RDONLY | os.O_CLOEXEC, dir_fd=self.dfd)) as f:
+                t = json.load(f)["t"]
+        except (OSError, ValueError, KeyError):
+            t = os.fstat(self.dfd).st_mtime
+        if time.time() - t <= self.rules.idle:
+            self._close_dir()
+            return False
+        self._after_reading()
+        try:
+            self.fd = os.open(LOCK, os.O_RDWR | os.O_CLOEXEC | os.O_CREAT | os.O_EXCL, dir_fd=self.dfd)
+        except OSError as error:  # created by another process, or the directory went away
+            if not (isinstance(error, FileExistsError) or error.errno in GONE):
+                raise
+            self._close_dir()
+            return False
+        if not self._same_directory():               # the directory at the path is not the one read
             os.close(self.fd)
             self.fd = None
+            self._close_dir()
             return False
         self.created = t   # pre-create reading; the new file just changed the directory time
         return True
+
+    def _close_dir(self):
+        if self.dfd is not None:
+            os.close(self.dfd)
+            self.dfd = None
 
     def run(self):
         if self.fd is None and not self._claim_lockless():
@@ -228,7 +263,7 @@ class Cleaner:
             if state != "ok":
                 return f"skip: {state}"
             if self.created is not False:
-                if _dir_id(self.dir) != self.dir_id:   # directory replaced since the reading
+                if not self._same_directory():       # directory replaced since the reading
                     unlock(self.fd, self.rules)
                     return "skip: replaced"
                 # Lockless path: the idle limit alone decides, never the reclaim delay.
@@ -245,3 +280,4 @@ class Cleaner:
         finally:
             os.close(self.fd)
             self.fd = None
+            self._close_dir()
