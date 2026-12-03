@@ -29,4 +29,4 @@ The owner now has an explicit shared maintenance surface and provenance. Normati
 
 - [History & Prehistory source at pinned commit](https://github.com/tyohDeveloper/history-and-prehistory/blob/62c721d9b269bd6b25e202d0dbc8d94edf1e5d3b/docs/CODING-STANDARDS.md).
 - [Unicode Explorer source at pinned commit](https://github.com/tyohDeveloper/Unicode-Explorer/blob/f48203173fce67959da14a1ccaa8e033af1ca220/docs/CODING-STANDARDS.md).
-- [Source manifest](../../references/source-manifest.json).
+- [Source manifest](../history/sources/source-manifest.json).
