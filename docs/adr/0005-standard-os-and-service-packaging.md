@@ -2,7 +2,7 @@
 
 ## Status and date
 
-Accepted by owner, 2026-12-03; normative from release 1.2.0.0. Proposed 2026-12-02; owner decision recorded in [language and environment scope](../requirements/language-and-environment-scope.md) §3 item 3. Owner: David Hoyt / tyohDeveloper.
+Accepted by owner, 2026-12-03; normative from release 1.2.0.0. Proposed 2026-12-02; owner decision recorded in [language and environment scope](../history/requirements/language-and-environment-scope.md) §3 item 3. Owner: David Hoyt / tyohDeveloper.
 
 ## Context
 

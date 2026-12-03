@@ -45,7 +45,7 @@ The thread that produced this ADR also found that single-axis profile names ("st
 ## Evidence and approval
 
 - Thread of record: Perplexity Computer task `e2eee077-6a89-4764-8822-68cf0f3ba8f3`.
-- Baseline references: §1 layer model, §2 state classes, §11 exceptions, §17 target-specific standards, §18 authority, in the [pinned snapshot](../../references/source-snapshots/history-and-prehistory/CODING-STANDARDS.md).
+- Baseline references: §1 layer model, §2 state classes, §11 exceptions, §17 target-specific standards, §18 authority, in the [pinned snapshot](../history/sources/source-snapshots/history-and-prehistory/CODING-STANDARDS.md).
 - External constraints cited in `standards/profiles.md`: WebKit storage eviction policy, Apple App Review Guidelines 2.5.2 and 4.2, PGlite filesystem documentation.
 - Owner decisions 2026-10-30:
   1. Retire the "Host seam" wording in favour of existing roles; ports carry semantic names with per-packaging defaults and recorded substitution.

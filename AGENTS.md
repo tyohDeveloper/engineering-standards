@@ -2,7 +2,7 @@
 
 This is a governance/documentation repository, not an application.
 
-- Read [README](README.md), [ADR-0004](docs/adr/0004-authority-transfer.md), [authority governance](governance/authority-and-release.md), and [source provenance](references/README.md) before editing. The tagged hub release is authoritative; `main` between releases is proposed text.
+- Read [README](README.md), [ADR-0004](docs/adr/0004-authority-transfer.md), [authority governance](governance/authority-and-release.md), and [source provenance](docs/history/sources/README.md) before editing. The tagged hub release is authoritative; `main` between releases is proposed text.
 - Treat source snapshots as immutable historical evidence. Do not rewrite them to remove application-specific mappings or the original wiki authority statement.
 - The architecture/coding summaries are navigation aids. The normative documents are the coding core, bindings, profiles, durable datastore classification, artifact contract, and the baseline sections they cite.
 - Preserve the distinction between hub version, policy version, application version, and data version.

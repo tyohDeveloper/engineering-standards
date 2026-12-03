@@ -5,8 +5,9 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.3.0.0`: one-way dependency (ADR-0006): normative text names no application, non-normative history moves to `docs/history/`, the adoption registry is retired and applications check their own record with `validate.mjs --adoption`. Second-component change. |
 | Hub policy | `1.2.2.0`: post-release council patch (S-1 to S-11): session cleanup and resume races closed, Windows unlocked reads allow delete, validator pin and profile-coherence checks, Check clauses for compute rules, AX-7 covers reachable dialogs and panes, wording, template and copy fixes. Third-component change. |
-| Hub policy | `1.2.1.0`: clarifications from OmniUnit's 1.2.0.0 adoption: the `.architecture-bindings.json` format and template (C-25), a pinned checker version for the AX-7 baseline, and named screen-reader pairs for AX-8. Third-component change. |
+| Hub policy | `1.2.1.0`: clarifications found in the first 1.2.0.0 adoption: the `.architecture-bindings.json` format and template (C-25), a pinned checker version for the AX-7 baseline, and named screen-reader pairs for AX-8. Third-component change. |
 | Hub policy | `1.2.0.0`: language, environment and component scope: new packaging values, session rules outside the browser, and the portability, views and accessibility, memory-unsafe code, compute and hosted LLM rule sets. Second-component change. |
 | Hub policy | `1.1.2.0`: session cleanup no longer reclaims a browser session because its lock is free; reclaim waits for the idle limit, since a discarded tab drops its lock and returns. Third-component change. |
 | Hub policy | `1.1.1.0`: corrections to released text found by the 1.2.0.0 council review: session cleanup no longer deletes live sessions, hosted restore covers blobs, entry points state hub authority. Third-component change. |
@@ -18,7 +19,7 @@
 | Application | Owned and released by each application repository. |
 | Application data | Separate from application software where relevant. |
 
-The hub uses four components for meaningful change chunks, and release notes explain the actual significance. This is deliberately **not SemVer**; the existing application convention is documented in section 12 of [the baseline](../references/source-snapshots/history-and-prehistory/CODING-STANDARDS.md).
+The hub uses four components for meaningful change chunks, and release notes explain the actual significance. This is deliberately **not SemVer**; the application version convention is section 12 of the imported baseline ([provenance](../docs/history/sources/README.md)).
 
 ## Hub interpretation
 

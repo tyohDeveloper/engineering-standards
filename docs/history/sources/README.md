@@ -1,5 +1,7 @@
 # Source Provenance
 
+Non-normative history ([history area](../README.md)). Moved here from `references/` in release 1.3.0.0; file contents and hashes are unchanged.
+
 The [manifest](source-manifest.json) pins each downloaded source file to a GitHub repository commit and a local SHA-256 hash. Files under `source-snapshots/` are unchanged source evidence and are excluded from local Markdown-link checks because their links refer to their original application checkouts.
 
 ## Imported material

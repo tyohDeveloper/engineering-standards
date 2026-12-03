@@ -70,7 +70,7 @@ Traffic or users move to the new implementation only after the gate passes. Chec
 
 ## 3. Effect on existing bindings
 
-- TypeScript, existing Zod applications (book-converter; OmniUnit only if it later names components under PT-1): conversion follows the PT-2 cutover, one schema at a time; at conversion the JSON Schema becomes the source; the existing Zod schemas are kept by hand and tested against the shared fixtures; `z.fromJSONSchema()` is not used while Zod marks it experimental. Zod 3 applications move to Zod 4 when they convert, since Zod 3 receives fixes only.
-- TypeScript, new applications: JSON Schema source with either hand-written Zod tested against fixtures, or Ajv standalone validators and types generated from the schema (the apple-music pattern).
+- TypeScript, existing Zod applications where PT-2 makes a language-neutral source mandatory (a cross-binding boundary or a component named under PT-1): conversion follows the PT-2 cutover, one schema at a time; at conversion the JSON Schema becomes the source; the existing Zod schemas are kept by hand and tested against the shared fixtures; `z.fromJSONSchema()` is not used while Zod marks it experimental. Zod 3 applications move to Zod 4 when they convert, since Zod 3 receives fixes only.
+- TypeScript, new applications: JSON Schema source with either hand-written Zod tested against fixtures, or Ajv standalone validators and types generated from the schema.
 - Rust: shared schemas follow PT-2, with JSON Schema as the source and Rust types generated from it or validated against it.
 - Clojure and ClojureScript: Malli schemas follow PT-2 in the same way; EDN stays inside one binding (PT-6).

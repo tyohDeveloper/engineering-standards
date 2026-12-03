@@ -2,13 +2,13 @@
 
 ## Present authority
 
-From release 1.0.0.0 this repository is the sole source of truth for the standards ([ADR-0004](../docs/adr/0004-authority-transfer.md)). A tagged release commit is the authoritative statement; `main` between releases is proposed text. The `programming` wiki pages are superseded pointers, kept as historical evidence in [source snapshots](../references/README.md); their "wiki wins" statements no longer apply. An application that has not adopted a hub release is governed by its own pinned copy until it adopts.
+From release 1.0.0.0 this repository is the sole source of truth for the standards ([ADR-0004](../docs/adr/0004-authority-transfer.md)). A tagged release commit is the authoritative statement; `main` between releases is proposed text. The `programming` wiki pages are superseded pointers, kept as historical evidence in [source snapshots](../docs/history/sources/README.md); their "wiki wins" statements no longer apply. An application that has not adopted a hub release is governed by its own pinned copy until it adopts.
 
 ## Migration decision (completed at 1.0.0.0)
 
 These prerequisites were completed for the authority transfer and are kept as the record of what it required:
 
-- Export and reconcile the core and companion wiki pages, per the [reconciliation checklist](wiki-reconciliation.md).
+- Export and reconcile the core and companion wiki pages, per the [reconciliation checklist](../docs/history/wiki-reconciliation.md).
 - Compare copies and separate genuinely shared policy from application path mappings and target-specific extensions.
 - Record the owner-approved authority transfer in an ADR with rejected alternatives.
 - Define the policy version, enforcement matrix, migration notes, and accepted exceptions.

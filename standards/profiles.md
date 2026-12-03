@@ -1,6 +1,6 @@
 # Delivery Profiles
 
-Status: Normative from release 1.0.0.0 (ADR-0002, ADR-0004). Amendments of 2026-10-30 from the [wiki reconciliation](../governance/wiki-reconciliation.md) are applied and confirmed against the verbatim page exports in `references/source-snapshots/programming-wiki/`. Defines the target-specific standards that the v2.2 baseline §17 delegated to companion wiki pages; those pages were exported and reconciled (closed 2026-10-30).
+Status: Normative from release 1.0.0.0 (ADR-0002, ADR-0004). Amendments of 2026-10-30 from the [wiki reconciliation](../docs/history/wiki-reconciliation.md) are applied and confirmed against the verbatim page exports kept in the history area. Defines the target-specific standards that the v2.2 baseline §17 delegated to companion wiki pages; those pages were exported and reconciled (closed 2026-10-30).
 
 A delivery profile is a tuple of seven declared dimensions. Rules bind to dimension values. Named profiles (§4) are shorthands only.
 
@@ -183,9 +183,9 @@ An adoption record lists which ports the application uses and, where it departs 
 - `scope` includes `language`: C-32 to C-41 apply. The application declares its translation domains (C-36) and its supported-locale list in its adoption record.
 - `scope` includes `numeric`: C-42 and C-43 apply.
 - `scope` includes `datetime`: C-43 applies; C-44 is reserved until a concrete application.
-- `mode = dynamic`: the user changes locale, numeral system or other preferences at run time without reinstalling; all supported locales ship in the artifact (subject to C-40 pruning). This is OmniUnit's mode and the only one defined.
+- `mode = dynamic`: the user changes locale, numeral system or other preferences at run time without reinstalling; all supported locales ship in the artifact (subject to C-40 pruning). This is the only mode defined.
 - `mode = static` (reserved): the locale set is fixed at build, install or first launch, and changing it may require reinstalling or re-downloading. Expected shape: translations remain data (C-14), so static mode is a packaging selection over the same files, not a code change. Details wait for a concrete case (likely a `native-shell` edition with per-store localization).
-- Locale-sensitive data that is not translation (for example Han glyph variants selected by language tag, as in Unicode Explorer's `cjk-locales.json`) is DATA under C-14 with the selecting locale injected (C-43); it does not by itself make `scope` include `language`.
+- Locale-sensitive data that is not translation (for example, a table of Han glyph variants selected by language tag) is DATA under C-14 with the selecting locale injected (C-43); it does not by itself make `scope` include `language`.
 
 ### 3.8 Reserved-value constraints (apply to all applications now)
 - Identifiers are UUIDs; no per-table sequences in exported or shared data.

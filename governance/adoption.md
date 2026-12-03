@@ -1,0 +1,27 @@
+# Adopting the Standards
+
+Applications refer to the standards; the standards do not refer to applications ([ADR-0006](../docs/adr/0006-standards-do-not-reference-applications.md)). The hub keeps no record of which applications have adopted which release. Each application holds its own record and checks it in its own CI.
+
+## Adopting a release
+
+- Review the application's actual architecture and its role and path mapping.
+- Pin an owner-approved release (`releases/approved.json`) and the commit its tag points to.
+- Keep the application's own targets, exceptions and ADRs in its repository.
+- Map each requirement to a real local check command or a named manual review.
+- Commit the adoption separately from unrelated implementation work.
+- Record it in `STANDARDS-ADOPTION.json` at the application's root, starting from [the template](../templates/STANDARDS-ADOPTION.json).
+
+## Checking the record in CI
+
+From release 1.3.0.0 the hub validator checks a single application record:
+
+```sh
+git clone --branch standards-<version> https://github.com/tyohDeveloper/engineering-standards.git "$RUNNER_TEMP/standards"
+node "$RUNNER_TEMP/standards/tools/validate.mjs" --adoption STANDARDS-ADOPTION.json
+```
+
+The validator checks that the release is approved, that `sourceCommit` is the commit of its tag, that the profile is complete and coherent, and that every check names a requirement and an enforcement. It cannot prove that the application runs the checks it claims. An application pinning a release before 1.3.0.0 runs the validator from `standards-1.3.0.0` or later until it moves to a newer release.
+
+## Findings
+
+A problem found while adopting or applying the standards is filed where it lives. A problem in the application is an issue or PR in the application's repository. A problem in the standard is a hub issue that describes it in general terms; it may link the application's issue as evidence, and the change to the standard names no application.

@@ -140,7 +140,7 @@ Check: tool-checked (secret scanner); review.
 
 ## K. Localization
 
-Source: baseline §15 (rules 15.1–15.12), authored for OmniUnitConverter-Calculator and identical in both pinned snapshots. Applies when the application's profile declares `localization.scope` other than `none` (profiles §1, §3.8). Rules are grouped by localization class.
+Source: baseline §15 (rules 15.1–15.12), identical in both imported snapshots ([provenance](../docs/history/sources/README.md)). Applies when the application's profile declares `localization.scope` other than `none` (profiles §1, §3.8). Rules are grouped by localization class.
 
 Language class (`scope` includes `language`):
 
@@ -156,7 +156,7 @@ Check: tool-checked.
 **C-35 Key sets are shape-identical across locales** before any build-time pruning. (15.4)
 Check: tool-checked integrity test.
 
-**C-36 Translation domains are a declared closed set.** The application declares its domains (OmniUnit: interface strings and entity display names). Adding a domain amends the declaration first. (15.5, generalized from "exactly two")
+**C-36 Translation domains are a declared closed set.** The application declares its domains (for example, interface strings and entity display names). Adding a domain amends the declaration first. (15.5, generalized from "exactly two")
 Check: validator reads the declaration; review.
 
 **C-37 Symbols and notation are never translated.** Unit, element, and SI or international notation stay canonical in every locale; only display names translate. (15.6)
@@ -179,7 +179,7 @@ Numeric class (`scope` includes `numeric`):
 **C-42 Numeral system is an independent preference.** Locale controls translated text; the numeral system is a separate preference resolved in the formatting layer, defaulting to Western Arabic; overrides never live in locale data. (15.11)
 Check: tool-checked (no numeral data in locale files); review.
 
-**C-43 Locale-sensitive formatting goes through the mandated binding** with the locale and numeral preference injected. PURE code never reads ambient locale (`navigator.language`, process locale). Applies to numeric and date/time classes. A separate PLATFORM-PURE mapping is optional: a PURE module that takes locale and numeral preference as parameters and calls the mandated binding satisfies this rule without a role split (pilot finding, OmniUnit 2026-10-30).
+**C-43 Locale-sensitive formatting goes through the mandated binding** with the locale and numeral preference injected. PURE code never reads ambient locale (`navigator.language`, process locale). Applies to numeric and date/time classes. A separate PLATFORM-PURE mapping is optional: a PURE module that takes locale and numeral preference as parameters and calls the mandated binding satisfies this rule without a role split.
 Check: tool-checked by C-3 mechanisms plus the mandated-binding check.
 
 Date/time class (`scope` includes `datetime`):
