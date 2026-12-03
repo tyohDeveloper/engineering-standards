@@ -168,7 +168,7 @@ test("binding class not declared by binding file fails", (t) => {
 test("rust declared as platform-shell passes", (t) => {
   const directory = fixture(t);
   fs.writeFileSync(path.join(directory, "adoption/example.json"),
-    adoptionV2({ bindings: [{ language: "rust", class: "platform-shell" }, { language: "sql", class: "schema" }] }));
+    adoptionV2({ bindings: [{ language: "typescript", class: "application" }, { language: "rust", class: "platform-shell" }] }));
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
@@ -445,6 +445,84 @@ for (const [name, change, failure] of [
   test(`placeholders and classes: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
     fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+// S-4 (council round 2): a release listed without its commit is pinned against its tag.
+function unpinnedRelease(directory) {
+  const list = path.join(directory, "releases/approved.json");
+  const data = JSON.parse(fs.readFileSync(list, "utf8"));
+  data.releases = [{ version: "9.0.0.0", approvedOn: "2026-12-03", tag: "standards-9.0.0.0" }];
+  fs.writeFileSync(list, JSON.stringify(data));
+  fs.writeFileSync(path.join(directory, "releases/9.0.0.0.md"), "# Standards Release 9.0.0.0\n\nStatus: owner-approved. Test fixture.\n");
+}
+function pinAll(directory, sourceCommit) {        // every adoption record pins the fixture release
+  for (const name of fs.readdirSync(path.join(directory, "adoption")).filter((n) => n.endsWith(".json"))) {
+    const file = path.join(directory, "adoption", name);
+    const record = JSON.parse(fs.readFileSync(file, "utf8"));
+    record.policyVersion = "9.0.0.0"; record.sourceCommit = sourceCommit;
+    if (record.sourceTag !== undefined) record.sourceTag = "standards-9.0.0.0";
+    fs.writeFileSync(file, JSON.stringify(record));
+  }
+}
+const git = (directory, ...args) => spawnSync("git", ["-C", directory, ...args], { encoding: "utf8" });
+function taggedRepository(directory) {
+  git(directory, "init", "-q");
+  git(directory, "add", "-A");
+  git(directory, "-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q", "-m", "fixture");
+  git(directory, "tag", "standards-9.0.0.0");
+  return git(directory, "rev-parse", "HEAD").stdout.trim();
+}
+
+test("release without commit: outside git the pin cannot be checked", (t) => {
+  const directory = fixture(t);
+  unpinnedRelease(directory);
+  pinAll(directory, "a".repeat(40));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /pin cannot be checked/);
+});
+
+for (const [name, matches] of [["matching the tag passes", true], ["not matching the tag fails", false]]) {
+  test(`release without commit: sourceCommit ${name}`, (t) => {
+    const directory = fixture(t);
+    unpinnedRelease(directory);
+    const head = taggedRepository(directory);
+    pinAll(directory, matches ? head : "a".repeat(40));
+    const result = run(directory);
+    if (matches) assert.equal(result.status, 0, result.stderr);
+    else { assert.notEqual(result.status, 0); assert.match(result.stderr, /does not match tag standards-9\.0\.0\.0/); }
+  });
+}
+
+// S-5 (council round 2): profile coherence and the application binding for every packaging.
+for (const [name, overrides, failure] of [
+  ["hosted-web with only a schema binding fails", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" }, ports: [] }, bindings: [{ language: "sql", class: "schema" }] }, /requires an application-class binding/],
+  ["hosted-durable with store none fails", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "none", identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" }, ports: [] } }, /hosted-durable requires a store/],
+  ["hosted-durable with network none fails", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "authenticated", network: "none", compute: "interactive", localization: { scope: "none" }, ports: [] }, bindings: [{ language: "typescript", class: "application" }, { language: "sql", class: "schema" }] }, /hosted-durable requires network/],
+  ["sql binding without an sql store fails", { profile: { state: "session", packaging: "hosted-web", store: "blob-only", identity: "none", network: "none", compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Blobs", implementation: "default" }] }, bindings: [{ language: "typescript", class: "application" }, { language: "sql", class: "schema" }] }, /sql binding requires an sql store/],
+  ["hosted-durable sql application passes", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Store", implementation: "default" }] }, bindings: [{ language: "typescript", class: "application" }, { language: "sql", class: "schema" }] }, null],
+]) {
+  test(`profile coherence: ${name}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(overrides));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+// S-7 (council round 2): an os-app or os-tool Store names its local engine.
+for (const [name, implementation, failure] of [["default Store engine fails", "default", /must name its local engine/], ["named Store engine passes", "embedded Postgres (PGlite)", null]]) {
+  test(`os-app store: ${name}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+      profile: { state: "device-durable", packaging: "os-app", ui: "Slint", store: "sql+json", identity: "device-user", network: "none", compute: "interactive",
+        localization: { scope: "none" }, ports: [{ name: "Store", implementation, ...(implementation === "default" ? {} : { reason: "bundled engine" }) }] },
+      bindings: [{ language: "rust", class: "application" }, { language: "sql", class: "schema" }] }));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);

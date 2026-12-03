@@ -24,7 +24,7 @@ npm test
 npm run test:session
 ```
 
-This documentation repository has no application build or deployed site. Validation checks local Markdown links, source-snapshot hashes, release identifiers, and adoption-record metadata; it does not claim to validate application architecture. `npm test` checks that the validator rejects bad records and files: corrupted snapshots, broken links, unapproved or mis-pinned adoptions, invalid profile values, and incomplete `memoryUnsafe` entries. `npm run test:session` runs the profiles §2.2.1 session-lock race tests against a reference model, on Linux and macOS in CI. [`tests/browser-session/`](tests/browser-session/README.md) is a manual headed-browser test of the §2.2 browser session rule.
+This documentation repository has no application build or deployed site. Validation checks local Markdown links, source-snapshot hashes, release identifiers, and adoption-record metadata; it does not claim to validate application architecture. `npm test` checks that the validator rejects bad records and files: corrupted snapshots, broken links, unapproved or mis-pinned adoptions, invalid profile values, and incomplete `memoryUnsafe` entries. `npm run test:session` runs the profiles §2.2.1 session-lock race tests against a reference model, on Linux, macOS and Windows in CI. [`tests/browser-session/`](tests/browser-session/README.md) is a manual headed-browser test of the §2.2 browser session rule.
 
 ## Structure
 
@@ -41,7 +41,7 @@ This documentation repository has no application build or deployed site. Validat
 | [docs/pilots/](docs/pilots/1.2.0.0-pilot.md) | Pilot statements: scope, authority, exclusions, controls and exit for trials of draft releases. |
 | [tests/](tests/browser-session/README.md) | Validator tests, the session-lock race tests (`tests/session-lock/`) and the manual browser session test (`tests/browser-session/`). |
 | [references/](references/README.md) | Unmodified, commit-pinned source snapshots and provenance manifest. |
-| [releases/](releases/approved.json) | Release notes (meaning, scope, verification, adoption effects) and `approved.json`, the list of owner-approved releases. Latest approved: [1.2.1.0](releases/1.2.1.0.md); draft: [1.2.0.0](releases/1.2.0.0.md). |
+| [releases/](releases/approved.json) | Release notes (meaning, scope, verification, adoption effects) and `approved.json`, the list of owner-approved releases. Latest approved: [1.2.2.0](releases/1.2.2.0.md). |
 | [tools/validate.mjs](tools/validate.mjs) | Hub-integrity checks. |
 | [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) | Perplexity Project purpose, authority boundaries, and synchronization contract. |
 | [AGENTS.md](AGENTS.md) | Instructions specifically for agents maintaining this hub. |

@@ -18,7 +18,7 @@ Use the adopted baseline's inline comment and machine-checkable manifest convent
 
 ## Accessibility baseline (AX-7)
 
-If the automated accessibility check finds violations at adoption, list them in a committed baseline file and name it here: `<path to the baseline file>`. Each violation in the file carries an owner and an expiry, like any exception. CI fails on any violation not in the baseline; a fixed violation is removed from it.
+If the automated accessibility check finds violations at adoption, list them in a committed baseline file and name it here: `<path to the baseline file>`. The file records the checker and its exact version, and each entry identifies the view (or dialog, panel or pane), the rule and the element, with an owner and an expiry, like any exception. CI fails on any violation not in the baseline; a fixed violation is removed from it.
 
 ## Existing carve-outs (fill at adoption)
 

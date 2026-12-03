@@ -15,13 +15,17 @@
 - Adoption records at 1.0.1.1 for Unicode-Explorer, history-and-prehistory, Book-Converter, multiCalc, Css-editor, income-tiles and Monaco-JSON-Editor (application PRs merged 2026-10-30). Examples and name recorded out of scope in their own READMEs (non-application repositories; no record).
 
 
+## 1.2.2.0 — 2026-12-03
+
+- Release 1.2.2.0, owner-approved 2026-12-03 (branch `proposal/1.2.2.0`, PR #40): council patch list S-1 to S-11. Browser cleanup holds each session's lock while deciding; §2.2.1 resume never creates files; Windows unlocked reads allow delete; the validator pins against the tag when no commit is recorded, checks profile coherence and requires a named `os-*` Store engine; SQL drift authority wording; named libraries are defaults; Check clauses for 18 compute rules; AX-7 covers reachable dialogs and panes; template and copy fixes. See the [release note](releases/1.2.2.0.md).
+
 ## 1.2.1.0 — 2026-12-03
 
 - Clarifications from OmniUnit's 1.2.0.0 adoption: `.architecture-bindings.json` format and template (profiles §3.6, C-25); AX-7 baseline records a pinned checker version and identifies entries by view, rule and element; AX-8 pairs are named in the README. Versioning table rows for 1.2.0.0 and 1.2.1.0. Release note: `releases/1.2.1.0.md`.
 
 ## 1.2.0.0 — 2026-12-03
 
-- Release 1.2.0.0, owner-approved 2026-12-03 (proposed on branch `proposal/language-and-environment-scope`; pilot closed early): language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility, plus approved-release pinning and binding promotion; see the [draft release note](releases/1.2.0.0.md).
+- Release 1.2.0.0, owner-approved 2026-12-03 (proposed on branch `proposal/language-and-environment-scope`; pilot closed early): language, packaging, size, memory-unsafe code, compute, LLM services, portability, views and accessibility, plus approved-release pinning and binding promotion; see the [release note](releases/1.2.0.0.md).
 
 - Profiles §2.2.1: session-lock model and race tests run on Windows in CI (`LockFileEx`, `FileIdInfo`); two Windows details added to the lockless-directory path from that run: a directory being removed (`ERROR_SHARING_VIOLATION`) is skipped, and cleanup closes its directory handle before removing the directory (issue #30).
 

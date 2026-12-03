@@ -181,9 +181,20 @@ function validateProfile(record, file) {
   if (profile.packaging === "os-app") {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
   }
-  if (["os-app", "os-tool", "backend-service"].includes(profile.packaging)) {
-    expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
-      `${profile.packaging} requires an application-class binding: ${file}`);
+  // Every packaging ships code, so every record declares an application-class binding (D11, extended in 1.2.2.0).
+  expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
+    `${profile.packaging} requires an application-class binding: ${file}`);
+  if (["os-app", "os-tool"].includes(profile.packaging)) {
+    const store = (profile.ports ?? []).find((port) => port?.name === "Store");
+    expect(!store || (nonEmpty(store.implementation) && store.implementation !== "default"),
+      `${profile.packaging} Store port must name its local engine as implementation, not "default": ${file}`);
+  }
+  if (profile.state === "hosted-durable") {
+    expect(profile.store !== "none", `hosted-durable requires a store other than "none": ${file}`);
+    expect(profile.network !== "none", `hosted-durable requires network other than "none": ${file}`);
+  }
+  if ((record.bindings ?? []).some((binding) => binding?.language === "sql")) {
+    expect(["sql+json", "sql+json+blob"].includes(profile.store), `an sql binding requires an sql store: ${file}`);
   }
   if (profile.packaging === "os-tool") {
     expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
@@ -275,6 +286,13 @@ for (const file of adoptionFiles) {
   if (release?.commit !== undefined) {
     expect(record.sourceCommit === release.commit,
       `sourceCommit does not match the commit of release ${record.policyVersion} (releases/approved.json): ${file}`);
+  } else if (release !== undefined) {
+    // No commit recorded yet (the window between tagging and the follow-up commit): pin against the tag itself.
+    const tagged = inGit ? tagCommit(release.tag) : undefined;
+    expect(inGit, `Release ${record.policyVersion} has no commit in releases/approved.json and this is not a git checkout, so the pin cannot be checked: ${file}`);
+    expect(!inGit || tagged !== undefined, `Release ${record.policyVersion} has no commit and tag ${release.tag} is missing; fetch tags (git fetch --tags): ${file}`);
+    expect(tagged === undefined || record.sourceCommit === tagged,
+      `sourceCommit does not match tag ${release.tag} of release ${record.policyVersion}: ${file}`);
   }
   if (record.sourceTag !== undefined) {
     expect(record.sourceTag === `standards-${record.policyVersion}`,

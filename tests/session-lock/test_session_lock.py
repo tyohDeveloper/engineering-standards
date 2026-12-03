@@ -177,6 +177,7 @@ class ResumeAppliesIdleLimitFirst(Case):
         os.makedirs(d)
         with open(os.path.join(d, "data.json"), "w") as f:
             f.write('["old"]')
+        open(os.path.join(d, "lock"), "w").close()            # the crashed session's lock file remains
         os.utime(d, (time.time() - 120, time.time() - 120))   # no meta: the directory time is the activity
         r = Session(self.root, "s", "retained", rules)
         self.assertEqual(r.resume(), "expired")
@@ -191,6 +192,73 @@ class ResumeAppliesIdleLimitFirst(Case):
         r = Session(self.root, "s", "retained", rules)
         self.assertEqual(r.resume(), "ok")
         self.assertEqual(read(self.root, "s"), ["kept"])
+        os.close(r.fd)
+
+
+
+class ResumeRaces(Case):
+    """A named session is ended or reclaimed while another invocation resumes it (council round 2, S-2)."""
+
+    def idle_session(self, rules, age=0):
+        s = Session(self.root, "s", "retained", rules)
+        s.start()
+        s.save(["old"])
+        if age:
+            with open(os.path.join(s.dir, "meta"), "w") as f:
+                f.write('{"kind": "retained", "t": %f}' % (time.time() - age))
+        os.close(s.fd)                                   # the owning invocation has exited
+        return s.dir
+
+    def resume_with(self, rules, interleave):
+        r = Session(self.root, "s", "retained", rules)
+        r._after_check = interleave
+        return r, r.resume()
+
+    def test_end_during_resume_reports_missing(self):
+        self.idle_session(CURRENT)
+
+        def end():
+            e = Session(self.root, "s", "retained", CURRENT)
+            e.open()
+            self.assertEqual(e.lock(initialize=False), "ok")
+            e.end()
+
+        r, state = self.resume_with(CURRENT, end)
+        self.assertEqual(state, "missing")
+        self.assertIsNone(r.fd)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "s")))   # the resume recreated nothing
+
+    def test_cleanup_during_resume_reports_missing(self):
+        rules = Rules(idle=60)
+        d = self.idle_session(rules, age=120)
+
+        def reclaim():
+            c = Cleaner(d, rules)
+            c.open()
+            self.assertEqual(c.run(), "deleted")
+
+        _, state = self.resume_with(rules, reclaim)
+        self.assertEqual(state, "missing")
+        self.assertFalse(os.path.exists(d))
+
+    def partly_ended(self, d):
+        """End stopped after removing the lock file, before removing the directory."""
+        for name in ("data.json", "meta", "lock"):
+            os.remove(os.path.join(d, name))
+
+    def test_resume_into_a_directory_being_deleted_reports_missing(self):
+        d = self.idle_session(CURRENT)
+        _, state = self.resume_with(CURRENT, lambda: self.partly_ended(d))
+        self.assertEqual(state, "missing")
+        self.assertFalse(os.path.exists(os.path.join(d, "lock")))        # no lock file created
+        os.rmdir(d)                                                      # so the end's last step still succeeds
+
+    def test_control_lock_creating_resume_reports_ok_with_no_data(self):
+        rules = Rules(strict_resume=False)
+        d = self.idle_session(rules)
+        r, state = self.resume_with(rules, lambda: self.partly_ended(d))
+        self.assertEqual(state, "ok")                                    # the 1.2.1.0 model: resumed, data gone
+        self.assertIsNone(read(self.root, "s"))
         os.close(r.fd)
 
 

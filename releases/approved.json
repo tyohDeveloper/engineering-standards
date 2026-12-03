@@ -9,6 +9,7 @@
     { "version": "1.1.1.0", "approvedOn": "2026-12-02", "tag": "standards-1.1.1.0", "commit": "bbf37cb106110395cb695b6f002fc786ee308f5d" },
     { "version": "1.1.2.0", "approvedOn": "2026-12-02", "tag": "standards-1.1.2.0", "commit": "88d6ac1fbdc2d4cb168f2b1e0a33184a283049f1" },
     { "version": "1.2.0.0", "approvedOn": "2026-12-03", "tag": "standards-1.2.0.0", "commit": "f13ac6e3584a4e1fdc93eb6b1e91b360269c5971" },
-    { "version": "1.2.1.0", "approvedOn": "2026-12-03", "tag": "standards-1.2.1.0", "commit": "2152a128c06e7652583e2178fbd4fe0b48e97713" }
+    { "version": "1.2.1.0", "approvedOn": "2026-12-03", "tag": "standards-1.2.1.0", "commit": "2152a128c06e7652583e2178fbd4fe0b48e97713" },
+    { "version": "1.2.2.0", "approvedOn": "2026-12-03", "tag": "standards-1.2.2.0" }
   ]
 }
