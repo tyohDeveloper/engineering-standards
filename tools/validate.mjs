@@ -23,8 +23,9 @@ const required = [
   "docs/adr/0005-standard-os-and-service-packaging.md",
   "governance/authority-and-release.md", "governance/versioning.md",
   "reviews/architecture-review.md", "reviews/standards-compliance-review.md",
-  "templates/STANDARDS-ADOPTION.json", "adoption/README.md",
-  "docs/adr/0001-establish-standards-hub.md", "references/source-manifest.json",
+  "templates/STANDARDS-ADOPTION.json", "governance/adoption.md",
+  "docs/adr/0001-establish-standards-hub.md", "docs/history/sources/source-manifest.json",
+  "docs/history/README.md", "docs/adr/0006-standards-do-not-reference-applications.md",
   "releases/0.1.0.0.md", "releases/1.0.0.0.md", "docs/adr/0004-authority-transfer.md",
 ];
 
@@ -38,7 +39,7 @@ function walk(directory) {
 }
 
 for (const file of required) expect(fs.existsSync(path.join(root, file)), `Missing ${file}`);
-const manifest = readJson("references/source-manifest.json");
+const manifest = readJson("docs/history/sources/source-manifest.json");
 expect(manifest.schemaVersion === 1, "Unsupported source manifest schema");
 expect(["pending-owner-review", "transferred-1.0.0.0"].includes(manifest.authorityMigration), "Authority migration needs explicit review");
 for (const source of manifest.files) {
@@ -62,7 +63,7 @@ for (const source of manifest.files) {
 const files = walk(root);
 for (const file of files.filter((item) => item.endsWith(".md"))) {
   const relative = path.relative(root, file);
-  if (relative.startsWith("references" + path.sep + "source-snapshots" + path.sep)) continue;
+  if (relative.startsWith(["docs", "history", "sources", "source-snapshots", ""].join(path.sep))) continue;
   const text = fs.readFileSync(file, "utf8");
   for (const match of text.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
     const link = match[1];
@@ -273,10 +274,27 @@ for (const release of approvedReleases) {
     expect(!/^Status: Draft/m.test(fs.readFileSync(note, "utf8")), `Approved release ${release.version} is marked Draft`);
   }
 }
-const adoptionFiles = files.filter((file) =>
-  path.relative(root, file).startsWith("adoption" + path.sep) && file.endsWith(".json"));
-for (const file of adoptionFiles) {
-  const record = JSON.parse(fs.readFileSync(file, "utf8"));
+// ADR-0006: the hub keeps no application records; an application checks its own with --adoption <file>.
+expect(!fs.existsSync(path.join(root, "adoption")),
+  "The hub keeps no adoption records (ADR-0006); remove adoption/ and check records in each application's CI with --adoption");
+const adoptionFiles = [];
+for (let index = 2; index < process.argv.length; index += 1) {
+  if (process.argv[index] === "--adoption" && process.argv[index + 1] !== undefined) {
+    adoptionFiles.push(path.resolve(process.cwd(), process.argv[index + 1]));
+    index += 1;
+  } else {
+    errors.push(`Unknown argument: ${process.argv[index]} (usage: validate.mjs [--adoption <STANDARDS-ADOPTION.json>]...)`);
+  }
+}
+for (const file of adoptionFiles) expect(fs.existsSync(file), `Missing adoption record: ${file}`);
+for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
+  let record;
+  try {
+    record = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    errors.push(`Invalid JSON: ${file}`);
+    continue;
+  }
   expect(record.status === "adopted", `Adoption not approved: ${file}`);
   expect(/^[a-f0-9]{40}$/.test(record.sourceCommit), `Unpinned adoption: ${file}`);
   for (const key of ["applicationRepository", "policyVersion", "approvedBy", "adoptedOn"]) {

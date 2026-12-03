@@ -14,12 +14,18 @@ function fixture(t) {
     recursive: true,
     filter: (source) => ![".git", "node_modules"].includes(path.basename(source)),
   });
+  fs.mkdirSync(path.join(destination, "app"));
   t.after(() => fs.rmSync(destination, { recursive: true, force: true }));
   return destination;
 }
 
-function run(directory) {
-  return spawnSync(process.execPath, ["tools/validate.mjs"], {
+// Application records are written to app/ in a fixture and passed with --adoption (ADR-0006).
+function run(directory, extra = []) {
+  const appDirectory = path.join(directory, "app");
+  const records = fs.existsSync(appDirectory)
+    ? fs.readdirSync(appDirectory).filter((name) => name.endsWith(".json")).sort().flatMap((name) => ["--adoption", path.join("app", name)])
+    : [];
+  return spawnSync(process.execPath, ["tools/validate.mjs", ...records, ...extra], {
     cwd: directory,
     encoding: "utf8",
   });
@@ -33,7 +39,7 @@ test("unchanged scaffold passes", () => {
 test("modified historical snapshot fails", (t) => {
   const directory = fixture(t);
   fs.appendFileSync(path.join(directory,
-    "references/source-snapshots/history-and-prehistory/CODING-STANDARDS.md"), "\nchanged\n");
+    "docs/history/sources/source-snapshots/history-and-prehistory/CODING-STANDARDS.md"), "\nchanged\n");
   const result = run(directory);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Snapshot hash changed/);
@@ -50,7 +56,7 @@ test("broken local Markdown link fails", (t) => {
 test("unapproved application adoption fails", (t) => {
   const directory = fixture(t);
   const template = fs.readFileSync(path.join(directory, "templates/STANDARDS-ADOPTION.json"));
-  fs.writeFileSync(path.join(directory, "adoption/unapproved.json"), template);
+  fs.writeFileSync(path.join(directory, "app/unapproved.json"), template);
   const result = run(directory);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Adoption not approved/);
@@ -58,7 +64,7 @@ test("unapproved application adoption fails", (t) => {
 
 test("unsafe source snapshot paths fail", (t) => {
   const directory = fixture(t);
-  const target = path.join(directory, "references/source-manifest.json");
+  const target = path.join(directory, "docs/history/sources/source-manifest.json");
   const manifest = JSON.parse(fs.readFileSync(target, "utf8"));
   manifest.files[0].path = "../outside.md";
   fs.writeFileSync(target, JSON.stringify(manifest));
@@ -83,14 +89,14 @@ function adoptionV2(overrides = {}) {
 
 test("schema 2 adoption with valid profile passes", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2());
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2());
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
 
 test("reserved profile value fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "shared-data", packaging: "single-file", store: "none", identity: "none",
       network: "none", compute: "interactive", localization: { scope: "none" }, ports: [] },
   }));
@@ -101,7 +107,7 @@ test("reserved profile value fails", (t) => {
 
 test("non-default port without reason fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "session", packaging: "single-file", store: "blob-only", identity: "none",
       network: "none", compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Blobs", implementation: "indexeddb" }] },
   }));
@@ -112,7 +118,7 @@ test("non-default port without reason fails", (t) => {
 
 test("language localization without domains fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "none", packaging: "single-file", store: "none", identity: "none", network: "none",
       compute: "interactive", localization: { scope: ["language", "numeric"], mode: "dynamic", locales: ["en"] },
       ports: [] },
@@ -122,9 +128,9 @@ test("language localization without domains fails", (t) => {
   assert.match(result.stderr, /localization\.domains required/);
 });
 
-test("OmniUnit-shaped localization passes", (t) => {
+test("dynamic language, numeric and datetime localization passes", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "none", packaging: "single-file", store: "none", identity: "none", network: "none",
       compute: "interactive", ports: [],
       localization: { scope: ["language", "numeric"], mode: "dynamic", domains: ["ui", "units"],
@@ -136,7 +142,7 @@ test("OmniUnit-shaped localization passes", (t) => {
 
 test("native-shell without shell toolkit fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "device-durable", packaging: "native-shell", store: "sql+json+blob", identity: "device-user",
       network: "optional-refresh", compute: "interactive", localization: { scope: "none" },
       ports: [{ name: "Store", implementation: "default" }] },
@@ -149,7 +155,7 @@ test("native-shell without shell toolkit fails", (t) => {
 
 test("undeclared language binding fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+  fs.writeFileSync(path.join(directory, "app/example.json"),
     adoptionV2({ bindings: [{ language: "cobol", class: "application" }] }));
   const result = run(directory);
   assert.notEqual(result.status, 0);
@@ -158,7 +164,7 @@ test("undeclared language binding fails", (t) => {
 
 test("binding class not declared by binding file fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+  fs.writeFileSync(path.join(directory, "app/example.json"),
     adoptionV2({ bindings: [{ language: "swift", class: "application" }] }));
   const result = run(directory);
   assert.notEqual(result.status, 0);
@@ -167,7 +173,7 @@ test("binding class not declared by binding file fails", (t) => {
 
 test("rust declared as platform-shell passes", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+  fs.writeFileSync(path.join(directory, "app/example.json"),
     adoptionV2({ bindings: [{ language: "typescript", class: "application" }, { language: "rust", class: "platform-shell" }] }));
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
@@ -175,7 +181,7 @@ test("rust declared as platform-shell passes", (t) => {
 
 test("os-app without ui toolkit fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "device-durable", packaging: "os-app", store: "sql+json+blob", identity: "device-user",
       network: "optional-refresh", compute: "interactive", localization: { scope: "none" }, ports: [] },
     bindings: [{ language: "rust", class: "application" }],
@@ -187,7 +193,7 @@ test("os-app without ui toolkit fails", (t) => {
 
 test("backend-service with required network passes", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "hosted-durable", packaging: "backend-service", store: "sql+json+blob",
       identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" },
       ports: [{ name: "Store", implementation: "default" }] },
@@ -199,7 +205,7 @@ test("backend-service with required network passes", (t) => {
 
 test("backend-service without required network fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "hosted-durable", packaging: "backend-service", store: "sql+json+blob",
       identity: "authenticated", network: "optional-refresh", compute: "interactive", localization: { scope: "none" },
       ports: [] },
@@ -218,14 +224,14 @@ const unsafeEntry = (overrides = {}) => ({
 
 test("complete memoryUnsafe entry passes", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ memoryUnsafe: [unsafeEntry()] }));
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ memoryUnsafe: [unsafeEntry()] }));
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
 
 test("in-process memoryUnsafe without reason fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+  fs.writeFileSync(path.join(directory, "app/example.json"),
     adoptionV2({ memoryUnsafe: [unsafeEntry({ isolation: "in-process" })] }));
   const result = run(directory);
   assert.notEqual(result.status, 0);
@@ -234,7 +240,7 @@ test("in-process memoryUnsafe without reason fails", (t) => {
 
 test("first-party memoryUnsafe without exception fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+  fs.writeFileSync(path.join(directory, "app/example.json"),
     adoptionV2({ memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined })] }));
   const result = run(directory);
   assert.notEqual(result.status, 0);
@@ -243,7 +249,7 @@ test("first-party memoryUnsafe without exception fails", (t) => {
 
 test("library memoryUnsafe without pinned source fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+  fs.writeFileSync(path.join(directory, "app/example.json"),
     adoptionV2({ memoryUnsafe: [unsafeEntry({ source: "" })] }));
   const result = run(directory);
   assert.notEqual(result.status, 0);
@@ -252,7 +258,7 @@ test("library memoryUnsafe without pinned source fails", (t) => {
 
 test("os-tool without privileges list fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "none", packaging: "os-tool", store: "none", identity: "none", network: "none",
       compute: "interactive", localization: { scope: "none" }, ports: [] },
     bindings: [{ language: "rust", class: "application" }],
@@ -264,7 +270,7 @@ test("os-tool without privileges list fails", (t) => {
 
 test("os-tool with empty privileges list passes", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     profile: { state: "none", packaging: "os-tool", store: "none", identity: "none", network: "none",
       compute: "interactive", localization: { scope: "none" }, ports: [], privileges: [] },
     bindings: [{ language: "rust", class: "application" }],
@@ -275,7 +281,7 @@ test("os-tool with empty privileges list passes", (t) => {
 
 test("first-party C without language standard fails", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, exception: "EXC-0001" })] }));
   const result = run(directory);
   assert.notEqual(result.status, 0);
@@ -284,7 +290,7 @@ test("first-party C without language standard fails", (t) => {
 
 test("first-party C with language standard passes", (t) => {
   const directory = fixture(t);
-  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
     memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, exception: "EXC-0001", standard: "c17" })] }));
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
@@ -305,7 +311,7 @@ const tupleCases = [
 for (const [name, change, failure] of tupleCases) {
   test(`profile tuple: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ profile: { ...baseProfile, ...change } }));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ profile: { ...baseProfile, ...change } }));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -324,7 +330,7 @@ const fieldCases = [
 for (const [name, change, failure] of fieldCases) {
   test(`record field: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2(change));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -339,7 +345,7 @@ for (const [name, version, failure] of [
   test(`adoption pin: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
     fs.writeFileSync(path.join(directory, "releases/9.0.0.0.md"), "# Standards Release 9.0.0.0 (Draft)\n\nStatus: Draft. Test fixture.\n");
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ policyVersion: version, ...(version === "1.0.1.1" ? { sourceCommit: "9f00458c2f11e8e057dc987b926b4cf1ec4db43e" } : {}) }));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ policyVersion: version, ...(version === "1.0.1.1" ? { sourceCommit: "9f00458c2f11e8e057dc987b926b4cf1ec4db43e" } : {}) }));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -364,7 +370,7 @@ for (const [name, bindings, failure] of [
 ]) {
   test(`binding class: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ bindings }));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ bindings }));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -388,7 +394,7 @@ const r7Cases = [
 for (const [name, change, failure] of r7Cases) {
   test(`R7: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2(change));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -408,7 +414,7 @@ const muCases = [
 for (const [name, change, failure] of muCases) {
   test(`MU kinds: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2(change));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -426,7 +432,7 @@ for (const [name, change, failure] of [
 ]) {
   test(`adoption fields: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2(change));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -444,7 +450,7 @@ for (const [name, change, failure] of [
 ]) {
   test(`placeholders and classes: ${name} ${failure ? "fails" : "passes"}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2(change));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -459,14 +465,9 @@ function unpinnedRelease(directory) {
   fs.writeFileSync(list, JSON.stringify(data));
   fs.writeFileSync(path.join(directory, "releases/9.0.0.0.md"), "# Standards Release 9.0.0.0\n\nStatus: owner-approved. Test fixture.\n");
 }
-function pinAll(directory, sourceCommit) {        // every adoption record pins the fixture release
-  for (const name of fs.readdirSync(path.join(directory, "adoption")).filter((n) => n.endsWith(".json"))) {
-    const file = path.join(directory, "adoption", name);
-    const record = JSON.parse(fs.readFileSync(file, "utf8"));
-    record.policyVersion = "9.0.0.0"; record.sourceCommit = sourceCommit;
-    if (record.sourceTag !== undefined) record.sourceTag = "standards-9.0.0.0";
-    fs.writeFileSync(file, JSON.stringify(record));
-  }
+function pinAll(directory, sourceCommit) {        // an application record pins the fixture release
+  fs.writeFileSync(path.join(directory, "app/example.json"),
+    adoptionV2({ policyVersion: "9.0.0.0", sourceCommit, sourceTag: "standards-9.0.0.0" }));
 }
 const git = (directory, ...args) => spawnSync("git", ["-C", directory, ...args], { encoding: "utf8" });
 function taggedRepository(directory) {
@@ -508,7 +509,7 @@ for (const [name, overrides, failure] of [
 ]) {
   test(`profile coherence: ${name}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(overrides));
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2(overrides));
     const result = run(directory);
     if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
     else assert.equal(result.status, 0, result.stderr);
@@ -519,7 +520,7 @@ for (const [name, overrides, failure] of [
 for (const [name, implementation, failure] of [["default Store engine fails", "default", /must name its local engine/], ["named Store engine passes", "embedded Postgres (PGlite)", null]]) {
   test(`os-app store: ${name}`, (t) => {
     const directory = fixture(t);
-    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
       profile: { state: "device-durable", packaging: "os-app", ui: "Slint", store: "sql+json", identity: "device-user", network: "none", compute: "interactive",
         localization: { scope: "none" }, ports: [{ name: "Store", implementation, ...(implementation === "default" ? {} : { reason: "bundled engine" }) }] },
       bindings: [{ language: "rust", class: "application" }, { language: "sql", class: "schema" }] }));
@@ -528,3 +529,38 @@ for (const [name, implementation, failure] of [["default Store engine fails", "d
     else assert.equal(result.status, 0, result.stderr);
   });
 }
+
+// ADR-0006: the hub holds no application records.
+test("adoption directory in the hub fails", (t) => {
+  const directory = fixture(t);
+  fs.mkdirSync(path.join(directory, "adoption"));
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2());
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /keeps no adoption records/);
+});
+
+test("missing --adoption file fails", (t) => {
+  const directory = fixture(t);
+  const result = run(directory, ["--adoption", "app/absent.json"]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Missing adoption record/);
+});
+
+test("unknown argument fails", (t) => {
+  const directory = fixture(t);
+  const result = run(directory, ["--records"]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Unknown argument/);
+});
+
+test("record outside the hub checkout passes with --adoption", (t) => {
+  const directory = fixture(t);
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "application-"));
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  const record = path.join(outside, "STANDARDS-ADOPTION.json");
+  fs.writeFileSync(record, adoptionV2());
+  const result = spawnSync(process.execPath, [path.join(directory, "tools/validate.mjs"), "--adoption", "STANDARDS-ADOPTION.json"], { cwd: outside, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /1 adoption records/);
+});
