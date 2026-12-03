@@ -66,14 +66,26 @@ Verification adds, for `os-app` and `os-tool`: two concurrent instances, neither
 Data persists in origin storage under browser eviction rules. The application requests persistence (`navigator.storage.persist()`), ships export and import from the first release, and states in its README that the browser may evict data. Pages opened from `file://` are out of scope for this class because origin handling is inconsistent across browsers.
 
 ### 2.4 `device-durable`
-Data persists in the application's per-OS-user container for the life of the installation and is included in OS backups. One store per OS user account.
+Data persists in the application's per-OS-user container for the life of the installation. One store per OS user account.
+
+Backup coverage depends on the OS. The application promises inclusion in OS backups only where the OS backs up the container by default:
+
+| OS | Default container | Durability route |
+|---|---|---|
+| macOS | `~/Library/Application Support/<app>` (included in Time Machine unless excluded) | OS backup, plus export and import |
+| iOS | App container outside `Caches` and `tmp` (included in device and iCloud backups) | OS backup, plus export and import |
+| Windows | `%APPDATA%\<app>` or `%LOCALAPPDATA%\<app>` (not covered by Windows Backup) | Export and import |
+| Linux | `$XDG_DATA_HOME/<app>` (XDG defines the location, not a backup) | Export and import |
+| Android | App-private storage | Export and import |
+
+Where the route is export and import, the README states that OS backups do not include the data and that export is how the user keeps a copy.
 
 Rules:
 - Export and import through a versioned format from the first release.
 - Migrations ship with the application and run at launch. They are forward-only. The data directory is backed up before migration; failure restores the backup and reports. This replaces the hosted rollback-block rule; the exception is recorded per §11 with owner and expiry.
 - Third-party authorization may lapse during inactivity. A returning user sees their data with a reconnect prompt, never an empty store.
 
-Verification per release: data survives application update, OS restart, and an OS backup-and-restore cycle, by documented procedure.
+Verification per release, by documented procedure on each shipped OS: data survives application update and OS restart. On macOS and iOS, data also survives an OS backup-and-restore cycle. On every OS, an export imports into a fresh installation with no loss.
 
 ### 2.5 `hosted-durable`
 Data persists in server Postgres under the operator's backups.
