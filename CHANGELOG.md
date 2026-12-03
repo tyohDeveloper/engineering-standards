@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- OmniUnitConverter-Calculator adoption updated to 1.2.1.0 at application commit `9a75c15` (PRs #28–#31); exceptions E-12, E-13 (AX-7 baseline) and E-14 (VW-4) opened.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
