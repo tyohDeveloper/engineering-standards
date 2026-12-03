@@ -2,7 +2,8 @@
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { spawn } from "node:child_process";
 const here = path.dirname(new URL(import.meta.url).pathname);
 const expected = { discard: { discarded: true, sameSid: true, data: "work" }, close: { reclaimed: true }, reload: { data: "work" },
-  "control-1.1.1.0-discard": { discarded: true, sameSid: true, data: null } };
+  "control-1.1.1.0-discard": { discarded: true, sameSid: true, data: null },
+  "wake-during-cleanup": { data: "late" }, "control-1.1.2.0-wake": { data: null } };
 let chrome, timer;
 const server = http.createServer((q, r) => {
   if (q.url === "/report") {
@@ -22,4 +23,4 @@ const server = http.createServer((q, r) => {
 chrome = spawn(process.env.CHROME ?? "google-chrome", [`--user-data-dir=${fs.mkdtempSync("/tmp/session-model-")}`, "--no-first-run",
   "--no-default-browser-check", `--load-extension=${path.join(here, "ext")}`, `--disable-extensions-except=${path.join(here, "ext")}`, "about:blank"],
   { stdio: "ignore" });
-timer = setTimeout(() => { console.log("timeout"); chrome.kill(); process.exit(2); }, 120000);
+timer = setTimeout(() => { console.log("timeout"); chrome.kill(); process.exit(2); }, 180000);
