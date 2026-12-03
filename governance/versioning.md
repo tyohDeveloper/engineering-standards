@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.2.2.0`: post-release council patch (S-1 to S-11): session cleanup and resume races closed, Windows unlocked reads allow delete, validator pin and profile-coherence checks, Check clauses for compute rules, AX-7 covers reachable dialogs and panes, wording, template and copy fixes. Third-component change. |
 | Hub policy | `1.2.1.0`: clarifications from OmniUnit's 1.2.0.0 adoption: the `.architecture-bindings.json` format and template (C-25), a pinned checker version for the AX-7 baseline, and named screen-reader pairs for AX-8. Third-component change. |
 | Hub policy | `1.2.0.0`: language, environment and component scope: new packaging values, session rules outside the browser, and the portability, views and accessibility, memory-unsafe code, compute and hosted LLM rule sets. Second-component change. |
 | Hub policy | `1.1.2.0`: session cleanup no longer reclaims a browser session because its lock is free; reclaim waits for the idle limit, since a discarded tab drops its lock and returns. Third-component change. |
