@@ -150,7 +150,7 @@ Ports are typed interfaces with semantic names, not implementations. Core code (
 
 | Port | Role | Contract | Default: single-file / hosted-web | Default: native-shell | Default: hosted server |
 |---|---|---|---|---|---|
-| `Store` | MODEL (hosted, device) or REMOTE (shared-data) | Drizzle, Postgres dialect, PGlite subset | PGlite (IndexedDB) for `browser-local`; forbidden for `single-file` | PGlite in the app container (supersedes the companion page's SQLite-first guidance; ADR-0002) | Postgres |
+| `Store` | MODEL (hosted, device) or REMOTE (shared-data) | Postgres dialect, PGlite subset, schema-sourced row types (C-30); each binding names its library | PGlite (IndexedDB) for `browser-local`; forbidden for `single-file` | PGlite in the app container (supersedes the companion page's SQLite-first guidance; ADR-0002) | Postgres |
 | `Blobs` | PLATFORM-AMBIENT | Content-addressed, scoped by session or user | OPFS, IndexedDB fallback | App container directory | Object storage or filesystem |
 | `Files` | PLATFORM-AMBIENT | Pick, save, share | File System Access API, `<input type=file>` and download fallback | Native dialogs via the shell | Upload/download endpoints |
 | `Secrets` | PLATFORM-AMBIENT | Get and set by name; never logged | None (no secrets in browser-only profiles) | OS keychain via the shell | Environment or KMS |
