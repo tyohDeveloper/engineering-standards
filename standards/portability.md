@@ -41,11 +41,11 @@ Check: the declaration in the architecture document; tests include boundary valu
 
 **PT-6 Interchange formats are language-neutral.** Persisted data, exports and cross-binding messages use [JSON](https://www.rfc-editor.org/rfc/rfc8259) with `schemaVersion`, Postgres rows, Apache Arrow or Parquet, or another open format recorded in the architecture document. Language-native serialization (Java serialization, Python pickle, EDN or Transit, language-specific binary formats) is permitted only inside one binding and never at a boundary or in stored data. One allowance: Transit or EDN may cross the Clojure–ClojureScript boundary inside one application, where both sides are built and released together; it never appears in stored data, exports, or contracts read by other applications. Check: review; boundary tests.
 
-**PT-7 Runtimes differ only in port implementations.** Moving between runtimes changes `Store`, `Blobs`, `Files`, `Secrets`, `Jobs`, `Identity` and `Compute` implementations (profiles §3.6), never PURE, STATE or DATA. Core code contains no runtime or platform checks. Platform code lives under platform-named directories. Check: the C-2 import rules; a search for platform checks in core directories.
+**PT-7 Runtimes differ only in port implementations.** Moving between runtimes changes `Store`, `Blobs`, `Files`, `Secrets`, `Jobs`, `Identity`, `Compute` and `LanguageModel` implementations (profiles §3.6), never PURE, STATE or DATA. Core code contains no runtime or platform checks. Platform code lives under platform-named directories. Check: the C-2 import rules; a search for platform checks in core directories.
 
 **PT-8 Core dependencies have counterparts.** A library used by PURE, STATE or DATA either has a recorded counterpart in each likely target language from PT-1, or is reached through a PURE-facing interface owned by the application. Mandated bindings (C-25: date-time, identifiers, numerics, locale) record their counterpart per binding. Check: the dependency list in `DEPENDENCIES.md` with counterparts for PT-1 components.
 
-**PT-9 Identifiers survive a port.** UI-object identifiers (C-18), test identifiers (C-22), rule numbers and query names are stable across implementations, so end-to-end tests and documentation carry over unchanged. Check: e2e tests run unchanged against the ported edition.
+**PT-9 Identifiers survive a port.** UI-object identifiers (C-18), test identifiers (C-22), rule numbers and query names are stable across implementations, so end-to-end tests and documentation carry over unchanged. Unchanged means the same scenarios, identifiers and assertions; the test driver (framework, runner or language) may change. Check: e2e tests run unchanged against the ported edition.
 
 ## 2. Porting procedure (apply when porting)
 
@@ -56,7 +56,7 @@ Check: the declaration in the architecture document; tests include boundary valu
 **PT-12 Equivalence gates the switch.** The new implementation:
 - passes every PT-3 fixture for the components in scope;
 - passes differential tests that run old and new on the same generated inputs (property-based) and compare results exactly, or within the declared tolerance for numeric kernels (CK-4);
-- passes the unchanged end-to-end suite where a VIEW exists (PT-9).
+- passes the unchanged end-to-end suite where a VIEW exists (same scenarios, identifiers and assertions; the driver may change; PT-9).
 
 Traffic or users move to the new implementation only after the gate passes. Check: CI jobs named for the port.
 
