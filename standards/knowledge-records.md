@@ -37,7 +37,7 @@ Check: review-checked.
 
 ## C. Decisions form a DAG
 
-**KR-8 Decision dependencies form a directed acyclic graph where possible.** A decision depends only on decisions that can be made before it. Dependencies are recorded once, as the issue tracker's "blocked by" relationships, not in prose (KR-1).
+**KR-8 Decision dependencies form a directed acyclic graph where possible.** A decision depends only on decisions that can be made before it. Dependencies are recorded once, as the issue tracker's "blocked by" relationships, not in prose (KR-1). Sub-issues record hierarchy (a part of a larger item), not dependency (an order); neither stands in for the other.
 Check: tool-checkable cycle detection over tracker dependencies.
 
 **KR-9 Cycles are noticed and broken.** A cycle is not forbidden, but it is reported and broken where it can be: by splitting a decision, by deciding one side provisionally, or by recording that the items must be decided together as one decision.
