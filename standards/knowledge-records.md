@@ -1,6 +1,6 @@
 # Knowledge Records: Single Source, Semantic References, Decision DAG, Priorities
 
-Status: **proposed** (ADR-0007, #43). Not part of a tagged policy release. Normative only when an owner-approved release includes it.
+Status: Normative from release 1.4.0.0 (ADR-0007, #43). Every rule is advisory (see Strength).
 
 The coding core already single-sources code (C-5, C-34), refers to identifiers by name (C-18), and keeps dependencies one-way (C-2, ADR-0006). These rules apply the same ideas to the records around code: requirements, decisions, directions, open questions, issues, topic pages, plans, and priorities.
 

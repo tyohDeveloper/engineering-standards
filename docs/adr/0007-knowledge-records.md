@@ -2,7 +2,7 @@
 
 ## Status and date
 
-Proposed 2026-12-03. Owner: David Hoyt / tyohDeveloper. Tracked in #43.
+Accepted by owner, 2026-12-03; normative from release 1.4.0.0. Proposed 2026-12-03. Owner: David Hoyt / tyohDeveloper. Tracked in #43.
 
 ## Context
 
@@ -33,7 +33,7 @@ The coding core applies single sourcing (C-5, C-34), references by name (C-18), 
 
 ## Evidence and approval
 
-Proposal: #43. Not yet approved.
+Proposal: #43; decisions in #45 to #56. Accepted by the owner, 2026-12-03, after review of PR #44.
 
 ## Supersession
 

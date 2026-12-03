@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.4.0.0`: knowledge records (ADR-0007): advisory, forward-only rules KR-1 to KR-15 for requirements, decisions, questions and priorities: one source of truth, semantic references, decisions as a DAG, two-layer priorities, next-item selection; decision-question template. Second-component change. |
 | Hub policy | `1.3.0.0`: one-way dependency (ADR-0006): normative text names no application, non-normative history moves to `docs/history/`, the adoption registry is retired and applications check their own record with `validate.mjs --adoption`. Second-component change. |
 | Hub policy | `1.2.2.0`: post-release council patch (S-1 to S-11): session cleanup and resume races closed, Windows unlocked reads allow delete, validator pin and profile-coherence checks, Check clauses for compute rules, AX-7 covers reachable dialogs and panes, wording, template and copy fixes. Third-component change. |
 | Hub policy | `1.2.1.0`: clarifications found in the first 1.2.0.0 adoption: the `.architecture-bindings.json` format and template (C-25), a pinned checker version for the AX-7 baseline, and named screen-reader pairs for AX-8. Third-component change. |
