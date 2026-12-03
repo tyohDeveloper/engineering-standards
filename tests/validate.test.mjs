@@ -450,3 +450,50 @@ for (const [name, change, failure] of [
     else assert.equal(result.status, 0, result.stderr);
   });
 }
+
+// S-4 (council round 2): a release listed without its commit is pinned against its tag.
+function unpinnedRelease(directory) {
+  const list = path.join(directory, "releases/approved.json");
+  const data = JSON.parse(fs.readFileSync(list, "utf8"));
+  data.releases = [{ version: "9.0.0.0", approvedOn: "2026-12-03", tag: "standards-9.0.0.0" }];
+  fs.writeFileSync(list, JSON.stringify(data));
+  fs.writeFileSync(path.join(directory, "releases/9.0.0.0.md"), "# Standards Release 9.0.0.0\n\nStatus: owner-approved. Test fixture.\n");
+}
+function pinAll(directory, sourceCommit) {        // every adoption record pins the fixture release
+  for (const name of fs.readdirSync(path.join(directory, "adoption")).filter((n) => n.endsWith(".json"))) {
+    const file = path.join(directory, "adoption", name);
+    const record = JSON.parse(fs.readFileSync(file, "utf8"));
+    record.policyVersion = "9.0.0.0"; record.sourceCommit = sourceCommit;
+    if (record.sourceTag !== undefined) record.sourceTag = "standards-9.0.0.0";
+    fs.writeFileSync(file, JSON.stringify(record));
+  }
+}
+const git = (directory, ...args) => spawnSync("git", ["-C", directory, ...args], { encoding: "utf8" });
+function taggedRepository(directory) {
+  git(directory, "init", "-q");
+  git(directory, "add", "-A");
+  git(directory, "-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q", "-m", "fixture");
+  git(directory, "tag", "standards-9.0.0.0");
+  return git(directory, "rev-parse", "HEAD").stdout.trim();
+}
+
+test("release without commit: outside git the pin cannot be checked", (t) => {
+  const directory = fixture(t);
+  unpinnedRelease(directory);
+  pinAll(directory, "a".repeat(40));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /pin cannot be checked/);
+});
+
+for (const [name, matches] of [["matching the tag passes", true], ["not matching the tag fails", false]]) {
+  test(`release without commit: sourceCommit ${name}`, (t) => {
+    const directory = fixture(t);
+    unpinnedRelease(directory);
+    const head = taggedRepository(directory);
+    pinAll(directory, matches ? head : "a".repeat(40));
+    const result = run(directory);
+    if (matches) assert.equal(result.status, 0, result.stderr);
+    else { assert.notEqual(result.status, 0); assert.match(result.stderr, /does not match tag standards-9\.0\.0\.0/); }
+  });
+}

@@ -275,6 +275,13 @@ for (const file of adoptionFiles) {
   if (release?.commit !== undefined) {
     expect(record.sourceCommit === release.commit,
       `sourceCommit does not match the commit of release ${record.policyVersion} (releases/approved.json): ${file}`);
+  } else if (release !== undefined) {
+    // No commit recorded yet (the window between tagging and the follow-up commit): pin against the tag itself.
+    const tagged = inGit ? tagCommit(release.tag) : undefined;
+    expect(inGit, `Release ${record.policyVersion} has no commit in releases/approved.json and this is not a git checkout, so the pin cannot be checked: ${file}`);
+    expect(!inGit || tagged !== undefined, `Release ${record.policyVersion} has no commit and tag ${release.tag} is missing; fetch tags (git fetch --tags): ${file}`);
+    expect(tagged === undefined || record.sourceCommit === tagged,
+      `sourceCommit does not match tag ${release.tag} of release ${record.policyVersion}: ${file}`);
   }
   if (record.sourceTag !== undefined) {
     expect(record.sourceTag === `standards-${record.policyVersion}`,
