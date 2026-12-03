@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Draft 1.2.2.0 (branch `proposal/1.2.2.0`, not approved): browser cleanup holds each session's lock (`ifAvailable`) while deciding (S-1); §2.2.1 resume never creates files and reports a vanished session as missing (S-2); the validator pins records against the tag when a release has no recorded commit (S-4). Release note: `releases/1.2.2.0.md`.
+- Draft 1.2.2.0 (branch `proposal/1.2.2.0`, not approved): council patch list S-1 to S-11. Browser cleanup holds each session's lock while deciding; §2.2.1 resume never creates files; Windows unlocked reads allow delete; the validator pins against the tag when no commit is recorded, checks profile coherence and requires a named `os-*` Store engine; SQL drift authority wording; named libraries are defaults; Check clauses for 18 compute rules; AX-7 covers reachable dialogs and panes; template and copy fixes. See the [draft release note](releases/1.2.2.0.md).
 
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
