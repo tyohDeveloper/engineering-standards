@@ -564,3 +564,10 @@ test("record outside the hub checkout passes with --adoption", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /1 adoption records/);
 });
+
+test("--adoption without a file fails", (t) => {
+  const directory = fixture(t);
+  const result = run(directory, ["--adoption"]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /--adoption needs a file path/);
+});

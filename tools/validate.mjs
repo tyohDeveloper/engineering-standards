@@ -279,8 +279,9 @@ expect(!fs.existsSync(path.join(root, "adoption")),
   "The hub keeps no adoption records (ADR-0006); remove adoption/ and check records in each application's CI with --adoption");
 const adoptionFiles = [];
 for (let index = 2; index < process.argv.length; index += 1) {
-  if (process.argv[index] === "--adoption" && process.argv[index + 1] !== undefined) {
-    adoptionFiles.push(path.resolve(process.cwd(), process.argv[index + 1]));
+  if (process.argv[index] === "--adoption") {
+    if (process.argv[index + 1] === undefined) errors.push("--adoption needs a file path");
+    else adoptionFiles.push(path.resolve(process.cwd(), process.argv[index + 1]));
     index += 1;
   } else {
     errors.push(`Unknown argument: ${process.argv[index]} (usage: validate.mjs [--adoption <STANDARDS-ADOPTION.json>]...)`);
