@@ -28,7 +28,7 @@ The coding core applies single sourcing (C-5, C-34), references by name (C-18), 
 
 - The hub applies the rules to its own new text only; no cleanup release follows (#52).
 - Adopting repositories gain a declared home table (KR-2), stable identifiers, and labels for priority levels.
-- Some checks become tool-checkable (internal-hyperlink lint, dependency cycle check, one level label per issue); none are built in this proposal.
+- A later release provides the internal-hyperlink lint, the dependency cycle check, and the one-level-label check; each examines only new material (#54). None is built in this proposal.
 - Each part and open question is a sub-issue of #43, resolved there.
 
 ## Evidence and approval

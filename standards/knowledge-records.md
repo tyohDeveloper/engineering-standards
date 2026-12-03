@@ -8,12 +8,14 @@ The coding core already single-sources code (C-5, C-34), refers to identifiers b
 
 **Forward only.** The rules apply to records created or substantively changed after a repository adopts them. Records that existed before adoption, including requirements, decisions, ADRs, issues, topic pages, changelogs and release notes, are not rewritten to conform, in the hub or in an adopting repository. Changing settled records to meet a newer rule risks altering what was agreed. A pre-existing record that departs from a rule is not a defect and needs no departure note.
 
+**Checks.** Rules marked tool-checkable have no hub checker yet. A later release provides the internal-hyperlink lint (KR-4, KR-5), the dependency cycle check (KR-8), and the one-level-label check (KR-12); the rest stay review-checked (#54). Following the forward-only rule, a checker examines only new material: changed lines in a pull request, or records after the repository's recorded adoption commit.
+
 Goal: no duplicated knowledge, and no circular reasoning about what to handle next.
 
 ## A. One source of truth
 
 **KR-1 Each item of knowledge has exactly one authoritative record.** A requirement, decision, direction, open question, priority, or dependency is stated in one place. Other places do not restate it; at most they refer to it by name (KR-4). A restatement found elsewhere is a defect, like a duplicated value (C-34). Two kinds of record are not copies, provided neither claims to be the current statement: a dated record (an ADR, a changelog entry, a release note, a closed issue) and a navigation summary (a README's documentation list, an index page).
-Check: review-checked; duplicate-text detection where available.
+Check: review-checked.
 
 **KR-2 Each repository declares where each kind of record lives.** One table maps kinds of record to their single home: for example, agreed requirements in the requirements document; concepts, decisions, and directions on their topic page; an open question, with its discussion and resolution, in its issue, which the topic page names; data structure in the schemas; status and contribution rules in the README. The table is the one place that says where things go.
 Check: review-checked; the table exists and every record kind in use appears in it.
