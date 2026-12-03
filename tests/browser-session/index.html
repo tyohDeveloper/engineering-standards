@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Session model (profiles §2.2)</title>
+<pre id="out"></pre>
+<script>
+// Model of profiles §2.2: sessionStorage identifier, IndexedDB data, Web Lock writer, cleanup on launch.
+// ?rule=1.1.2.0 (default): reclaim only when the lock is free and the idle limit has passed.
+// ?rule=1.1.1.0: the superseded rule (lock free and last activity older than the reclaim delay), as a control.
+const params = new URLSearchParams(location.search);
+const RULE = params.get("rule") ?? "1.1.2.0";
+const IDLE_MS = Number(params.get("idle") ?? 86400000), RECLAIM_MS = Number(params.get("reclaim") ?? 60000);
+const log = (m) => { document.getElementById("out").textContent += m + "\n"; };
+const db = () => new Promise((ok, no) => { const r = indexedDB.open("session-model", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("s", { keyPath: "sid" }); r.onsuccess = () => ok(r.result); r.onerror = no; });
+const tx = async (mode, f) => { const d = await db(); return new Promise((ok, no) => {
+  const t = d.transaction("s", mode); const v = f(t.objectStore("s")); t.oncomplete = () => ok(v.result ?? v); t.onerror = no; }); };
+window.state = { ready: false };
+(async () => {
+  let sid = sessionStorage.getItem("sid"); const fresh = !sid;
+  if (!sid) { sid = crypto.randomUUID(); sessionStorage.setItem("sid", sid); }
+  await new Promise((held) => navigator.locks.request("session-" + sid, { mode: "exclusive" }, () => { held(); return new Promise(() => {}); }));
+  if (fresh) {
+    const all = await tx("readonly", (st) => st.getAll());
+    const held = new Set((await navigator.locks.query()).held.map((l) => l.name));
+    for (const r of all) {
+      if (r.sid === sid || held.has("session-" + r.sid)) continue;
+      const age = Date.now() - r.t;
+      const ended = RULE === "1.1.1.0" ? age > RECLAIM_MS || age > IDLE_MS : age > IDLE_MS;
+      if (ended) { await tx("readwrite", (st) => st.delete(r.sid)); log("deleted " + r.sid); } else log("kept " + r.sid);
+    }
+  }
+  window.save = (data) => tx("readwrite", (st) => st.put({ sid, data, t: Date.now() }));
+  window.mine = async () => (await tx("readonly", (st) => st.get(sid)))?.data ?? null;
+  window.state = { ready: true, sid, fresh };
+})();
+</script>

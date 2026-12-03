@@ -80,6 +80,6 @@ Vendor-specific environments (for example CUDA, Metal, Core ML, DirectX, TensorR
 
 **TP-2** Operators are PURE. Streaming operators declare their ordering, windowing and late-data semantics. Writes are idempotent or keyed (profiles §3.8).
 
-**TP-3** Filtering, joining and aggregating data held in the application's store run as queries in the MODEL. An in-memory or embedded analytical engine is a recorded `Compute` or `Store` port implementation. Business predicates and constants used by those queries live in PURE and are passed to the query as parameters; a query that computes a per-row domain formula has a test proving it equal to the PURE function (C-46).
+**TP-3** Filtering, joining and aggregating data held in the application's store run as queries in the MODEL. An in-memory or embedded analytical engine is a recorded `Compute` or `Store` port implementation. Business predicates and constants used by those queries live in PURE and are passed to the query as parameters. C-5 takes precedence: a per-row domain formula is computed by the PURE function on the query's results, not in SQL. Where data volume requires evaluating it in the query, that is a recorded C-27 exception, and a test proves the SQL form equal to the PURE function (C-46).
 
 **TP-4** Null handling, ordering and duplicate semantics are declared, and ordering invariants are tested (C-48).
