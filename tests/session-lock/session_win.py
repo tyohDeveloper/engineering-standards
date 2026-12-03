@@ -73,6 +73,16 @@ def open_lock(path, create, exclusive=False):
     return msvcrt.open_osfhandle(h, os.O_RDWR)
 
 
+def open_shared_read(path):
+    """Open a file for reading with read, write and delete sharing, so a lock holder can still delete it.
+
+    Python's open() omits FILE_SHARE_DELETE, so an unlocked reader would make the holder's delete fail
+    with a sharing violation (found by the stress test on windows-latest).
+    """
+    h = _create(path, GENERIC_READ, SHARE_RW | SHARE_DELETE, OPEN_EXISTING)
+    return os.fdopen(msvcrt.open_osfhandle(h, os.O_RDONLY), "r")
+
+
 def try_lock(fd):
     ov = OVERLAPPED()
     if k32.LockFileEx(msvcrt.get_osfhandle(fd), LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, ctypes.byref(ov)):

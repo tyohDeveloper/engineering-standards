@@ -221,9 +221,14 @@ def read(root, sid):
         return json.load(f)
 
 
+def read_text(path):
+    """Unlocked reads: on Windows the file is opened with FILE_SHARE_DELETE (§2.2.1 lock identity)."""
+    return win.open_shared_read(path) if WINDOWS else open(path)
+
+
 def meta(directory):
     try:
-        with open(os.path.join(directory, "meta")) as f:
+        with read_text(os.path.join(directory, "meta")) as f:
             m = json.load(f)
         return m["kind"], m["t"]
     except (OSError, ValueError, KeyError):
@@ -302,7 +307,7 @@ class Cleaner:
         except FileNotFoundError:
             return False
         try:
-            with open(os.path.join(self.dir, "meta")) as f:
+            with read_text(os.path.join(self.dir, "meta")) as f:
                 t = json.load(f)["t"]
         except (OSError, ValueError, KeyError):
             t = os.stat(self.dir).st_mtime
