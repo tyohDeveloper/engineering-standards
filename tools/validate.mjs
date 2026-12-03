@@ -92,7 +92,7 @@ const bindingClasses = ["application", "platform-shell", "tooling", "analysis", 
 const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity", "Compute", "LanguageModel"];
 const localizationScopes = ["language", "numeric", "datetime"];
 // Memory-unsafe components (standards/components/memory-unsafe-code.md MU-1, MU-2, MU-7, MU-15, MU-18).
-const unsafeKinds = ["library", "first-party", "unsafe-region"];
+const unsafeKinds = ["library", "boundary-adapter", "first-party", "unsafe-region"];
 const unsafeIsolation = ["out-of-process", "wasm", "os-sandbox", "in-process"];
 const nonEmpty = (value) => typeof value === "string" && value.length > 0;
 const muStandards = {
@@ -109,24 +109,38 @@ function validateMemoryUnsafe(entries, file) {
     expect(/^[a-z][a-z0-9]*$/.test(entry?.language ?? "") &&
       fs.existsSync(path.join(root, "standards", "bindings", `${entry.language}.md`)),
       `memoryUnsafe "${name}" language "${entry?.language}" has no binding: ${file}`);
-    expect(nonEmpty(entry?.boundary), `memoryUnsafe "${name}" lacks boundary (MU-3): ${file}`);
-    expect(unsafeIsolation.includes(entry?.isolation),
-      `memoryUnsafe "${name}" has invalid isolation "${entry?.isolation}" (MU-7): ${file}`);
+    expect([undefined, "shipped", "unshipped"].includes(entry?.use), `memoryUnsafe "${name}" has invalid use "${entry?.use}": ${file}`);
+    const unshipped = entry?.use === "unshipped";
+    expect(!unshipped || entry?.kind === "library", `memoryUnsafe "${name}" use "unshipped" applies only to kind "library": ${file}`);
+    if (!unshipped) {
+      expect(nonEmpty(entry?.boundary), `memoryUnsafe "${name}" lacks boundary (MU-3): ${file}`);
+    }
+    if (!unshipped || entry?.isolation !== undefined) {
+      expect(unsafeIsolation.includes(entry?.isolation),
+        `memoryUnsafe "${name}" has invalid isolation "${entry?.isolation}" (MU-7): ${file}`);
+    }
     if (entry?.isolation === "in-process") {
       expect(nonEmpty(entry?.isolationReason), `memoryUnsafe "${name}" in-process lacks isolationReason (MU-7): ${file}`);
     }
     if (entry?.kind === "library") {
       expect(nonEmpty(entry?.source), `memoryUnsafe "${name}" lacks pinned source (MU-15): ${file}`);
     }
+    if (entry?.kind === "boundary-adapter") {
+      expect(["c", "cpp"].includes(entry?.language), `memoryUnsafe "${name}" boundary-adapter must be C or C++: ${file}`);
+    }
     if (entry?.kind === "first-party") {
       expect(nonEmpty(entry?.exception), `memoryUnsafe "${name}" first-party lacks exception (MU-2): ${file}`);
+    }
+    if (["first-party", "boundary-adapter"].includes(entry?.kind)) {
       if (["c", "cpp"].includes(entry?.language)) {
         expect((muStandards[entry.language] ?? []).includes(entry?.standard),
           `memoryUnsafe "${name}" first-party needs a supported ${entry.language} standard (MU-8: ${muStandards[entry.language].join(", ")}): ${file}`);
       }
     }
-    expect(Array.isArray(entry?.reviewPaths) && entry.reviewPaths.length > 0 && entry.reviewPaths.every(nonEmpty),
-      `memoryUnsafe "${name}" lacks reviewPaths (MU-18): ${file}`);
+    if (!unshipped || entry?.reviewPaths !== undefined) {
+      expect(Array.isArray(entry?.reviewPaths) && entry.reviewPaths.length > 0 && entry.reviewPaths.every(nonEmpty),
+        `memoryUnsafe "${name}" lacks reviewPaths (MU-18): ${file}`);
+    }
   }
 }
 function validateLocalization(loc, file) {

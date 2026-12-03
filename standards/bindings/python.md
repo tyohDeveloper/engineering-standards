@@ -9,7 +9,7 @@ Class: `tooling`, `analysis`. Applicability follows the `tooling` or `analysis` 
 - `tooling`: build, packaging, release and data-preparation utilities. Not shipped to users.
 - `analysis`: exploratory and statistical computation, neural-network training and evaluation, and other work whose output is data, a model or a report. Never shipped; output enters applications only as data under C-14 and C-30, with PT-2 and PT-6 at the boundary.
 
-Library-specific forms of Python (for example NumPy, pandas, Polars, PyTorch, JAX) are libraries within these classes, not separate bindings. Packages with C or C++ extensions are incorporated libraries under the [memory-unsafe code rules](../components/memory-unsafe-code.md) (MU-1a); prebuilt wheels follow MU-15.
+Library-specific forms of Python (for example NumPy, pandas, Polars, PyTorch, JAX) are libraries within these classes, not separate bindings. Packages with C or C++ extensions are listed as `use: unshipped` libraries under the [memory-unsafe code rules](../components/memory-unsafe-code.md) (MU-1a, MU-1b): pinned with provenance (MU-15) and monitored for vulnerabilities (MU-16), with isolation only where they parse untrusted input. The single-boundary-module rules (MU-3–MU-6) do not apply to unshipped code.
 
 ## Expected toolchain and mechanisms (proposed)
 

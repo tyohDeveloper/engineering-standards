@@ -392,3 +392,23 @@ for (const [name, change, failure] of r7Cases) {
     else assert.equal(result.status, 0, result.stderr);
   });
 }
+
+const adapter = { kind: "boundary-adapter", source: undefined, standard: "c17" };
+const muCases = [
+  ["C boundary adapter without exception", { memoryUnsafe: [unsafeEntry(adapter)] }, null],
+  ["C boundary adapter without standard", { memoryUnsafe: [unsafeEntry({ ...adapter, standard: undefined })] }, /needs a supported c standard/],
+  ["Rust boundary adapter", { memoryUnsafe: [unsafeEntry({ ...adapter, language: "rust" })] }, /boundary-adapter must be C or C\+\+/],
+  ["first-party C beyond adapter without exception", { memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, standard: "c17" })] }, /first-party lacks exception/],
+  ["unshipped tooling library without boundary or review paths", { memoryUnsafe: [unsafeEntry({ use: "unshipped", boundary: undefined, isolation: undefined, reviewPaths: undefined })] }, null],
+  ["unshipped first-party code", { memoryUnsafe: [unsafeEntry({ ...adapter, use: "unshipped" })] }, /applies only to kind "library"/],
+  ["shipped library without boundary", { memoryUnsafe: [unsafeEntry({ boundary: undefined })] }, /lacks boundary/],
+];
+for (const [name, change, failure] of muCases) {
+  test(`MU kinds: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
