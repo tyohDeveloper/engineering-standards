@@ -23,7 +23,7 @@ FILE_ID_INFO_CLASS = 18
 INVALID = wintypes.HANDLE(-1).value
 
 ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, ERROR_ACCESS_DENIED = 2, 3, 5
-ERROR_LOCK_VIOLATION, ERROR_FILE_EXISTS, ERROR_DELETE_PENDING = 33, 80, 303
+ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION, ERROR_FILE_EXISTS, ERROR_DELETE_PENDING = 32, 33, 80, 303
 MISSING = (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND)
 BEING_DELETED = (ERROR_ACCESS_DENIED, ERROR_DELETE_PENDING)
 
@@ -113,8 +113,18 @@ def path_id(path):
 
 
 def open_directory(path):
-    """Hold a directory open without FILE_SHARE_DELETE, so it cannot be removed or renamed."""
-    return _create(path, FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, SHARE_RW, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS)
+    """Hold a directory open without FILE_SHARE_DELETE, so it cannot be removed or renamed.
+
+    A directory that another process has open for deletion (RemoveDirectoryW holds DELETE
+    access) refuses this open with ERROR_SHARING_VIOLATION; it is reported as Gone, and
+    cleanup moves on, as for a missing directory.
+    """
+    try:
+        return _create(path, FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, SHARE_RW, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS)
+    except PermissionError as error:
+        if error.winerror == ERROR_SHARING_VIOLATION:
+            raise Gone(error.winerror, "directory being removed", path) from error
+        raise
 
 
 def close_handle(h):
