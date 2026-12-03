@@ -1,6 +1,6 @@
 """Race tests for profiles §2.2.1 lock identity and deletion order (change R13).
 
-Run: python3 -m unittest discover -s tests/session-lock -v   (macOS or Linux)
+Run: python3 -m unittest discover -s tests/session-lock -v   (macOS, Linux or Windows)
 Each case runs under the current rule and, as a control, under the rule
 before R13; the control must show the failure the case guards against.
 """
@@ -12,7 +12,7 @@ import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from session_model import Cleaner, Rules, Session, read  # noqa: E402
+from session_model import NATIVE, WINDOWS, Cleaner, Rules, Session, read  # noqa: E402
 
 CURRENT = Rules()
 BEFORE_R13 = Rules(identity=False, ordered=False)
@@ -113,6 +113,7 @@ class TwoWindowsOneProcess(Case):
         self.assertEqual(result, "skip: busy")
         self.assertEqual(data, ["draft"])
 
+    @unittest.skipIf(WINDOWS, "lockf is POSIX; LockFileEx has no process-scoped variant")
     def test_control_process_scoped_lock_deletes_sibling_window(self):
         result, data = self.run_case(Rules(lock="posix"))
         self.assertEqual(result, "deleted")
@@ -130,11 +131,11 @@ time.sleep(3)
 
 
 class OneLockTypePerStore(Case):
-    """Another process holds the session with flock; this one tries to take it."""
+    """Another process holds the session with the native lock; this one tries to take it."""
 
     def take_while_held(self, mine):
         here = os.path.dirname(os.path.abspath(__file__))
-        holder = subprocess.Popen([sys.executable, "-c", HOLDER, here, self.root, "flock"],
+        holder = subprocess.Popen([sys.executable, "-c", HOLDER, here, self.root, NATIVE],
                                   stdout=subprocess.PIPE, text=True)
         contender = Session(self.root, "s", "retained", Rules(lock=mine))
         try:
@@ -147,8 +148,8 @@ class OneLockTypePerStore(Case):
             holder.wait()
             holder.stdout.close()
 
-    def test_current_rule_flock_everywhere_reports_busy(self):
-        self.assertEqual(self.take_while_held("flock"), "busy")
+    def test_current_rule_native_lock_everywhere_reports_busy(self):
+        self.assertEqual(self.take_while_held(NATIVE), "busy")
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "open-file-description locks are Linux-only")
     def test_control_mixed_flock_and_ofd_gives_two_writers(self):
@@ -230,6 +231,7 @@ class DirectoryWithoutLockFile(Case):
         self.assertEqual(c.run(), "keep")                  # reclaim delay never applies on this path
         self.assertTrue(os.path.isdir(d))
 
+    @unittest.skipIf(WINDOWS, "Windows prevents the replacement; see test_held_directory_cannot_be_replaced")
     def test_replaced_directory_is_not_reclaimed(self):
         """The directory is replaced, with an old modification time, between the reading and the create.
 
@@ -253,6 +255,26 @@ class DirectoryWithoutLockFile(Case):
             self.assertIsNone(c.dfd)
             os.rmdir(d)
 
+    @unittest.skipUnless(WINDOWS, "Windows directory handle without FILE_SHARE_DELETE")
+    def test_held_directory_cannot_be_replaced(self):
+        """Between the reading and the create, the held directory cannot be removed, so it is not replaced."""
+        d = self.make(120)
+        c = Cleaner(d, Rules(idle=60))
+        c.open()
+        refused = []
+
+        def replace():
+            try:
+                os.rmdir(d)
+            except PermissionError:
+                refused.append(True)
+
+        c._after_reading = replace
+        self.assertEqual(c.run(), "deleted")       # the original, idle directory is reclaimed
+        self.assertEqual(refused, [True])
+        self.assertFalse(os.path.isdir(d))
+        self.assertIsNone(c.dfd)
+
     def test_reclaimed_after_idle_limit(self):
         d = self.make(120)
         c = Cleaner(d, Rules(idle=60))
@@ -262,9 +284,23 @@ class DirectoryWithoutLockFile(Case):
 
 
 STRESS_SECONDS = float(os.environ.get("STRESS_SECONDS", "8"))
-WORKER = r'''
-import json, os, sys, time
+CRASH = r'''
+import os, sys
 sys.path.insert(0, sys.argv[1])
+from session_model import Rules, Session
+rules = Rules() if sys.argv[3] == "current" else Rules(identity=False, ordered=False)
+s = Session(sys.argv[2], "s", "retained", rules)
+try:
+    if s.start() == "ok":
+        s.save(["crash"])
+except FileNotFoundError:
+    pass
+os._exit(9)
+'''
+WORKER = r'''
+import json, os, subprocess, sys, time
+sys.path.insert(0, sys.argv[1])
+from test_session_lock import CRASH
 from session_model import Cleaner, Rules, Session
 root, mode, role, until = sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5])
 rules = Rules() if mode == "current" else Rules(identity=False, ordered=False)
@@ -278,6 +314,9 @@ while time.time() < until:
             c.run()
         except FileNotFoundError:
             pass
+        continue
+    if role == "crash" and os.name == "nt":           # no fork: a child process exits without ending
+        subprocess.run([sys.executable, "-c", CRASH, sys.argv[1], root, mode])
         continue
     if role == "crash":                               # a session killed while holding its lock
         pid = os.fork()

@@ -28,3 +28,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 --version && uname -a
       - run: npm run test:session
+  session-windows:
+    # profiles §2.2.1 race tests on Windows (LockFileEx, FileIdInfo); see tests/session-lock/session_win.py.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: "python --version; cmd /c ver; fsutil fsinfo volumeinfo C:"
+      - run: python -m unittest discover -s tests/session-lock -v
