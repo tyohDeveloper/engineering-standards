@@ -16,6 +16,14 @@ Describe dependency direction, data flow, effect sequencing, state ownership, pe
 
 Document build artifacts, data/schema validation, localization, security boundaries, mandated binding authority, and target-specific profiles where applicable.
 
+## Portability
+
+Name the components expected to stay portable, with their likely target languages and runtimes, or state that there are none (PT-1). Declare value semantics for data crossing PURE boundaries and stored data: number representation and rounding, text encoding and normalization, ordering, and time and identity formats (PT-5). For each library used by PURE, STATE or DATA in a named component, record its counterpart in each target language, or the application-owned interface that reaches it (PT-8; `DEPENDENCIES.md`). List schemas not yet sourced from JSON Schema as migration items (PT-2).
+
+## Components and views
+
+List compute components, or state that there are none (CK-1). Name the design-token file and its format (VW-4). For a SQL store, list the database objects the table definitions do not model (functions, triggers, views, sequences, policies), the drift check's exclusion list, and any options asserted in the catalog (SQL binding). List each `memoryUnsafe` entry with its boundary module, or `use: unshipped` for build-only libraries (MU-1a, MU-1b).
+
 ## Decisions and checks
 
 Link numbered ADRs, rejected alternatives, automated checks, manual review obligations, and approved exceptions.
