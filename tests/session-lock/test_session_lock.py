@@ -119,6 +119,38 @@ class TwoWindowsOneProcess(Case):
         self.assertIsNone(data)
 
 
+HOLDER = r'''
+import sys, time
+sys.path.insert(0, sys.argv[1])
+from session_model import Rules, Session
+s = Session(sys.argv[2], "s", "retained", Rules(lock=sys.argv[3]))
+print(s.start(), flush=True)
+time.sleep(3)
+'''
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "open-file-description locks are Linux-only")
+class OneLockTypePerStore(Case):
+    """Another process holds the session with flock; this one tries to take it."""
+
+    def take_while_held(self, mine):
+        here = os.path.dirname(os.path.abspath(__file__))
+        holder = subprocess.Popen([sys.executable, "-c", HOLDER, here, self.root, "flock"],
+                                  stdout=subprocess.PIPE, text=True)
+        self.assertEqual(holder.stdout.readline().strip(), "ok")
+        try:
+            return Session(self.root, "s", "retained", Rules(lock=mine)).start()
+        finally:
+            holder.kill()
+            holder.wait()
+
+    def test_current_rule_flock_everywhere_reports_busy(self):
+        self.assertEqual(self.take_while_held("flock"), "busy")
+
+    def test_control_mixed_flock_and_ofd_gives_two_writers(self):
+        self.assertEqual(self.take_while_held("ofd"), "ok")
+
+
 class DirectoryWithoutLockFile(Case):
     """A session that crashed while starting: a directory with no lock file."""
 

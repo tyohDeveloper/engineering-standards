@@ -8,20 +8,29 @@ import fcntl
 import json
 import os
 import shutil
+import struct
 import time
 
 LOCK = "lock"
 
 
 class Rules:
-    """lock: "flock" (open-file lock, required) or "posix" (process-scoped fcntl/lockf, forbidden)."""
+    """lock: "flock" (required), or as controls "posix" (process-scoped lockf) and "ofd" (F_OFD_SETLK), both forbidden."""
 
     def __init__(self, identity=True, ordered=True, reclaim=2.0, idle=86400.0, lock="flock"):
         self.identity, self.ordered, self.reclaim, self.idle, self.lock = identity, ordered, reclaim, idle, lock
 
 
+OFD_SETLK = getattr(fcntl, "F_OFD_SETLK", 37)  # Linux value
+
+
 def unlock(fd, rules):
-    fcntl.flock(fd, fcntl.LOCK_UN) if rules.lock == "flock" else fcntl.lockf(fd, fcntl.LOCK_UN)
+    if rules.lock == "flock":
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    elif rules.lock == "ofd":
+        fcntl.fcntl(fd, OFD_SETLK, struct.pack("hhqqi4x", fcntl.F_UNLCK, 0, 0, 0, 0))
+    else:
+        fcntl.lockf(fd, fcntl.LOCK_UN)
 
 
 def _verified(fd, path):
@@ -35,7 +44,7 @@ def _verified(fd, path):
 
 
 def open_lock(directory, create):
-    flags = os.O_RDWR | (os.O_CREAT if create else 0)
+    flags = os.O_RDWR | os.O_CLOEXEC | (os.O_CREAT if create else 0)
     return os.open(os.path.join(directory, LOCK), flags)
 
 
@@ -44,10 +53,16 @@ def try_lock(fd, directory, rules):
     try:
         if rules.lock == "flock":
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        elif rules.lock == "ofd":
+            fcntl.fcntl(fd, OFD_SETLK, struct.pack("hhqqi4x", fcntl.F_WRLCK, 0, 0, 0, 0))
         else:
             fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except (BlockingIOError, PermissionError):
         return "busy"
+    except OSError as error:
+        if error.errno in (11, 13):  # EAGAIN, EACCES from fcntl
+            return "busy"
+        raise
     if rules.identity and not _verified(fd, os.path.join(directory, LOCK)):
         unlock(fd, rules)
         return "changed"
@@ -154,12 +169,15 @@ class Cleaner:
 
     def _claim_lockless(self):
         """No lock file: judge the idle limit first, then create the lock file exclusively."""
-        _, t = meta(self.dir)
+        try:
+            _, t = meta(self.dir)
+        except FileNotFoundError:
+            return False
         if time.time() - t <= self.rules.idle:
             return False
         try:
-            self.fd = os.open(os.path.join(self.dir, LOCK), os.O_RDWR | os.O_CREAT | os.O_EXCL)
-        except FileExistsError:
+            self.fd = os.open(os.path.join(self.dir, LOCK), os.O_RDWR | os.O_CLOEXEC | os.O_CREAT | os.O_EXCL)
+        except (FileExistsError, FileNotFoundError):  # created by another process, or the directory went away
             return False
         self.created = t   # pre-create reading; the new file just changed the directory time
         return True
