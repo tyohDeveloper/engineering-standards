@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.0 (#81, council F-12): TypeScript binding C-3 bans `Math.random` with `no-restricted-properties`, because `no-restricted-globals` does not match members; fixture in `tests/typescript-rules/`. C-10 checks `scope-*` tests from the runner's listing, not a source search.
+
 - Proposed for 1.4.2.0 (#73, council F-4): profiles §2.2.1 lock identity gives one retry rule per path. A starting session repeats from creating the directory; a resuming session repeats from its existence check, as Resume already said.
 
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
