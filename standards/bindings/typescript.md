@@ -21,14 +21,14 @@ Class: `application`.
 |---|---|---|
 | C-1 | tool-checked | Responsibility-named directories mapped to roles in the application's role-mapping document (`roleMappingDocument`); the boundaries plugin element types are generated from that mapping, never from layer-named folders |
 | C-2 | tool-checked | Boundaries plugin rules keyed by role: PURE and DATA import only PURE/DATA; PLATFORM-AMBIENT, MODEL, REMOTE imported only from CONTROLLER |
-| C-3 | tool-checked | `no-restricted-globals` (`Date`, `Math.random`, `fetch`, `localStorage`, `crypto`, `performance`) and `no-restricted-imports` scoped to PURE and DATA directories via overrides |
+| C-3 | tool-checked | `no-restricted-globals` (`Date`, `fetch`, `localStorage`, `crypto`, `performance`), `no-restricted-properties` (`Math.random`), and `no-restricted-imports`, scoped to PURE and DATA directories via overrides. `no-restricted-globals` matches identifiers only, so a member such as `Math.random` needs `no-restricted-properties`; the fixture in `tests/typescript-rules/` shows both |
 | C-4 | review-checked | Port interfaces are declared in a CONTROLLER-role module named for the capability; implementations are PLATFORM-AMBIENT, MODEL or REMOTE modules per the role mapping |
 | C-5 | review-checked | Architecture review item |
 | C-6 | tool-checked | `import/no-default-export`; one-export rule; `no-restricted-imports` on `lib`, `utils`, `helpers`, barrel paths |
 | C-7 | review-checked | STATE module inventory in `ARCHITECTURE.md` |
 | C-8 | tool-checked | `readonly` on exported state types; mutation only through STATE functions; `no-param-reassign` |
 | C-9 | tool-checked | `readonly` types, `as const`, `prefer-readonly-parameter-types` where practical; persistent structures not required |
-| C-10 | tool-checked | Tests named `scope-*` must exist for every user-owned entity; checked by a test-name grep in CI |
+| C-10 | tool-checked | Tests named `scope-*` must exist for every user-owned entity; checked in CI against the test runner's listing (`vitest list`), not by searching source |
 | C-11 | tool-checked | `max-lines-per-function: 20` on exported functions (baseline §3.1 counting), `max-params: 4` |
 | C-12 | tool-checked | `max-lines` per role via ESLint overrides: PURE-CORE 100, PURE 150, STATE 150, CONTROLLER 150, PLATFORM-PURE 100, PLATFORM-AMBIENT/MODEL/REMOTE 150, VIEW 250 with an 80-line markup cap (core page, 2026-10-27); generated data exempt |
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
