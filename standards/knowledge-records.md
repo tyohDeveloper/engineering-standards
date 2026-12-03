@@ -52,7 +52,7 @@ Check: review-checked; tool-checkable where parents are machine-readable.
 
 | Level | Meaning |
 |---|---|
-| must | Required. |
+| required | Cannot be omitted. |
 | high | Wanted soon. |
 | medium | Wanted. |
 | nice to have | Welcome if cheap. |
