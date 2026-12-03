@@ -22,8 +22,23 @@ These prerequisites were completed for the authority transfer and are kept as th
 - Change enforcement alongside enforceable rules; identify human-reviewed requirements explicitly.
 - Run `npm run validate` for hub integrity, plus the applicable checker tests.
 - Record version meaning, source provenance, affected requirements, and adoption effects.
+- In the approval commit, add the version to [`releases/approved.json`](../releases/approved.json); the validator accepts an adoption record's `policyVersion` only if it is listed there and its release note is not marked Draft.
 - Create a standards-specific tag only after approval; do not create application/data tags from this hub.
 - Refresh Project Files deliberately and record their exact source commit.
+
+## Binding promotion
+
+A draft binding stub becomes normative only through an owner-approved hub release. Adopting an application does not promote a stub by itself.
+
+- **Before promotion.** An application may declare a stub binding. Its obligations are the minimum set by the binding's class column in the [coding core](../standards/coding-core.md), and the application's `checks[]` state how each is enforced. The stub's status line says it is declared and awaiting promotion.
+- **Promotion event.** The first adoption that declares the binding for code that ships, runs in CI or generates shipped data (not documentation alone) opens a promotion change in the hub. The binding is promoted when the owner approves the release containing that change.
+- **Promotion steps.**
+  1. Complete the rule matrix: every core rule has a mode (`enforced-by-language`, `tool-checked`, `review-checked` or `not-applicable` with reason) for each declared class.
+  2. Name the tools and commands behind each `tool-checked` mode, tested against the adopting application.
+  3. Change the status line to "Normative from release x.y.z.w".
+  4. List the promotion and its effect on adopting applications in the release note.
+  5. Approve, add the release to `releases/approved.json`, merge and tag.
+  6. Adopting applications re-pin to the release that promoted the binding at their next adoption change.
 
 ## Application adoption
 

@@ -15,7 +15,7 @@ Check: tool-checked import-boundary rule.
 **C-3 Pure modules have no ambient effects.** No clock, randomness, network, filesystem, environment, or global mutable state. Time and randomness are injected.
 Check: tool-checked (forbidden identifiers or imports) plus review.
 
-**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, clock and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
+**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
 Check: review-checked; import rule in C-2 covers the mechanism.
 
 **C-5 Domain calculation is single-sourced.** A rule or formula appears in one PURE module. Views and controllers never recompute it.
@@ -83,7 +83,7 @@ Check: review checklist; the application renders every citation where it has a s
 
 ## E. Interface identifiers
 
-**C-18 Stable UI-object identifiers.** Every interactive or tested element carries a stable identifier following baseline §4; identifiers are referenced from tests by name, never by structure.
+**C-18 Stable UI-object identifiers.** Every interactive or tested element carries a stable identifier following baseline §4; identifiers are referenced from tests by name, never by structure. Platform mapping and accessibility rules: [views and accessibility](views-and-accessibility.md).
 Check: tool-checked in tests.
 
 ## F. Enforcement
@@ -94,7 +94,7 @@ Check: CI configuration and checker scope reviewed at adoption.
 **C-20 No dead code.** Unused exports, dependencies and files fail the build.
 Check: tool-checked.
 
-**C-21 Size budget.** Delivered artifacts have a declared size baseline and a regression threshold (baseline §7.6 for single-file targets).
+**C-21 Size budget.** Delivered artifacts are small enough for their delivery profile. Each delivered artifact has a committed size baseline, and growth beyond the regression threshold (gzip > baseline × 1.05 unless the binding states otherwise) fails CI until a reviewed re-baseline records the cause (baseline §7.6 for single-file targets). Absolute size targets are guidance, not gates.
 Check: tool-checked.
 
 ## G. Testing
@@ -107,19 +107,22 @@ Check: tool-checked by C-3 mechanisms.
 
 ## H. Dependencies and licensing
 
-**C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), permissive license (MIT, BSD, Apache-2.0, ISC). Shipped runtime libraries add ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release; build-only tooling ships 0 bytes. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
+**C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar, a preference rather than a gate: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), and a permissive license (MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC) or an accepted weak-copyleft license under C-26 (EPL-1.0, EPL-2.0). A library that misses any part of the bar may be used with a one-line justification in its dependency entry. License acceptance itself is decided by C-26. Size guidance, not a gate: shipped runtime libraries aim for ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release for HTML5 targets; a larger library is justified in its one-line entry; build-only tooling ships 0 bytes. The C-21 regression check is the gate. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
 Check: review plus the C-21 gzip delta.
 
-**C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (baseline §18).
-Check: tool-checked by the validator against the adoption record.
+**C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (baseline §18). The application records its mandated bindings in `.architecture-bindings.json` (profiles §3.6).
+Check: an application-local command, declared in the adoption record's `checks[]`, that compares `.architecture-bindings.json` with the code; otherwise manual review. The hub validator does not check this rule.
 
-**C-26 Licensing.** Dependencies have licenses compatible with the application's license; a license inventory is generated at build (baseline §10).
+**C-26 Licensing.** Dependencies have licenses compatible with the application's license; a license inventory is generated at build (baseline §10). This is the license gate: a dependency whose license is incompatible, or missing from the inventory, blocks merge.
+- Eligible without separate approval, subject to all license terms (for example keeping copyright and license notices): the permissive licenses named in C-24.
+- Accepted weak copyleft: [EPL-1.0](https://www.eclipse.org/legal/epl-v10.html) and [EPL-2.0](https://www.eclipse.org/legal/epl-2.0/), used by Clojure, ClojureScript and much of their ecosystem. Duties ([EPL-1.0 §3](https://www.eclipse.org/legal/epl-v10.html); EPL-2.0 §3): copyright notices are kept. A shipped artifact containing EPL code in object form (compiled JVM classes or compiled JavaScript) may be distributed under the application's own license if that license, or a notices file shipped with it, complies with the EPL, disclaims warranties and excludes liability on behalf of the EPL contributors, states that any terms differing from the EPL are offered by the distributor alone, and states that the EPL source is available and how to obtain it. EPL code distributed as source carries the EPL text, and modified EPL code is distributed under the EPL. Application code that uses an EPL library without modifying it stays under the application's license.
+- Other compatible licenses (for example MPL-2.0, OFL-1.1 for fonts, CC-BY-4.0 for data) are accepted when the inventory records their duties and the application meets them.
 Check: tool-checked.
 
 ## I. Process
 
-**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in `EXCEPTIONS.md` with rule number, reason, owner and review date (baseline §11).
-Check: validator.
+**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in the application's exceptions document (named by `exceptionsDocument` in the adoption record; `EXCEPTIONS.md` by default) with rule number, reason, owner and review date (baseline §11).
+Check: an application-local command, declared in `checks[]`, that matches inline suppressions to exception entries and flags past review dates; otherwise manual review. The hub validator does not check this rule.
 
 **C-28 Documentation style.** Rules are imperative, one idea per sentence, with the check stated (baseline §13). Agent instruction files contain directives only; rationale lives in ADRs.
 Check: review.
@@ -129,7 +132,7 @@ Check: validator for declaration; architecture review for match.
 
 ## J. Boundaries and secrets
 
-**C-30 One schema source per cross-binding boundary.** Where code in two bindings exchanges data (shell↔web message port, WASM↔host, SQL↔application, analysis output→application data), one side owns the schema and the other is generated from it or validated against it. The boundary is a port (C-4).
+**C-30 One schema source per cross-binding boundary.** Where code in two bindings exchanges data (shell↔web message port, WASM↔host, SQL↔application, analysis output→application data), one side owns the schema and the other is generated from it or validated against it. The boundary is a port (C-4). The source is language-neutral where [portability](portability.md) PT-2 applies.
 Check: review-checked; generated artifacts diffed in CI where applicable.
 
 **C-31 No secrets in code, configuration, logs or fixtures.** Secrets reach code only through the `Secrets` port or an injected runtime environment. Signing keys and store credentials used by tooling are read from the environment or an OS keychain at run time. CI runs a secret scanner.
@@ -203,6 +206,17 @@ Bindings declare a class (ADR-0003 §0): `application`, `platform-shell`, `tooli
 | J Boundaries and secrets (C-30–C-31) | mandatory | mandatory | mandatory | mandatory | mandatory |
 | K Localization (C-32–C-44) | mandatory for declared scope | C-43 where the shell formats anything; otherwise not applicable | not applicable (tooling output is not localized) | not applicable | not applicable (locale data is DATA, not schema) |
 
-## Rule-to-binding matrix
+Rule sets outside this document apply by class as follows. Each set's own text governs where it is narrower.
+
+| Rule set | application | platform-shell | tooling | analysis | schema |
+|---|---|---|---|---|---|
+| [Memory-unsafe code](components/memory-unsafe-code.md) (MU) | by kind of code (MU-1b) | by kind of code | by kind of code | by kind of code | not applicable |
+| [Compute](components/compute.md) (CK, NN, GR, VC, TP) | mandatory for compute components | CK-2, CK-6 for a `Compute` implementation the shell provides | NN-1–NN-3, NN-5, NN-6, CK-4, CK-7, CK-8 for training and artifact production | as tooling | TP-3, TP-4 for queries |
+| [LLM services](components/llm-services.md) (LM) | mandatory where the `LanguageModel` port is used | LM-11 for key storage | LM-3, LM-4, LM-5, LM-10–LM-12 where tooling calls a hosted model | as tooling | not applicable |
+| [Portability](portability.md) (PT) | mandatory | PT-7; PT-2, PT-3 at its cross-binding contracts | PT-2, PT-3, PT-6 for output crossing into an application | as tooling | PT-2 row rules, PT-3 query contracts, PT-6 |
+| [Views and accessibility](views-and-accessibility.md) (VW, AX) | where a VIEW exists; AX-9 for `os-tool` | where the shell renders UI | not applicable | not applicable | not applicable |
+
+PT-2 and PT-3 apply to both sides of every cross-binding contract (C-30), whatever the class.
+
 
 Each binding file declares its class and lists every `C-n` with one of: `enforced-by-language`, `tool-checked <tool>`, `review-checked`, `advisory`, `not-applicable <reason>`.

@@ -10,7 +10,7 @@ Class: `application`.
 - Lint: ESLint flat config with `typescript-eslint` (strict-type-checked), an import-boundary plugin (`eslint-plugin-boundaries` or `eslint-plugin-import` with zones), `eslint-plugin-unicorn` selected rules.
 - Format: Prettier, default configuration unless the application records otherwise.
 - Tests: Vitest; `@testing-library/dom` for VIEW tests.
-- Schema: Zod at ports (C-15) and for data files (C-14).
+- Schema: Zod at ports (C-15) and for data files (C-14). Where [portability](../portability.md) PT-2 applies, JSON Schema is the source and Zod schemas are kept by hand and tested against shared fixtures, or Ajv standalone validators are used; Under the single-file CSP, Zod is 4.4 or later with `jitless` set before any schema is constructed (PT-2). Database row validators stay generated from the Drizzle schema.
 - Dead code: `knip`.
 - Size: `size-limit` or an equivalent gzip check (C-21).
 - Licenses: `license-checker-rseidelsohn` or equivalent inventory (C-26).
@@ -32,9 +32,9 @@ Class: `application`.
 | C-11 | tool-checked | `max-lines-per-function: 20` on exported functions (baseline §3.1 counting), `max-params: 4` |
 | C-12 | tool-checked | `max-lines` per role via ESLint overrides: PURE-CORE 100, PURE 150, STATE 150, CONTROLLER 150, PLATFORM-PURE 100, PLATFORM-AMBIENT/MODEL/REMOTE 150, VIEW 250 with an 80-line markup cap (core page, 2026-10-27); generated data exempt |
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
-| C-14 | tool-checked | Zod schemas in `data/schemas/`; build script validates `data/**/*.json` |
-| C-15 | tool-checked | Every port method parses with Zod; `schemaVersion` literal in every document schema |
-| C-16 | tool-checked | Mandated bindings per adoption record (date-time library, `uuid` v7); `no-restricted-globals` on `Date` outside PLATFORM-PURE |
+| C-14 | tool-checked | Schemas in `data/schemas/`; build script validates `data/**/*.json` with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone) |
+| C-15 | tool-checked | Every port method parses with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone; Drizzle-generated validators for rows); `schemaVersion` literal in every document schema |
+| C-16 | tool-checked | Mandated bindings per `.architecture-bindings.json` (date-time library, `uuid` v7); `no-restricted-globals` on `Date` outside PLATFORM-PURE |
 | C-17 | tool-checked | `Result<T, E>` type from a responsibility-named result module; `@typescript-eslint/only-throw-error`; `no-throw-literal`; throwing allowed only inside PLATFORM-AMBIENT adapters and the entry point |
 | C-18 | tool-checked | `data-testid` naming rule; tests use `getByTestId` only |
 | C-19 | CI | `tsc --noEmit`, `eslint --max-warnings 0`, `prettier --check`, `vitest run`, schema validation, `knip`, size check; custom checkers written against the TypeScript AST (`ts-morph` or typescript-eslint rules), failure messages prefixed with the `C-n` enforced. GitHub Actions `runs-on` pinned to a versioned image (for example `ubuntu-24.04`), never `ubuntu-latest`; Playwright browser installs are the usual casualty of a floating image |
@@ -42,10 +42,10 @@ Class: `application`.
 | C-21 | tool-checked | gzip baseline recorded in `package.json` `size-limit` |
 | C-22 | review-checked | Coverage threshold 90% lines on PURE and STATE directories, enforced by Vitest config |
 | C-23 | tool-checked | C-3 rules; `vi.useFakeTimers()` in tests touching time |
-| C-24 | review + tool | One-line justification per dependency in `DEPENDENCIES.md`; `size-limit` delta per PR against the 5 kB / 20 kB ceilings |
-| C-25 | validator | Adoption record `mandatedBindings` |
+| C-24 | review + tool | One-line justification per dependency in `DEPENDENCIES.md`; `size-limit` delta per PR reported against the 5 kB / 20 kB guidance; the C-21 regression check gates |
+| C-25 | application check or review | Command in `checks[]` comparing `.architecture-bindings.json` with imports |
 | C-26 | tool-checked | License inventory at build |
-| C-27 | validator | `EXCEPTIONS.md` |
+| C-27 | application check or review | Command in `checks[]` matching lint suppressions to the exceptions document |
 | C-28 | review-checked | |
 | C-29 | validator + review | Adoption record `profile` |
 | C-30 | review-checked | Generated types diffed in CI where a generator exists |
@@ -60,9 +60,14 @@ Class: `application`.
 | C-49 | review-checked | PR checklist item; sources view renders citations |
 | C-42, C-43 | tool-checked | Formatting through `Intl` wrappers in PLATFORM-PURE with injected locale and numeral preference; `no-restricted-globals` on `navigator` in PURE; no numeral data in locale files (test) |
 
+## Compute notes
+
+- `Compute` port default: WebGPU (`navigator.gpu`) with WGSL shaders as data files, WebGL 2 fallback, CPU reference in PURE ([compute components](../components/compute.md)).
+- WASM kernels from Rust or C/C++ are reached through the WASM port with typed arrays (profiles §3.8).
+
 ## TypeScript-specific rules
 
-- **TS-1** No `any`; `unknown` at boundaries, narrowed by Zod.
+- **TS-1** No `any`; `unknown` at boundaries, narrowed by the boundary validator declared for that boundary (Zod by default, or Ajv standalone or a Drizzle-generated validator as the Schema line above allows).
 - **TS-2** No enums; use string-literal unions or `as const` objects.
 - **TS-3** No namespaces, no `export default`.
 - **TS-4** ESM only; `verbatimModuleSyntax` with explicit `type` imports.

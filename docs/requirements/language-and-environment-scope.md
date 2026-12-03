@@ -1,0 +1,111 @@
+# Language, Environment and Component Scope Requirements
+
+Status: Working requirements (topic file). Not normative. Owner: David Hoyt. Opened 2026-12-02 on branch `proposal/language-and-environment-scope`; merged to `main` only after the details are worked out and approved.
+
+Purpose: record the owner's intended scope for languages, operating environments, datastores and component kinds, and the gaps between that scope and the current standards (policy 1.1.0.0), as input to the standards review.
+
+## 1. Owner requirements
+
+### 1.1 Languages
+
+| Use | Languages |
+|---|---|
+| Application code (primary) | TypeScript, Clojure, ClojureScript, Rust |
+| Android delivery | Kotlin |
+| iOS and macOS delivery | Swift |
+| Development process (build, packaging, release, data preparation) | Python |
+| Backends and standard-OS applications (Windows, macOS, Linux) | Clojure, Rust, Java, Haskell, C++, C |
+| Occasional, mainly when incorporating libraries | Java, Haskell, R, library-specific forms of Python, C++, C |
+
+### 1.2 Operating environments
+
+- Web: HTML5 runtime only, either standalone (single file) or hosted.
+- iOS (standalone app).
+- Android.
+- Windows, macOS, Linux: as shells around the web application and as standard-OS applications and backends.
+- ChromeOS and the Chrome browser are not separate targets.
+
+### 1.3 Datastores
+
+- Postgres.
+- JSON: used today as build-time data for data-driven program construction. Runtime use is possible later, as `jsonb` documents in the database.
+
+### 1.4 Portability
+
+- An application may be moved from one language to another.
+- An application may be moved from one runtime environment to another.
+
+### 1.5 Component kinds
+
+- Renderers, a generic term covering graphics, vector code and neural processing.
+- Expert systems (unlikely). Candidate library: [Clara Rules](https://github.com/oracle-samples/clara-rules) (Clojure and ClojureScript, Apache-2.0).
+- Neural programming: the neural-network techniques LLMs are built on (model definition, training, inference), independent of any specific LLM. Overlaps with neural processing under renderers.
+- Hosted LLM services as backend tools. Provider likelihood: Perplexity first; Anthropic, OpenAI and others possible; Amazon low; xAI and Meta extremely unlikely.
+
+### 1.6 Principles
+
+- Most core rules apply across languages; some UI rules apply less to some languages or environments.
+- HTML artifact size limits are aspirational. The rule is "small enough".
+- C and C++ need safety-oriented coding standards.
+- The existing library-inclusion rules (C-24) are retained.
+
+## 2. Current coverage and gaps (policy 1.1.0.0)
+
+| Area | Current standards | Gap |
+|---|---|---|
+| TypeScript | Normative `application` binding | None |
+| Clojure / ClojureScript | One draft stub, `application` class | No split between JVM (backend, OS) and ClojureScript (HTML5) toolchains |
+| Rust | Draft stub with proposed matrix; `application` and `platform-shell` | C-18 marked not applicable on the assumption of no native UI |
+| Kotlin | Draft `platform-shell` stub: "Android and ChromeOS shells, if a Play Store edition is ever built" | Name Android as a target; remove ChromeOS |
+| Swift | Draft `platform-shell` stub; default iOS/macOS shell | None |
+| Python | Draft `tooling` stub; `python-analysis` named, not written (resolved on this branch: `analysis` class added to the Python binding, decision D8) | Analysis binding and library-specific Python forms |
+| Java, Haskell, C, C++ | No binding; validator rejects undeclared languages | Bindings required |
+| R | Named as an `analysis` example in ADR-0003 only | Binding required |
+| C / C++ safety | Only Rust RS-1 (unsafe confined to an FFI module) | Safety binding (§2.1) |
+| Foreign-function boundaries | C-30 covers schema ownership for cross-binding boundaries | No general rule for calling native libraries from another language |
+| Packaging | `single-file`, `hosted-web`, `native-shell`; `server-cluster`, `batch` reserved | No value for standard-OS applications with their own UI, CLIs/daemons, or backend services in non-TypeScript languages |
+| Linux | Tauri shell permitted (profiles §3.1) | Not listed as a standard-OS application or backend environment |
+| UI rule applicability | C-18 applies "where a VIEW exists"; localization by declared scope | No rules for native (non-web) VIEWs; accessibility undefined (ADR-0003 known gap) |
+| Size | C-24: shipped libraries ≤ 5 kB gzip each, ≤ 20 kB per release; artifact contract assertion 6: gzip ≤ baseline × 1.05, CI-blocking | Conflicts with "small enough"; decide which of the ceilings and the regression ratchet remain gates |
+| JSON | C-14, C-45–C-49 (build-time data); profiles §3.2 (`jsonb` with `schemaVersion`, validated on read and write, promotion to columns) | None |
+| Postgres | Profiles §2.5, §3.2; SQL binding | None |
+| Language portability | Language-independent core, roles, ports, C-30, profiles §3.8 kernel isolation | No stated goal or procedure; schema source is Zod (TypeScript-bound); no shared conformance fixtures proving equivalence across implementations |
+| Runtime portability | Ports with per-packaging defaults; one SQL dialect; editions are separate MODELs | Moves to and from standard-OS applications not covered |
+| Renderers (graphics, vector, neural) | `compute = kernel` reserved; Rust RS-4/RS-5 typed-array kernels; SVG as VIEW assets | No role or rules for GPU/canvas renderers, shader code, SIMD/vector math, or neural inference; no floating-point tolerance rule for non-bit-identical results |
+| Expert systems | None | Rule bases as DATA (C-14, C-45) versus code; rule-engine determinism and testing |
+| Neural programming | None | Binding or component rules for model definition, training and inference: model and weight artifacts as versioned, hashed DATA with provenance; seeded, reproducible training; inference determinism and numeric tolerance; inference as a port so a model can move between runtimes (for example ONNX, Core ML, WebGPU, native); weight licensing under C-26 |
+| Hosted LLM services as backend | None | Provider-neutral port for model calls with one adapter per provider, so changing provider is a recorded port substitution (profiles §3.6), not a code change; Perplexity as the first adapter; non-deterministic output versus C-23; recorded fixtures for tests; output validation (C-15); cost and rate limits; data-sent policy; citation handling (C-49); keys through the `Secrets` port (C-31) |
+| ADR status lines | ADR-0002 and ADR-0003 still say "not yet part of a normative policy release" | Stale since 1.0.0.0 |
+
+### 2.1 C / C++ safety outline (proposed starting point)
+
+- C and C++ only for incorporating existing libraries, reached through one typed boundary; new logic in a memory-safe language.
+- Warnings as errors; clang-tidy and static analysis in CI.
+- Address and undefined-behavior sanitizers in tests; fuzzing of the boundary.
+- A named subset of an established guideline (candidates: SEI CERT C, C++ Core Guidelines).
+
+## 3. Decisions
+
+1. Neural programming (owner, 2026-12-02): one language-independent component rule set, linked from the core, holds the shared rules (model and weight artifacts, training reproducibility, inference determinism and tolerance, the inference port, weight licensing). Each binding used for neural work adds short notes on its toolchain and mechanisms only. Not a separate language class. Extended on 2026-12-02 to graphics, vector compute and tuple processing, which share the same concerns: one [compute and rendering rule set](../../standards/components/compute.md) with common rules (`CK-n`) and per-domain sections (`NN`, `GR`, `VC`, `TP`), plus a `Compute` port. Open, multi-vendor standards are preferred (aspirational); vendor environments such as CUDA or Metal are recorded port substitutions with an open or CPU path retained. Done on this branch as a draft.
+
+2. Size (owner, 2026-12-02): the gzip regression check (baseline × 1.05) stays a CI gate that requires a reviewed re-baseline; the absolute ceilings in C-24 (5 kB per library, 20 kB per release) become guidance. The rule is "small enough". Done on this branch: C-21, C-24 and the TypeScript binding.
+3. Packaging (owner, 2026-12-02): add packaging values for standard-OS applications (Windows, macOS, Linux), CLIs and daemons, and backend services; `server-cluster` and `batch` stay reserved. Done on this branch: `os-app`, `os-tool`, `backend-service` in profiles §1, §3.1, §3.6 and §4; [ADR-0005](../adr/0005-standard-os-and-service-packaging.md); validator and tests.
+4. Clojure (owner, 2026-12-02): two bindings. [Clojure](../../standards/bindings/clojure.md) covers the JVM; [ClojureScript](../../standards/bindings/clojurescript.md) covers HTML5 targets. Done on this branch.
+5. Secondary languages (owner, 2026-12-02): draft stubs now; each becomes a full binding at first use. [Java](../../standards/bindings/java.md), [Haskell](../../standards/bindings/haskell.md), [R](../../standards/bindings/r.md), [C](../../standards/bindings/c.md) and [C++](../../standards/bindings/cpp.md) stubs done on this branch.
+6. C and C++ safety (owner, 2026-12-02): a full component rule set, [memory-unsafe code](../../standards/components/memory-unsafe-code.md) (`MU-1`–`MU-19`), referencing SEI CERT C and C++, the C++ Core Guidelines, MISRA C:2025 and C++:2023, the OpenSSF compiler hardening guide, Clang sanitizers and libFuzzer, and CISA/NSA memory-safety guidance. Applies to C and C++ and to unsafe regions in every other language. Done on this branch as a draft. Adoption-record `memoryUnsafe` fields added to the template, the rule set and the validator, with tests.
+
+7. Expert systems (owner, 2026-12-02): a [stub](../../standards/components/expert-systems.md) only, with topics listed. Clara Rules is mentioned as the owner's last-known best fit, to be revisited (alternatives, maintenance, C-24) if an expert system is needed. The fuller Clara-specific draft is kept in history at commit `da2e25e`.
+8. Portability (owner request, 2026-12-02): [portability rules](../../standards/portability.md) drafted on this branch: design rules that apply now (declared scope, JSON Schema as the language-neutral schema source, shared conformance fixtures, portable core constructs, declared value semantics, neutral interchange formats, runtime differences confined to ports, dependency counterparts, stable identifiers) and a porting procedure (ADR first, one component at a time, equivalence gate with fixtures and differential tests, no data change in a language port, profile re-check, record updates, retirement).
+9. Remaining drafts (owner request, 2026-12-02), done on this branch:
+   - [Hosted LLM services](../../standards/components/llm-services.md) (`LM-1`–`LM-14`) and the `LanguageModel` port; Perplexity Agent API as the default adapter.
+   - [Views and accessibility](../../standards/views-and-accessibility.md) (`VW-1`–`VW-6`, `AX-1`–`AX-10`), targeting WCAG 2.2 AA, with WCAG2ICT for native interfaces.
+   - Kotlin and profiles §3.1 name Android; ChromeOS removed.
+   - ADR-0002 and ADR-0003 status lines corrected.
+   - Validator requires the new bindings, components and ADR-0005.
+   - [Draft release note 1.2.0.0](../../releases/1.2.0.0.md) and changelog entry.
+
+## 4. Remaining work
+
+- Owner review of the branch, then the standards review.
+- Approval, merge and tag `standards-1.2.0.0`.
+- Portability transition (owner, 2026-12-02): OmniUnit and book-converter keep hand-written Zod tested against shared fixtures with JSON Schema as the source; new applications may use Ajv standalone. Row schemas stay Drizzle-sourced. Each records a migration item at next adoption. Row source (owner, 2026-12-02, decision D3a): Drizzle table definitions author rows for TypeScript applications; generated migrations are committed as the language-neutral record, with a CI drift check. OmniUnit scope (owner, 2026-12-02, decision D3b): OmniUnit names its unit-conversion and calculator core under PT-1. License bar (owner, 2026-12-02, decision D7): C-24's bar is a preference; C-26 is the gate and accepts EPL-1.0 and EPL-2.0 with notice duties. Python analysis (owner, 2026-12-02, decision D8): the Python binding declares `tooling` and `analysis`. Backend identity (owner, 2026-12-02, decision D4): multi-user `backend-service` is in 1.2.0.0 scope; user scope derives only from verified end-user credentials or verifiable delegation (profiles §3.3). Unsafe-code scope (owner, 2026-12-02, decision D6): one `memoryUnsafe` entry per directly incorporated C/C++ library, first-party component or unsafe region; runtimes and platform libraries excluded; transitive dependencies covered by monitoring; MU-8–MU-10 and MU-14 first-party only. Fixture scope (owner, 2026-12-02, decision D2): PT-3 fixtures cover components named under PT-1 and cross-binding contracts, at public-contract granularity; elsewhere C-22 tests suffice. Cutover (owner, 2026-12-02, decision D3): new boundaries comply now; existing boundaries convert when their schema or contract next changes, or before a port begins; a migration item is a portability-section list entry, not a C-27 exception. History & Prehistory and apple-music already use JSON Schema; Unicode Explorer has no Zod.

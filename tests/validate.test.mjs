@@ -70,7 +70,7 @@ test("unsafe source snapshot paths fail", (t) => {
 function adoptionV2(overrides = {}) {
   return JSON.stringify({
     schemaVersion: 2, status: "adopted", applicationRepository: "tyohDeveloper/example",
-    policyVersion: "0.1.0.0", sourceRepository: "https://github.com/tyohDeveloper/engineering-standards",
+    policyVersion: "1.1.1.0", sourceRepository: "https://github.com/tyohDeveloper/engineering-standards",
     sourceCommit: "a".repeat(40), approvedBy: "owner", adoptedOn: "2026-10-30",
     profile: { state: "session", packaging: "single-file", store: "blob-only", identity: "none",
       network: "none", compute: "interactive", localization: { scope: "none" },
@@ -172,3 +172,223 @@ test("rust declared as platform-shell passes", (t) => {
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test("os-app without ui toolkit fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "device-durable", packaging: "os-app", store: "sql+json+blob", identity: "device-user",
+      network: "optional-refresh", compute: "interactive", localization: { scope: "none" }, ports: [] },
+    bindings: [{ language: "rust", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /os-app requires profile\.ui/);
+});
+
+test("backend-service with required network passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "hosted-durable", packaging: "backend-service", store: "sql+json+blob",
+      identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" },
+      ports: [{ name: "Store", implementation: "default" }] },
+    bindings: [{ language: "clojure", class: "application" }, { language: "sql", class: "schema" }],
+  }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("backend-service without required network fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "hosted-durable", packaging: "backend-service", store: "sql+json+blob",
+      identity: "authenticated", network: "optional-refresh", compute: "interactive", localization: { scope: "none" },
+      ports: [] },
+    bindings: [{ language: "clojure", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /backend-service requires network/);
+});
+
+const unsafeEntry = (overrides = {}) => ({
+  name: "libexample", kind: "library", language: "c", boundary: "src/platform/ffi/example.rs",
+  source: "libexample 1.2.3 sha256:" + "b".repeat(64), isolation: "wasm", reviewPaths: ["src/platform/ffi/"],
+  ...overrides,
+});
+
+test("complete memoryUnsafe entry passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ memoryUnsafe: [unsafeEntry()] }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("in-process memoryUnsafe without reason fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+    adoptionV2({ memoryUnsafe: [unsafeEntry({ isolation: "in-process" })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /in-process lacks isolationReason/);
+});
+
+test("first-party memoryUnsafe without exception fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+    adoptionV2({ memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /first-party lacks exception/);
+});
+
+test("library memoryUnsafe without pinned source fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"),
+    adoptionV2({ memoryUnsafe: [unsafeEntry({ source: "" })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /lacks pinned source/);
+});
+
+test("os-tool without privileges list fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "none", packaging: "os-tool", store: "none", identity: "none", network: "none",
+      compute: "interactive", localization: { scope: "none" }, ports: [] },
+    bindings: [{ language: "rust", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /os-tool requires profile\.privileges/);
+});
+
+test("os-tool with empty privileges list passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    profile: { state: "none", packaging: "os-tool", store: "none", identity: "none", network: "none",
+      compute: "interactive", localization: { scope: "none" }, ports: [], privileges: [] },
+    bindings: [{ language: "rust", class: "application" }],
+  }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("first-party C without language standard fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, exception: "EXC-0001" })] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /needs a supported c standard/);
+});
+
+test("first-party C with language standard passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+    memoryUnsafe: [unsafeEntry({ kind: "first-party", source: undefined, exception: "EXC-0001", standard: "c17" })] }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+const baseProfile = { state: "none", packaging: "single-file", store: "none", identity: "none", network: "none",
+  compute: "interactive", localization: { scope: "none" }, ports: [] };
+const tupleCases = [
+  ["backend-service with identity none", { packaging: "backend-service", network: "required", identity: "none", state: "hosted-durable", store: "sql+json" }, /backend-service requires identity/],
+  ["backend-service with identity authenticated", { packaging: "backend-service", network: "required", identity: "authenticated", state: "hosted-durable", store: "sql+json" }, null],
+  ["single-file with network required", { network: "required" }, /single-file requires network/],
+  ["single-file with sql store", { state: "session", store: "sql+json" }, /single-file allows store/],
+  ["single-file with device-durable state", { state: "device-durable" }, /single-file allows state/],
+  ["single-file with session blob-only", { state: "session", store: "blob-only" }, null],
+  ["os-app with browser-local state", { packaging: "os-app", ui: "gtk", state: "browser-local" }, /os-app allows state/],
+  ["os-app with device-durable state", { packaging: "os-app", ui: "gtk", state: "device-durable", store: "sql+json" }, null],
+];
+for (const [name, change, failure] of tupleCases) {
+  test(`profile tuple: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ profile: { ...baseProfile, ...change } }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+const fieldCases = [
+  ["template placeholder", { approvedBy: "owner", applicationPullRequest: "<URL of the application adoption PR>" }, /Template placeholder/],
+  ["trailing whitespace", { approvedBy: "owner " }, /Leading or trailing whitespace/],
+  ["unknown binding language", { bindings: [{ language: "cobol", class: "application" }] }, /No binding for language "cobol"/],
+  ["path-like binding language", { bindings: [{ language: "../README", class: "application" }] }, /Invalid binding language/],
+  ["empty checks entry", { checks: [{}] }, /checks\[0\] lacks requirement/],
+  ["automated check without command", { checks: [{ requirement: "C-2", command: "", enforcement: "automated" }] }, /automated without command/],
+  ["manual-review check without command", { checks: [{ requirement: "C-27", command: "", enforcement: "manual-review" }] }, null],
+];
+for (const [name, change, failure] of fieldCases) {
+  test(`record field: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+for (const [name, version, failure] of [
+  ["nonexistent policyVersion", "9.9.9.9", /not an approved release/],
+  ["draft policyVersion", "1.2.0.0", /not an approved release/],
+  ["approved policyVersion", "1.0.1.1", null],
+]) {
+  test(`adoption pin: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ policyVersion: version }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+test("approved release marked Draft fails", (t) => {
+  const directory = fixture(t);
+  const list = path.join(directory, "releases/approved.json");
+  const data = JSON.parse(fs.readFileSync(list, "utf8"));
+  data.releases.push({ version: "1.2.0.0", approvedOn: "2026-12-02", tag: "standards-1.2.0.0" });
+  fs.writeFileSync(list, JSON.stringify(data));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Approved release 1\.2\.0\.0 is marked Draft/);
+});
+
+for (const [name, bindings, failure] of [
+  ["python analysis class", [{ language: "typescript", class: "application" }, { language: "python", class: "analysis" }], null],
+  ["python application class", [{ language: "python", class: "application" }], /does not declare class "application"/],
+]) {
+  test(`binding class: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({ bindings }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}
+
+const fp = { kind: "first-party", source: undefined, exception: "EXC-0001" };
+const r7Cases = [
+  ["text containing generics", { checks: [{ requirement: "TS-1 Result<T, E> at ports", command: "npm run lint", enforcement: "automated" }] }, null],
+  ["whole-string placeholder", { applicationPullRequest: "<URL of the application adoption PR>" }, /Template placeholder/],
+  ["empty approvedBy", { approvedBy: "" }, /Incomplete approvedBy/],
+  ["sourceTag mismatch", { sourceTag: "standards-1.0.1.0" }, /does not match policyVersion/],
+  ["sourceTag match", { sourceTag: "standards-1.1.1.0" }, null],
+  ["first-party C c99", { memoryUnsafe: [unsafeEntry({ ...fp, standard: "c99" })] }, /needs a supported c standard/],
+  ["first-party C c++20", { memoryUnsafe: [unsafeEntry({ ...fp, standard: "c++20" })] }, /needs a supported c standard/],
+  ["first-party C gnu17", { memoryUnsafe: [unsafeEntry({ ...fp, standard: "gnu17" })] }, null],
+  ["memoryUnsafe language cobol", { memoryUnsafe: [unsafeEntry({ language: "cobol" })] }, /language "cobol" has no binding/],
+  ["memoryUnsafe empty reviewPaths item", { memoryUnsafe: [unsafeEntry({ reviewPaths: [""] })] }, /lacks reviewPaths/],
+  ["os-tool hosted-durable", { profile: { ...baseProfile, packaging: "os-tool", privileges: [], state: "hosted-durable" } }, /os-tool allows state/],
+];
+for (const [name, change, failure] of r7Cases) {
+  test(`R7: ${name} ${failure ? "fails" : "passes"}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(change));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}

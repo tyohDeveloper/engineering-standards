@@ -10,11 +10,16 @@ const expect = (condition, message) => {
 };
 const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(root, relative), "utf8"));
 const required = [
-  "README.md", "LICENSE", "AGENTS.md", "PROJECT-CONTEXT.md", "CHANGELOG.md",
+  "README.md", "LICENSE", "AGENTS.md", "PROJECT-CONTEXT.md", "CHANGELOG.md", "releases/approved.json",
   "standards/architecture.md", "standards/coding.md", "standards/coding-core.md", "standards/profiles.md",
   "standards/bindings/typescript.md", "standards/bindings/rust.md", "standards/bindings/swift.md",
   "standards/bindings/kotlin.md", "standards/bindings/clojure.md", "standards/bindings/python.md",
-  "standards/bindings/sql.md",
+  "standards/bindings/sql.md", "standards/bindings/clojurescript.md", "standards/bindings/java.md",
+  "standards/bindings/haskell.md", "standards/bindings/r.md", "standards/bindings/c.md", "standards/bindings/cpp.md",
+  "standards/components/memory-unsafe-code.md", "standards/components/compute.md",
+  "standards/components/expert-systems.md", "standards/components/llm-services.md",
+  "standards/portability.md", "standards/views-and-accessibility.md",
+  "docs/adr/0005-standard-os-and-service-packaging.md",
   "governance/authority-and-release.md", "governance/versioning.md",
   "reviews/architecture-review.md", "reviews/standards-compliance-review.md",
   "templates/STANDARDS-ADOPTION.json", "adoption/README.md",
@@ -76,7 +81,7 @@ for (const file of files.filter((item) => item.endsWith(".json"))) {
 // Delivery profile (standards/profiles.md, ADR-0002) and language bindings (ADR-0003).
 const profileDimensions = {
   state: ["none", "session", "browser-local", "device-durable", "hosted-durable", "shared-data"],
-  packaging: ["single-file", "hosted-web", "native-shell", "server-cluster", "batch"],
+  packaging: ["single-file", "hosted-web", "native-shell", "os-app", "os-tool", "backend-service", "server-cluster", "batch"],
   store: ["none", "blob-only", "sql+json", "sql+json+blob"],
   identity: ["none", "device-user", "seeded-owner", "authenticated"],
   network: ["none", "optional-refresh", "required"],
@@ -84,8 +89,46 @@ const profileDimensions = {
 };
 const reservedValues = { state: ["shared-data"], packaging: ["server-cluster", "batch"], compute: ["kernel"] };
 const bindingClasses = ["application", "platform-shell", "tooling", "analysis", "schema"];
-const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity"];
+const knownPorts = ["Store", "Blobs", "Files", "Secrets", "Jobs", "Identity", "Compute", "LanguageModel"];
 const localizationScopes = ["language", "numeric", "datetime"];
+// Memory-unsafe components (standards/components/memory-unsafe-code.md MU-1, MU-2, MU-7, MU-15, MU-18).
+const unsafeKinds = ["library", "first-party", "unsafe-region"];
+const unsafeIsolation = ["out-of-process", "wasm", "os-sandbox", "in-process"];
+const nonEmpty = (value) => typeof value === "string" && value.length > 0;
+const muStandards = {
+  c: ["c17", "c18", "c23", "gnu17", "gnu18", "gnu23"],
+  cpp: ["c++17", "c++20", "c++23", "c++26", "gnu++17", "gnu++20", "gnu++23", "gnu++26"],
+};
+function validateMemoryUnsafe(entries, file) {
+  if (entries === undefined) return;
+  expect(Array.isArray(entries), `memoryUnsafe must be an array: ${file}`);
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const name = entry?.name ?? "?";
+    expect(nonEmpty(entry?.name), `memoryUnsafe entry lacks name: ${file}`);
+    expect(unsafeKinds.includes(entry?.kind), `memoryUnsafe "${name}" has invalid kind "${entry?.kind}": ${file}`);
+    expect(/^[a-z][a-z0-9]*$/.test(entry?.language ?? "") &&
+      fs.existsSync(path.join(root, "standards", "bindings", `${entry.language}.md`)),
+      `memoryUnsafe "${name}" language "${entry?.language}" has no binding: ${file}`);
+    expect(nonEmpty(entry?.boundary), `memoryUnsafe "${name}" lacks boundary (MU-3): ${file}`);
+    expect(unsafeIsolation.includes(entry?.isolation),
+      `memoryUnsafe "${name}" has invalid isolation "${entry?.isolation}" (MU-7): ${file}`);
+    if (entry?.isolation === "in-process") {
+      expect(nonEmpty(entry?.isolationReason), `memoryUnsafe "${name}" in-process lacks isolationReason (MU-7): ${file}`);
+    }
+    if (entry?.kind === "library") {
+      expect(nonEmpty(entry?.source), `memoryUnsafe "${name}" lacks pinned source (MU-15): ${file}`);
+    }
+    if (entry?.kind === "first-party") {
+      expect(nonEmpty(entry?.exception), `memoryUnsafe "${name}" first-party lacks exception (MU-2): ${file}`);
+      if (["c", "cpp"].includes(entry?.language)) {
+        expect((muStandards[entry.language] ?? []).includes(entry?.standard),
+          `memoryUnsafe "${name}" first-party needs a supported ${entry.language} standard (MU-8: ${muStandards[entry.language].join(", ")}): ${file}`);
+      }
+    }
+    expect(Array.isArray(entry?.reviewPaths) && entry.reviewPaths.length > 0 && entry.reviewPaths.every(nonEmpty),
+      `memoryUnsafe "${name}" lacks reviewPaths (MU-18): ${file}`);
+  }
+}
 function validateLocalization(loc, file) {
   expect(loc && typeof loc === "object", `Missing profile.localization: ${file}`);
   if (!loc) return;
@@ -102,6 +145,12 @@ function validateLocalization(loc, file) {
     }
   }
 }
+function stringsIn(value) {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(stringsIn);
+  if (value && typeof value === "object") return Object.values(value).flatMap(stringsIn);
+  return [];
+}
 function validateProfile(record, file) {
   const profile = record.profile;
   expect(profile && typeof profile === "object", `Missing profile: ${file}`);
@@ -114,7 +163,30 @@ function validateProfile(record, file) {
   if (profile.packaging === "native-shell") {
     expect(["swift", "tauri", "kotlin"].includes(profile.shell), `native-shell requires profile.shell: ${file}`);
   }
+  if (profile.packaging === "os-app") {
+    expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
+  }
+  if (profile.packaging === "os-tool") {
+    expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
+      `os-tool requires profile.privileges (list; empty means none beyond the invoking user): ${file}`);
+  }
+  if (profile.packaging === "backend-service") {
+    expect(profile.network === "required", `backend-service requires network "required": ${file}`);
+    expect(["authenticated", "seeded-owner"].includes(profile.identity),
+      `backend-service requires identity "authenticated" or "seeded-owner": ${file}`);
+  }
+  if (profile.packaging === "single-file") {
+    expect(profile.network === "none", `single-file requires network "none": ${file}`);
+    expect(["none", "blob-only"].includes(profile.store), `single-file allows store "none" or "blob-only": ${file}`);
+    expect(["none", "session", "browser-local"].includes(profile.state),
+      `single-file allows state "none", "session" or "browser-local": ${file}`);
+  }
+  if (["os-app", "os-tool"].includes(profile.packaging)) {
+    expect(["none", "session", "device-durable"].includes(profile.state),
+      `${profile.packaging} allows state "none", "session" or "device-durable": ${file}`);
+  }
   validateLocalization(profile.localization, file);
+  validateMemoryUnsafe(record.memoryUnsafe, file);
   expect(Array.isArray(profile.ports), `Missing profile.ports: ${file}`);
   for (const port of profile.ports ?? []) {
     expect(port && knownPorts.includes(port.name), `Invalid port name "${port?.name}": ${file}`);
@@ -127,6 +199,7 @@ function validateProfile(record, file) {
   }
   expect(Array.isArray(record.bindings) && record.bindings.length > 0, `No bindings declared: ${file}`);
   for (const binding of record.bindings ?? []) {
+    expect(/^[a-z][a-z0-9]*$/.test(binding?.language ?? ""), `Invalid binding language "${binding?.language}": ${file}`);
     const bindingFile = path.join(root, "standards", "bindings", `${binding.language}.md`);
     expect(fs.existsSync(bindingFile), `No binding for language "${binding.language}": ${file}`);
     expect(bindingClasses.includes(binding.class), `Invalid binding class "${binding.class}": ${file}`);
@@ -137,6 +210,18 @@ function validateProfile(record, file) {
     }
   }
 }
+const approvedReleases = readJson("releases/approved.json").releases ?? [];
+const approvedVersions = approvedReleases.map((release) => release.version);
+for (const release of approvedReleases) {
+  const note = path.join(root, "releases", `${release.version}.md`);
+  expect(fs.existsSync(note), `Approved release ${release.version} has no release note`);
+  expect(/^standards-\d+\.\d+\.\d+\.\d+$/.test(release.tag ?? "") && release.tag === `standards-${release.version}`,
+    `Approved release ${release.version} has an invalid tag`);
+  expect(/^\d{4}-\d{2}-\d{2}$/.test(release.approvedOn ?? ""), `Approved release ${release.version} lacks approvedOn`);
+  if (fs.existsSync(note)) {
+    expect(!/^Status: Draft/m.test(fs.readFileSync(note, "utf8")), `Approved release ${release.version} is marked Draft`);
+  }
+}
 const adoptionFiles = files.filter((file) =>
   path.relative(root, file).startsWith("adoption" + path.sep) && file.endsWith(".json"));
 for (const file of adoptionFiles) {
@@ -144,13 +229,31 @@ for (const file of adoptionFiles) {
   expect(record.status === "adopted", `Adoption not approved: ${file}`);
   expect(/^[a-f0-9]{40}$/.test(record.sourceCommit), `Unpinned adoption: ${file}`);
   for (const key of ["applicationRepository", "policyVersion", "approvedBy", "adoptedOn"]) {
-    expect(typeof record[key] === "string" && !record[key].includes("<"), `Incomplete ${key}: ${file}`);
+    expect(nonEmpty(record[key]) && !record[key].includes("<"), `Incomplete ${key}: ${file}`);
   }
+  if (record.sourceTag !== undefined) {
+    expect(record.sourceTag === `standards-${record.policyVersion}`,
+      `sourceTag "${record.sourceTag}" does not match policyVersion ${record.policyVersion}: ${file}`);
+  }
+  expect(approvedVersions.includes(record.policyVersion),
+    `policyVersion "${record.policyVersion}" is not an approved release (releases/approved.json): ${file}`);
   expect(Array.isArray(record.checks) && record.checks.length > 0, `No enforcement mapping: ${file}`);
+  for (const [index, check] of (record.checks ?? []).entries()) {
+    expect(nonEmpty(check?.requirement), `checks[${index}] lacks requirement: ${file}`);
+    expect(["automated", "manual-review"].includes(check?.enforcement),
+      `checks[${index}] enforcement must be "automated" or "manual-review": ${file}`);
+    if (check?.enforcement === "automated") {
+      expect(nonEmpty(check?.command), `checks[${index}] automated without command: ${file}`);
+    }
+  }
+  for (const value of stringsIn(record)) {
+    expect(!/^<[^<>]+>$/.test(value), `Template placeholder "${value}": ${file}`);
+    expect(value === value.trim(), `Leading or trailing whitespace in "${value}": ${file}`);
+  }
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);
   if (record.schemaVersion === 2) validateProfile(record, file);
 }
-const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep))
+const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep) && file.endsWith(".md"))
   .map((file) => path.basename(file, ".md"));
 for (const id of releaseIds) expect(/^\d+\.\d+\.\d+\.\d+$/.test(id), `Invalid release ID: ${id}`);
 expect(readJson("templates/STANDARDS-ADOPTION.json").status === "template", "Template claims adoption");

@@ -11,11 +11,11 @@ From policy 1.1.0.0, architectures also declare the access class for each durabl
 | Dimension | Values | Meaning |
 |---|---|---|
 | `state` | `none`, `session`, `browser-local`, `device-durable`, `hosted-durable`, `shared-data` (reserved) | How long user data must survive and who holds it |
-| `packaging` | `single-file`, `hosted-web`, `native-shell`, `server-cluster` (reserved), `batch` (reserved) | What the user installs or opens |
+| `packaging` | `single-file`, `hosted-web`, `native-shell`, `os-app`, `os-tool`, `backend-service`, `server-cluster` (reserved), `batch` (reserved) | What the user installs, opens or runs |
 | `store` | `none`, `blob-only`, `sql+json`, `sql+json+blob` | Shape of persisted data |
 | `identity` | `none`, `device-user`, `seeded-owner`, `authenticated` | How the current user is resolved |
 | `network` | `none`, `optional-refresh`, `required` | Whether the application functions without connectivity |
-| `compute` | `interactive`, `kernel` (reserved) | Whether numerical kernels are a first-class component |
+| `compute` | `interactive`, `kernel` (reserved) | `interactive`: the deliverable is an interactive application, service or tool; it may contain compute components ([compute components](components/compute.md) CK-1) run in process behind the `Compute` port. `kernel` (reserved): the deliverable is itself a numerical kernel run as batch or HPC work outside an interactive application |
 | `localization` | `scope`: `none` or a subset of `language`, `numeric`, `datetime`; `mode`: `dynamic`, `static` (reserved) | Which locale-sensitive classes the application supports and whether the user can change them at run time |
 
 Reserved values may not be declared by an application until an ADR removes the reservation. Rules in §3.8 still constrain today's code so the values stay reachable.
@@ -38,6 +38,26 @@ Rules:
 - Warn before close while unsaved output exists.
 
 Verification: a manual procedure covering reload, page navigation, app switch, window close, duplicate tab, and a fresh tab, window or second instance opened while another session is live (the live session's data survives, including across its own reload), and a later launch after a session closed (the closed session's data is removed).
+
+#### 2.2.1 Equivalents for `os-app` and `os-tool`
+
+The §2.2 guarantee applies unchanged, and its cleanup rule applies with the distinction between `transient` and `retained` sessions below; these are the mechanisms that stand in for tabs, `sessionStorage` and Web Locks outside a browser.
+
+- **Session scope.** `os-app`: one session per application window, or per process for a single-window application. `os-tool`: one session per invocation, unless the tool offers a named session (for example `--session <id>`) that spans invocations; a daemon's session lasts for its process unless it declares otherwise.
+- **Identifier.** Generated at session start and held in process memory. An `os-app` that restores windows after its own restart stores the identifier with its window state; a named `os-tool` session takes it from the caller.
+- **Data.** A `sessions/<identifier>/` directory under the per-user OS data location (§3.1), on a local filesystem. The directory holds the session data, a last-activity time updated on every write, and the session kind:
+  - `transient`: an unnamed `os-tool` invocation, a daemon's process session, or an `os-app` window that is not restored after restart;
+  - `retained`: a named `os-tool` session, or an `os-app` window session kept so it can be restored after a restart or crash.
+- **Start order.** A new session creates its directory, takes its writer lock, and only then writes its kind and first activity time. A directory with no recorded kind or activity time (a session still starting, or one that crashed while starting) is treated as `retained`, with the directory's creation or modification time as its last activity.
+- **Writer lock.** An exclusive, non-blocking OS file lock on a lock file inside the session directory (`flock` or `fcntl` on macOS and Linux, `LockFileEx` on Windows), held for the life of the session. The OS releases it when the process exits, so a crashed session becomes reclaimable. A second process on the same session (a second window restoring it, or a second invocation of a named session) is read-only with a visible notice or message, or exits with a documented status.
+- **Cleanup.** At session start, for each other session directory, take its lock without waiting. A directory whose lock cannot be taken is never deleted. With the lock taken:
+  - `transient`: delete the directory if its last activity is older than the reclaim delay, or its idle limit has passed;
+  - `retained`: delete the directory only if its idle limit has passed; the reclaim delay never applies.
+
+  Otherwise release the lock and leave the directory.
+- **End.** Closing an `os-app` window, after the unsaved-output warning, deletes that session's directory. Quitting deletes the directories of `transient` window sessions; an application that restores windows keeps the `retained` sessions of the windows it will restore. An unnamed `os-tool` invocation deletes its session directory on normal exit; a named session ends only by an explicit end command or its idle limit. After a crash, a `transient` session is reclaimed by the next session start under the cleanup rule; a `retained` session is kept for restore until its idle limit.
+
+Verification adds, for `os-app` and `os-tool`: two concurrent instances, neither of which deletes the other's data; a forced kill of a `transient` session followed, after the reclaim delay, by a new instance that reclaims it; a clean close that removes its own data; for named sessions, a second invocation that is read-only or exits as documented, an idle named session that survives other invocations past the reclaim delay, and one that is reclaimed after its idle limit; for `os-app` window restore, a window session killed and restored after the reclaim delay with its data intact; and a session directory with no recorded kind that is not deleted before its idle limit.
 
 ### 2.3 `browser-local`
 Data persists in origin storage under browser eviction rules. The application requests persistence (`navigator.storage.persist()`), ships export and import from the first release, and states in its README that the browser may evict data. Pages opened from `file://` are out of scope for this class because origin handling is inconsistent across browsers.
@@ -77,7 +97,11 @@ Multiple applications read one database that a single service owns and writes; c
 ### 3.1 Packaging
 - `single-file`: the companion page `coding-standards-standalone-html5` (exported; owner-confirmed 2026-10-30) defines the `single-file` + `state = none` + `network = none` combination exactly: no origin storage of any kind, no network APIs (`fetch`, `XMLHttpRequest`, `sendBeacon`, WebSocket, Service Worker, WebRTC, EventSource, `importScripts`), no external resource URLs, the Content-Security-Policy meta tag `default-src 'self' 'unsafe-inline'; connect-src 'none'; frame-src 'none'; object-src 'none'`, URL fragment or query string as the only shareable state, client-generated downloads only, user-initiated links with `rel="noopener noreferrer"`. The no-network and external-resource assertions and the artifact contract apply to every `single-file` artifact regardless of `state`. Origin storage (IndexedDB or OPFS) is permitted only when `state = session` is declared and the §2.2 lock and cleanup rules are met; `state = browser-local` with `single-file` requires an exception. No embedded database engine (WASM Postgres or SQLite). The [artifact contract](artifact-contract.md) and the §7.6 size baseline apply. The page's mandated build stack is recorded in the TypeScript binding (TS-6).
 - `hosted-web`: installable (web manifest, offline shell) when `state` is `session` or `browser-local`.
-- `native-shell`: the bundle contains all executable code; no remotely loaded scripts (Apple App Review 2.5.2). The shell must add native value beyond displaying pages (App Review 4.2): file pickers, sharing, OS-container storage. The web application is unchanged inside the shell: no platform-specific branches in application code; the shell is `platform-shell` class and talks to the web layer through one typed message port (C-30), as the companion page's `WKScriptMessageHandler` bridge does. Loading the bundled HTML by file URL is permitted when `state = none`; when `state` is anything else the pages are served from a stable custom origin, never `file://`, so storage has a fixed origin. The shell toolkit is an application choice recorded in the adoption record (`profile.shell`): the companion page's Swift/SwiftUI shell is the default for iOS and macOS; Tauri 2 (Rust) is permitted for macOS, Windows and Linux; Kotlin for Android or ChromeOS stores. Shells live in the application repository under a platform-named directory. Supersedes the companion page's "the wrapper doesn't add a storage layer" rule where `state = device-durable` (ADR-0002).
+- `native-shell`: the bundle contains all executable code; no remotely loaded scripts (Apple App Review 2.5.2). The shell must add native value beyond displaying pages (App Review 4.2): file pickers, sharing, OS-container storage. The web application is unchanged inside the shell: no platform-specific branches in application code; the shell is `platform-shell` class and talks to the web layer through one typed message port (C-30), as the companion page's `WKScriptMessageHandler` bridge does. Loading the bundled HTML by file URL is permitted when `state = none`; when `state` is anything else the pages are served from a stable custom origin, never `file://`, so storage has a fixed origin. The shell toolkit is an application choice recorded in the adoption record (`profile.shell`): the companion page's Swift/SwiftUI shell is the default for iOS and macOS; Tauri 2 (Rust) is permitted for macOS, Windows and Linux; Kotlin for Android. Shells live in the application repository under a platform-named directory. Supersedes the companion page's "the wrapper doesn't add a storage layer" rule where `state = device-durable` (ADR-0002).
+
+- `os-app` (ADR-0005): a standard-OS application for Windows, macOS or Linux with its own native user interface, written in an `application`-class binding. The UI toolkit is an application choice recorded in the adoption record (`profile.ui`); open, cross-platform toolkits are preferred. VIEW rules apply to native widgets: C-18 identifiers map to the toolkit's accessibility or automation identifiers. The bundle contains all executable code and is signed for its platform (Windows Authenticode, Apple Developer ID with notarization, a signed Linux package or repository). Per-user data lives in the OS-defined location (Windows `%LOCALAPPDATA%` or `%APPDATA%`, macOS `~/Library/Application Support`, Linux `$XDG_DATA_HOME` and `$XDG_CONFIG_HOME`). Updates arrive through a signed channel. Platform differences live in port implementations only; PURE, STATE and DATA are unchanged across operating systems and across editions with other packaging. Per-OS packaging files live under platform-named directories. `state` is `none`, `session` or `device-durable`; `session` uses the §2.2.1 mechanisms.
+- `os-tool` (ADR-0005): a command-line program or a daemon on Windows, macOS or Linux, with no interface beyond the terminal or service manager. Inputs arrive through arguments, standard input, environment and configuration files, all validated (C-15); precedence is arguments over environment over configuration file. Exit status 0 means success; every non-zero status is documented. Human-readable output goes to standard output and diagnostics to standard error; a machine-readable mode emits JSON carrying `schemaVersion`. Daemons run under the OS service manager (systemd, launchd, Windows Service Control Manager), stop cleanly on the manager's stop request, write structured logs, and run with no privileges beyond those declared in the adoption record as `profile.privileges` (an empty list means none beyond the invoking user). `state` is `none`, `session` or `device-durable`, with `session` using the §2.2.1 mechanisms; localization `scope` is normally `none`.
+- `backend-service` (ADR-0005): a network service without its own user-facing interface, consumed by other applications through a versioned contract. The service is the MODEL owner of its store; consumers reach it as REMOTE. The contract is published as one schema source (OpenAPI or JSON Schema; C-30) and stays backward compatible within a major version. The §2.5 operational rules apply when `state = hosted-durable`. Callers authenticate (`identity = authenticated`), or the service sits behind the §2.5 access gate with `identity = seeded-owner`. The default delivery format is an OCI container image. `network` is `required`.
 
 ### 3.2 Store
 - One SQL dialect: Postgres, limited to features the embedded WASM build supports, so `hosted-durable` and `device-durable` editions share schema and migrations.
@@ -94,6 +118,7 @@ Multiple applications read one database that a single service owns and writes; c
 - `device-user`: a UUID created on first launch in the OS account's container.
 - `seeded-owner`: one owner row seeded at setup; no login UI. Requires the §2.5 access gate.
 - `authenticated`: login through a real session.
+- **User scope comes only from verified credentials.** The `user_id` that scopes a request derives from a verified end-user credential (a session or token the service validates itself) or from an authorized, verifiable delegation: a token issued for that end user and checked by the service, for example through [OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693). A user identifier supplied by the caller in a body, header, query or path is never trusted as scope. A call that carries only a service credential acts as the service: it may perform service-level or `seeded-owner` actions and nothing scoped to an end user. This applies to every `backend-service`, including multi-user services reached by other applications on behalf of their users, and to any `authenticated` application that accepts calls made with service credentials. Check, wherever service credentials are accepted: a test where a service credential with a mismatched user claim is denied, and a valid delegation for the same user is allowed.
 - No uniqueness rule may assume a single user. No sharing or visibility features exist until an ADR adds them.
 
 ### 3.4 Editions
@@ -113,8 +138,24 @@ Ports are typed interfaces with semantic names, not implementations. Core code (
 | `Files` | PLATFORM-AMBIENT | Pick, save, share | File System Access API, `<input type=file>` and download fallback | Native dialogs via the shell | Upload/download endpoints |
 | `Secrets` | PLATFORM-AMBIENT | Get and set by name; never logged | None (no secrets in browser-only profiles) | OS keychain via the shell | Environment or KMS |
 | `Jobs` | PLATFORM-AMBIENT | Resumable from checkpoint; one run per scope; progress and cancellation | Web Worker | Web Worker or shell background task | Server worker |
-| `Identity` | PLATFORM-AMBIENT | Resolves current user identifier only | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, Better Auth with CASL (or casbin) authorization and argon2 hashing per the companion page's mandated bindings |
+| `Identity` | PLATFORM-AMBIENT | Resolves the current user identifier from verified credentials only (§3.3) | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, Better Auth with CASL (or casbin) authorization and argon2 hashing per the companion page's mandated bindings |
+| `Compute` | PLATFORM-AMBIENT | Selects and drives a compute backend for PURE kernels; fallback chain declared ([compute components](components/compute.md) CK-2, CK-6) | WebGPU, WebGL 2 fallback, CPU | As single-file / hosted-web inside the shell | CPU; recorded accelerator implementation |
+| `LanguageModel` | PLATFORM-AMBIENT | Provider-neutral calls to hosted LLM services ([LLM services](components/llm-services.md)) | None in the browser (no secrets); through a backend | Through a backend, or a user-supplied key in the OS credential store | Perplexity Agent API adapter |
 | Clock, identifiers | PLATFORM-PURE binding (§18) | UTC; UUID v7 | Mandated binding | Mandated binding | Mandated binding |
+
+Defaults for the ADR-0005 packaging values:
+
+| Port | `os-app` | `os-tool` | `backend-service` |
+|---|---|---|---|
+| `Store` | Postgres dialect within the PGlite subset; the local engine (embedded or bundled Postgres) is recorded in the adoption record | As `os-app`, or none | Postgres |
+| `Blobs` | Per-user OS data directory | Per-user OS data directory or paths given as input | Object storage or filesystem |
+| `Files` | Native dialogs through the UI toolkit | Paths from arguments or configuration | Upload and download endpoints |
+| `Secrets` | OS credential store (macOS Keychain, Windows Credential Manager, Linux Secret Service) | OS credential store or environment | Environment or KMS |
+| `Jobs` | Background threads or tasks with progress and cancellation | The process itself; daemons under the service manager | Server worker |
+| `Identity` | OS-account UUID (`device-user`) | None or `device-user` | Verified end-user credentials or verified delegation; service credentials grant service-level access only (§3.3) |
+| `Compute` | Native WebGPU implementation or Vulkan, CPU fallback | As `os-app` | CPU; recorded accelerator implementation |
+| `LanguageModel` | Through a backend, or a user-supplied key in the OS credential store | As `os-app` | Perplexity Agent API adapter |
+| Clock, identifiers | Mandated binding | Mandated binding | Mandated binding |
 
 An adoption record lists which ports the application uses and, where it departs from the default, the implementation chosen. Applications also commit three declaration files from the PLATFORM/MODEL/REMOTE companion page: `.architecture-bindings.json` (mandated bindings per target with integrity hashes), `datastore-ownership.json` (the MODEL or REMOTE owner of each store), and the PLATFORM-PURE allowlist (C-4, C-25).
 
@@ -143,14 +184,22 @@ An adoption record lists which ports the application uses and, where it departs 
 | Browser-local tool | browser-local | hosted-web | blob-only or sql+json | none | none or optional-refresh | interactive | any scope, dynamic |
 | Packaged local | device-durable | native-shell | sql+json+blob | device-user | optional-refresh | interactive | any scope; static reserved |
 | Hosted | hosted-durable | hosted-web | sql+json+blob | seeded-owner or authenticated | required | interactive | any scope, dynamic |
+| Desktop application | none or device-durable | os-app | none or sql+json+blob | none or device-user | any | interactive | any scope, dynamic |
+| OS tool | none or device-durable | os-tool | none or blob-only | none or device-user | any | interactive | none |
+| Backend service | hosted-durable | backend-service | sql+json+blob | authenticated or seeded-owner | required | interactive | none |
 | Shared-data enterprise (reserved) | shared-data | server-cluster | sql+json+blob | authenticated | required | interactive | any |
 | Numerical (reserved) | any | batch or any | any | any | any | kernel | none |
 
 ## 5. Declaration and checks
 
 - Applications declare all seven dimensions and the ports used in `STANDARDS-ADOPTION.json` schema version 2.
-- Hub check: presence and allowed values (`tools/validate.mjs`).
-- Application checks: import direction for ports; engine prohibition under `single-file`; bundle completeness under `native-shell`; backup-before-migrate under `device-durable`; scoping invariant tests under any `identity` other than `none`.
+- Hub check (`tools/validate.mjs`): presence and allowed values of each dimension, the per-packaging fields (`shell`, `ui`, `privileges`), and these cross-dimension constraints:
+  - `single-file`: `network = none`; `store` is `none` or `blob-only`; `state` is `none`, `session` or `browser-local`;
+  - `os-app` and `os-tool`: `state` is `none`, `session` or `device-durable`;
+  - `backend-service`: `network = required`; `identity` is `authenticated` or `seeded-owner`.
+  Other combinations are checked by the application checks and architecture review below, not by the hub.
+- Hub field checks: no string that is a whole template placeholder (`<…>`) and no leading or trailing whitespace in any string; non-empty `applicationRepository`, `policyVersion`, `approvedBy` and `adoptedOn`; `sourceTag`, when present, equals `standards-` plus `policyVersion`; `memoryUnsafe` languages have a binding file, `reviewPaths` items are non-empty, and first-party C and C++ standards come from the MU-8 list; binding languages are lower-case names with a binding file; each `checks[]` entry has a `requirement`, an `enforcement` of `automated` or `manual-review`, and a `command` when automated.
+- Application checks: import direction for ports; engine prohibition under `single-file`; bundle completeness under `native-shell` and `os-app`; signing under `os-app`; documented exit codes under `os-tool`; published contract schema under `backend-service`; backup-before-migrate under `device-durable`; scoping invariant tests under any `identity` other than `none`; the §3.3 mismatched-user-claim test wherever service credentials are accepted.
 - Architecture review adds: declared profile matches ports and store actually used.
 
 ## 6. External constraints referenced

@@ -1,8 +1,8 @@
 # Rust Binding (Draft Stub)
 
-Status: Draft stub (ADR-0003). Not normative. Becomes a proposed binding when the first Rust component (Tauri shell backend or `compute = kernel` module) is adopted. Entries marked "proposed" are starting points, not decisions.
+Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations. Entries marked "proposed" are starting points, not decisions.
 
-Class: `application`, `platform-shell` (Tauri backend crates follow the platform-shell applicability column).
+Class: `application`, `platform-shell` (Tauri backend crates follow the platform-shell applicability column). `application` covers `os-app` native interfaces, `os-tool` programs, `backend-service` services and compute kernels.
 
 ## Expected toolchain (proposed)
 
@@ -11,6 +11,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 - Boundaries: crates named for responsibility and mapped to roles in the role-mapping document; dependency direction enforced by `Cargo.toml` (a PURE-role crate depends on nothing with effects).
 - Serialization: `serde` with `#[serde(deny_unknown_fields)]` at ports (C-15).
 - WASM kernels: `wasm-bindgen` with typed-array interfaces only (profiles §3.8).
+- Sanitizers (MU-12) for `unsafe` regions and FFI adapters: Rust sanitizers are unstable `-Z` flags ([Rust Unstable Book](https://doc.rust-lang.org/beta/unstable-book/compiler-flags/sanitizer.html)), so a separate CI job on a pinned nightly toolchain runs those tests with `-Zsanitizer=address` (and `thread` where threads are used), or under Miri. Shipped builds stay on the pinned stable toolchain.
 
 ## Rule matrix (proposed)
 
@@ -31,30 +32,35 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 | C-13 | tool-checked | clippy `cognitive_complexity` |
 | C-14 | tool-checked | Data files validated by a build script or `include_str!` plus schema test |
 | C-15 | tool-checked | `serde` `deny_unknown_fields`; `schema_version` field required |
-| C-16 | tool-checked | Mandated crates recorded in the adoption record (`uuid` v7, `time` or `jiff` with UTC storage) |
+| C-16 | tool-checked | Mandated crates recorded in `.architecture-bindings.json` (`uuid` v7, `time` or `jiff` with UTC storage) |
 | C-17 | enforced-by-language | `Result<T, E>` with `thiserror`; `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]` outside `main` and tests |
-| C-18 | not-applicable | Rust has no VIEW role in current plans; revisit if a native UI appears |
+| C-18 | tool-checked where a VIEW exists | Mandatory for an `os-app` interface written in Rust: identifiers map to the toolkit's accessibility or automation identifiers (VW-2) and tests reference them (VW-3). Not applicable to kernels, Tauri backend crates, `os-tool` and `backend-service`, which have no VIEW |
 | C-19 | CI | fmt, clippy, test, deny, udeps |
 | C-20 | tool-checked | `#![deny(dead_code)]`, `cargo udeps` |
 | C-21 | tool-checked | WASM size recorded and checked (`twiggy` or file-size script) |
 | C-22 | review-checked | `cargo llvm-cov` threshold 90% on `pure` and `state` |
 | C-23 | tool-checked | C-3 mechanisms; injected clock trait |
 | C-24 | review-checked | |
-| C-25 | validator | |
+| C-25 | application check or review | Command in `checks[]` comparing `.architecture-bindings.json` with `Cargo.toml` |
 | C-26 | tool-checked | `cargo deny` |
-| C-27 | validator | |
+| C-27 | application check or review | Command in `checks[]` matching `#[allow]` attributes to the exceptions document |
 | C-28 | review-checked | |
 | C-29 | validator + review | |
 
 ## Rust-specific rules (proposed)
 
-- **RS-1** `unsafe` is forbidden outside a named `platform::ffi` module with an exception record.
+- **RS-1** `unsafe` is forbidden outside a named `platform::ffi` module, declared in `memoryUnsafe` as `kind: unsafe-region` (MU-1a). The module follows the [memory-unsafe code rules](../components/memory-unsafe-code.md).
 - **RS-2** Panics are not an error-handling path; `unwrap`/`expect` only in tests and build scripts.
 - **RS-3** Shared mutable state uses `Arc<Mutex<T>>` or `RwLock` placed in `state` or `platform` crates only; `pure` crates take and return owned or borrowed values.
 - **RS-4** Kernels expose `&[f64]` / `&mut [f64]` (or integer equivalents) and return `Result`; no allocation hidden behind the interface unless declared.
 - **RS-5** Numerical precision and determinism are declared in the kernel's doc comment and tested with fixed inputs.
 
+## Compute notes (proposed)
+
+- A portable WebGPU implementation (for example `wgpu`) is the default native `Compute` backend; vendor APIs are recorded substitutions ([compute components](../components/compute.md) CK-5).
+- Kernels follow RS-4 and RS-5 plus CK-3 and CK-4.
+
 ## Interoperability with the TypeScript binding
 
 - The WASM boundary is a port (C-4). TypeScript treats the kernel as PLATFORM-PURE; Rust treats the host as PLATFORM-AMBIENT.
-- Shared schemas are generated from one source (proposed: JSON Schema emitted from Rust types, consumed by Zod via a generator) so C-15 holds on both sides.
+- Shared schemas follow [portability](../portability.md) PT-2: JSON Schema is the source; Rust types and Zod validators are generated from it or tested against it, so C-15 holds on both sides.
