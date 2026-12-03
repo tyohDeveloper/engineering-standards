@@ -5,6 +5,8 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.2.1.0`: clarifications from OmniUnit's 1.2.0.0 adoption: the `.architecture-bindings.json` format and template (C-25), a pinned checker version for the AX-7 baseline, and named screen-reader pairs for AX-8. Third-component change. |
+| Hub policy | `1.2.0.0`: language, environment and component scope: new packaging values, session rules outside the browser, and the portability, views and accessibility, memory-unsafe code, compute and hosted LLM rule sets. Second-component change. |
 | Hub policy | `1.1.2.0`: session cleanup no longer reclaims a browser session because its lock is free; reclaim waits for the idle limit, since a discarded tab drops its lock and returns. Third-component change. |
 | Hub policy | `1.1.1.0`: corrections to released text found by the 1.2.0.0 council review: session cleanup no longer deletes live sessions, hosted restore covers blobs, entry points state hub authority. Third-component change. |
 | Hub policy | `1.1.0.0`: new normative durable-datastore architectural classification, with four access classes, observable guarantees, and manual review enforcement. Substantial multi-file policy addition, not a copy correction; no authority transfer or automatic application adoption. |
