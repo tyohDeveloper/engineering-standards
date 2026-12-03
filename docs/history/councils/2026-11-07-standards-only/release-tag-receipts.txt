@@ -1,0 +1,32 @@
+tag standards-1.0.0.0
+Tagger:     tyohDeveloper <50533494+tyohDeveloper@users.noreply.github.com>
+TaggerDate: Fri Oct 30 18:51:58 2026 +0000
+
+Standards release 1.0.0.0: delivery profiles, language-independent core, authority transfer (ADR-0002, ADR-0003, ADR-0004)
+
+commit 6adc1add6a2c512c7b81f436f2eb2f0eb8c04c28
+Merge: ce817f4 a44a9ef
+Author:     David Hoyt <50533494+tyohDeveloper@users.noreply.github.com>
+AuthorDate: Fri Oct 30 13:51:26 2026 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: Fri Oct 30 13:51:26 2026 -0500
+
+    Release 1.0.0.0 and ADR-0004 authority transfer
+    
+    Release 1.0.0.0 and ADR-0004 authority transfer
+tag standards-1.0.1.1
+Tagger:     tyohDeveloper <50533494+tyohDeveloper@users.noreply.github.com>
+TaggerDate: Fri Oct 30 20:51:11 2026 +0000
+
+Standards release 1.0.1.1: profiles.md status line correction
+
+commit 9f00458c2f11e8e057dc987b926b4cf1ec4db43e
+Merge: 33be117 ac9f7e2
+Author:     David Hoyt <50533494+tyohDeveloper@users.noreply.github.com>
+AuthorDate: Fri Oct 30 15:51:06 2026 -0500
+Commit:     GitHub <noreply@github.com>
+CommitDate: Fri Oct 30 15:51:06 2026 -0500
+
+    Merge pull request #9 from tyohDeveloper/release/1.0.1.1
+    
+    Release 1.0.1.1: profiles.md status line correction

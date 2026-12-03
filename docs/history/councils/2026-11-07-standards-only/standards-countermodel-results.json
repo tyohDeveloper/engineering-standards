@@ -1,0 +1,52 @@
+{
+  "node": "v22.23.4",
+  "scope": "standards text, exact isolated standards-validator function, and synthetic session model only",
+  "outcomes": [
+    {
+      "name": "control: permitted dynamic mode, no localization",
+      "input": {
+        "scope": [],
+        "mode": "dynamic"
+      },
+      "accepted": true,
+      "errors": []
+    },
+    {
+      "name": "challenge: reserved static mode, no localization",
+      "input": {
+        "scope": [],
+        "mode": "static"
+      },
+      "accepted": true,
+      "errors": []
+    },
+    {
+      "name": "control: reserved static mode, language scope",
+      "input": {
+        "scope": [
+          "language"
+        ],
+        "mode": "static",
+        "domains": [
+          "interface"
+        ],
+        "locales": [
+          "en"
+        ]
+      },
+      "accepted": false,
+      "errors": [
+        "Reserved localization.mode \"static\": synthetic-record"
+      ]
+    },
+    {
+      "name": "challenge: new session while an independent existing session is live",
+      "source": "standards/profiles.md section 2.2, especially new-session deletion and per-session locking",
+      "assumption": "The policy permits two independent sessions; it does not require origin-wide exclusivity before cleanup.",
+      "observed": "The prescribed cleanup deletes A's data despite A remaining live and holding its own session lock.",
+      "limitation": "A countermodel of the written algorithm only; no application repository or browser was inspected or executed.",
+      "competingInterpretation": "A globally single-session design could exclude this case, but the policy would need to declare and safely enforce that precondition.",
+      "allClausesCaveat": "If the separate one-writer rule covers cleanup writes to every target session, deleting A while its lock is held violates that rule. This model alone therefore does not prove data loss in a fully conformant implementation; it exposes the need to reconcile the cleanup and locking clauses."
+    }
+  ]
+}
