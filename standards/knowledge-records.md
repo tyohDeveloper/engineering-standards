@@ -75,5 +75,5 @@ Check: review-checked; the decision-question template carries both sections.
 
 ## E. What to handle next
 
-**KR-15 The next item comes from the graph and priorities, not from discussion order.** Ready items are those with no unresolved blockers (KR-8). Among ready items, order by the first priority layer, then the level (KR-11); unspecified items are offered for prioritization (KR-13). This removes circular reasoning about what to handle next.
+**KR-15 The next item comes from the graph and priorities, not from discussion order.** Ready items are those with no unresolved blockers (KR-8). Among ready items, order by the first priority layer, then the level (KR-11); unspecified items are offered first, together, for a priority decision (KR-13), not as the next work item. This removes circular reasoning about what to handle next.
 Check: review-checked; tool-checkable where the tracker exposes dependencies and labels.
