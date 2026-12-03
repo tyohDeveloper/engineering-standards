@@ -10,7 +10,7 @@ Maintain the shared engineering standards hub, review proposed changes, record d
 
 ## Boundaries
 
-GitHub is authoritative for this hub's versioned files and, from release 1.0.0.0 (ADR-0004), for the standards themselves. The `programming` wiki pages are superseded pointers; their last revisions are preserved verbatim under `references/source-snapshots/programming-wiki/`.
+GitHub is authoritative for this hub's versioned files and, from release 1.0.0.0 (ADR-0004), for the standards themselves. The `programming` wiki pages are superseded pointers; their last revisions are preserved verbatim under `docs/history/sources/source-snapshots/programming-wiki/`.
 
 Each application retains its own architecture, role/path mapping, deployment target, CI, data requirements, and exception records. Do not infer shared memory or instruction inheritance between Projects.
 
@@ -33,8 +33,8 @@ Do not copy `.git/`, installed dependencies, caches, downloaded scratch files, o
 - Done 2026-10-30: tag `standards-1.0.0.0` on `6adc1ad`; Project Files refreshed; wiki pages replaced with pointers (knowledge commit `cb5c015`); repository made public.
 - Version number resolved 2026-10-30: `1.0.0.0`, per the first-component rule for authority changes.
 - Done 2026-11-07 to 2026-12-02: releases `1.1.0.0` (durable-datastore classification), `1.1.1.0` (council corrections) and `1.1.2.0` (browser session reclaim at the idle limit), each tagged and listed in `releases/approved.json`.
-- Done 2026-12-03: release `1.2.0.0` (language, environment and component scope) approved by the owner and tagged; the pilot was closed early with OmniUnit evidence. Decisions are logged in [language and environment scope](docs/requirements/language-and-environment-scope.md).
-- Done 2026-12-03: release `1.2.1.0`: clarifications from OmniUnit's 1.2.0.0 adoption (C-25 bindings manifest format, AX-7 checker version, AX-8 named pairs).
+- Done 2026-12-03: release `1.2.0.0` (language, environment and component scope) approved by the owner and tagged; the pilot was closed early with evidence from the pilot application. Decisions are logged in [language and environment scope](docs/history/requirements/language-and-environment-scope.md).
+- Done 2026-12-03: release `1.2.1.0`: clarifications found in the first 1.2.0.0 adoption (C-25 bindings manifest format, AX-7 checker version, AX-8 named pairs).
 - Done 2026-12-02: Engineering Standards Project Files snapshot refreshed from `standards-1.0.1.0` to `standards-1.1.2.0` (`88d6ac1`); all 77 files verified against the tag tree; `SOURCE-SYNC.json` records the commit, file list and checks.
-- Register application adoption only after checking local role/path mappings and enforcement.
+- Applications adopt in their own repositories after checking local role/path mappings and enforcement; the hub records no adoptions (ADR-0006).
 - Decide which procedures to package as personal Skills; none is created by this scaffold.

@@ -22,4 +22,4 @@ If the automated accessibility check finds violations at adoption, list them in 
 
 ## Existing carve-outs (fill at adoption)
 
-List every pre-existing lint override, per-file exclusion, skipped test or disabled rule already in the repository (for example ESLint `overrides` blocks with inline EXCEPTION comments). Each becomes an entry above with the core rule it departs from, or is removed. Adoption is not complete while an inline carve-out lacks an entry here (pilot finding, OmniUnit 2026-10-30).
+List every pre-existing lint override, per-file exclusion, skipped test or disabled rule already in the repository (for example ESLint `overrides` blocks with inline EXCEPTION comments). Each becomes an entry above with the core rule it departs from, or is removed. Adoption is not complete while an inline carve-out lacks an entry here.

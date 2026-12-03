@@ -4,7 +4,7 @@
 
 ## Roles, not fixed directory shapes
 
-The imported [portable baseline, sections 0–2 and 18](../references/source-snapshots/history-and-prehistory/CODING-STANDARDS.md) defines the following roles. Each application records where its roles actually live; the imported application's path table is not reusable as-is.
+The imported portable baseline 2.2, sections 0–2 and 18 ([provenance](../docs/history/sources/README.md)), defines the following roles. Each application records where its roles actually live; no imported path table is reusable as-is.
 
 | Role | Responsibility |
 |---|---|

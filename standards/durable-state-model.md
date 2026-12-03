@@ -93,6 +93,6 @@ The following obligations are human-reviewed through the [architecture review](.
 | Declare consistency/conflict-resolution contracts for multiple writers. | Manual review of those contracts and the concurrent-writer cases. |
 | Keep ownership, browser-local binding, and processing exclusion distinct from the four classes. | Manual review of the supporting architectural boundaries and workflow cases. |
 
-Applications adopt a pinned policy release and immutable source commit through the existing [adoption process](../adoption/README.md). Existing application pins, adoption records, and validator/schema values are not automatically changed by this release.
+Applications adopt a pinned policy release and immutable source commit through the [adoption process](../governance/adoption.md). Existing application pins, adoption records, and validator/schema values are not automatically changed by this release.
 
 This revision changes the architectural standard, not individual application repositories. Resolve and test the standards model first, then consider individual application adoption or compliance.

@@ -2,9 +2,7 @@
 
 **Status:** Derived summary of imported v2.2; not an independent normative release.
 
-The exact requirements, carve-outs, and enforcement obligations remain in [the complete portable baseline](../references/source-snapshots/history-and-prehistory/CODING-STANDARDS.md).
-
-From release 1.0.0.0 the normative statement is the [language-independent core](coding-core.md) with [per-language bindings](bindings/) (ADR-0003, ADR-0004); the baseline below is the pinned predecessor and remains the governing text for applications that have not yet adopted 1.0.0.0.
+From release 1.0.0.0 the normative statement is the [language-independent core](coding-core.md) with [per-language bindings](bindings/) (ADR-0003, ADR-0004). The imported portable baseline 2.2 summarized below is the predecessor; it is kept unchanged as history ([provenance](../docs/history/sources/README.md)) and governs only an application that still pins it.
 
 ## Decomposition and responsibility
 
