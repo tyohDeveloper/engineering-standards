@@ -56,6 +56,10 @@ Files copied into a Perplexity Project are reference snapshots. They are not a l
 
 - [Durable datastore concurrency classification](standards/durable-state-model.md): normative architectural standard in [policy 1.1.0.0](releases/1.1.0.0.md), defining four datastore access classes and what an application/system must guarantee and may expect for each datastore it uses. Serialized accessor holds exclusive access to the entire datastore for a duration that may span multiple operations. Ownership, browser-local binding, and processing exclusion are supporting architectural clarifications; illustrations are non-normative. Application adoption remains explicit.
 
+## Review proposals
+
+- [Model council rubric](reviews/model-council-rubric.proposal.md): proposed, non-normative protocol for independent model reviews, evidence-backed findings, adversarial scenarios, and owner decision gates. Pending owner review; it does not replace the existing review procedures or change application adoption.
+
 ## Sources and license
 
 The unchanged baselines come from [history-and-prehistory at its pinned commit](https://github.com/tyohDeveloper/history-and-prehistory/blob/62c721d9b269bd6b25e202d0dbc8d94edf1e5d3b/docs/CODING-STANDARDS.md) and [Unicode-Explorer at its pinned commit](https://github.com/tyohDeveloper/Unicode-Explorer/blob/f48203173fce67959da14a1ccaa8e033af1ca220/docs/CODING-STANDARDS.md). Their application-specific sections must not be treated as shared defaults.
