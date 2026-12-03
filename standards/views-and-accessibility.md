@@ -12,7 +12,7 @@ Rules are numbered `VW-n` (views) and `AX-n` (accessibility). They add to the co
 
 **VW-3 Views are tested by identifier on each platform.** VIEW tests use the platform's UI automation framework, recorded in the binding, and reference identifiers only (C-22). Check: CI job per shipped platform.
 
-**VW-4 Design tokens are DATA.** Color, spacing, typography and motion values are one token set shared by all editions (C-14). Light, dark and high-contrast themes come from the same tokens. Check: token schema test; a search for literal colors in views.
+**VW-4 Design tokens are DATA.** Color, spacing, typography and motion values are one token set shared by all editions (C-14). Light, dark and high-contrast themes come from the same tokens. The token set is one file in a declared format: a JSON token file (for example the [Design Tokens Community Group format](https://www.designtokens.org/)) or, while the application has a single web edition, a stylesheet containing only custom-property definitions. Views refer to tokens by name. When a second edition needs the tokens, the set moves to JSON and each edition's form is generated from it (C-30). Check: a test that parses the token file and checks its names and values; a search for literal colors in views.
 
 **VW-5 Platform conventions are followed.** Native interfaces follow the host platform's conventions for menus, shortcuts, dialogs and navigation through the chosen toolkit. A deliberate departure is recorded with its reason. Check: review.
 
@@ -32,7 +32,7 @@ Rules are numbered `VW-n` (views) and `AX-n` (accessibility). They add to the co
 
 **AX-6 Right-to-left and localization work with assistive technology.** Accessible names are localized through the K rules, and RTL treatment (C-41) applies to accessible text. Check: an e2e test in an RTL locale where one is supported.
 
-**AX-7 Automated checks run in CI.** Web views run an automated accessibility checker (axe-core or equivalent) in e2e tests, and native views run the platform's accessibility audit where one can be automated. New violations block merge. Check: CI job.
+**AX-7 Automated checks run in CI.** Web views run an automated accessibility checker (axe-core or equivalent) in e2e tests, and native views run the platform's accessibility audit where one can be automated. New violations block merge. Violations present when the application adopts this rule are listed in a committed baseline file named by the exceptions document, each with an owner and expiry (C-27); the check fails on any violation not in the baseline, and a fixed violation is removed from it. Check: CI job; the baseline file.
 
 **AX-8 Screen-reader passes precede releases.** A full pass precedes each major release (a change in the application's first version component, or the first release on a platform): every shipped platform is checked with its screen reader across all primary flows, using VoiceOver on Apple platforms, TalkBack on Android, NVDA or Narrator on Windows, and Orca on Linux. Other releases that change a view get a smoke test: the changed views and one primary flow on one platform, rotating across platforms between releases. For `single-file` and other HTML5 deliverables, a platform is a browser and screen-reader pair on one OS (for example Safari with VoiceOver on macOS, Chrome with NVDA on Windows); a full pass covers the pairs for the OSes the README lists as supported. Findings are fixed or recorded under C-27. Check: release checklist.
 
