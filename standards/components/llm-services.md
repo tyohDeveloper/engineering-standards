@@ -29,13 +29,13 @@ Check: adoption record `profile.ports[]` for `LanguageModel`.
 
 **LM-6 Domain values are not delegated.** An LLM may propose; PURE code decides (C-5). A value that domain logic depends on is validated by PURE rules, and its origin is recorded. Grounded answers keep their citations through to display, so C-49 holds. Check: review; a test that citations reach the VIEW.
 
-**LM-7 Tools are allowlisted.** Tools offered to a model are an explicit list. Every tool call passes through CONTROLLER and is validated like any external input. Actions that change or delete data, send messages or spend money require user confirmation. Check: review; tests of rejected tool calls.
+**LM-7 Tools are allowlisted.** Tools offered to a model are an explicit list. Every tool call passes through CONTROLLER and is validated like any external input. Actions that change or delete data, send messages or spend money require user confirmation. In headless profiles (`os-tool`, `backend-service`), confirmation happens upstream: the invoking user's command or the calling service's authorized request is the confirmation, and the tool allowlist for those profiles excludes actions the caller has not authorized. Check: review; tests of rejected tool calls.
 
 ## Testing and evaluation
 
 **LM-8 Tests use recorded responses.** Unit and integration tests run against a fake `LanguageModel` implementation that replays recorded responses; no network (C-23). Live-provider tests run in a separate, opt-in CI job that does not gate merge. Recordings are refreshed deliberately, with the model and prompt version noted. Check: CI configuration; fixtures directory.
 
-**LM-9 Behavior is evaluated per version.** A versioned evaluation set with expected properties (schema validity, required facts, refusals, citation presence) runs for each model and prompt version. Results are recorded, and a regression beyond a declared threshold blocks release. Check: an evaluation job; the release checklist.
+**LM-9 Behavior is evaluated per version.** A versioned evaluation set with expected properties (schema validity, required facts, refusals, citation presence) runs for each model and prompt version. Each run records whether it ran live against the provider or against recorded responses. Results are recorded, and a regression beyond a declared threshold blocks release. The release gate may use the live opt-in job of LM-8; that job still does not gate merge, so the two rules are compatible. Check: an evaluation job; the release checklist.
 
 ## Data, secrets and cost
 
