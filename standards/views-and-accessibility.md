@@ -34,7 +34,7 @@ Rules are numbered `VW-n` (views) and `AX-n` (accessibility). They add to the co
 
 **AX-7 Automated checks run in CI.** Web views run an automated accessibility checker (axe-core or equivalent) in e2e tests, and native views run the platform's accessibility audit where one can be automated. New violations block merge. Check: CI job.
 
-**AX-8 A screen-reader pass precedes each release.** Each shipped platform is checked with its screen reader before release: VoiceOver on Apple platforms, TalkBack on Android, NVDA or Narrator on Windows, Orca on Linux. Findings are fixed or recorded under C-27. Check: release checklist.
+**AX-8 A screen-reader pass precedes each release.** A full pass precedes each major release (a change in the application's first version component, or the first release on a platform): every shipped platform is checked with its screen reader across all primary flows, using VoiceOver on Apple platforms, TalkBack on Android, NVDA or Narrator on Windows, and Orca on Linux. Other releases that change a view get a smoke test: the changed views and one primary flow on one platform, rotating across platforms between releases. For `single-file` and other HTML5 deliverables, a platform is a browser and screen-reader pair on one OS (for example Safari with VoiceOver on macOS, Chrome with NVDA on Windows); a full pass covers the pairs for the OSes the README lists as supported. Findings are fixed or recorded under C-27. Check: release checklist.
 
 **AX-9 Command-line output is accessible.** `os-tool` output does not depend on color or layout alone, offers a plain-text mode without decorative characters, and keeps machine-readable output separate (profiles §3.1). Check: tests of the plain-text mode.
 
