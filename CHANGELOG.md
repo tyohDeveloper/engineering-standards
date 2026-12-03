@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.0 (#102): TypeScript binding C-3 also bans its restricted globals when reached through `globalThis`, `window` or `self`, with `no-restricted-properties`; the `tests/typescript-rules/` fixture covers it.
+
 - Proposed for 1.4.2.0 (#75, council F-6): governance/adoption.md states the validator coverage as profiles §5 lists it. New hub checks: `checks[].requirement` names only rule IDs the standards define; `state none` requires `store none`; a C or C++ binding requires a `memoryUnsafe` entry in that language. The required-file list adds the standards index, durable-state model, artifact contract, knowledge records and ADRs 0002, 0003 and 0007.
 
 - Proposed for 1.4.2.0 (#92, council F-23): new rule LM-15, untrusted content placed in prompts is labeled, delimited data that never grants tool authority, and model-proposed actions pass the same authorization as user requests.

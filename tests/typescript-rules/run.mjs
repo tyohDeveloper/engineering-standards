@@ -11,14 +11,15 @@ const configs = {
   // C-3 as written from 1.4.2.0.
   current: {
     "no-restricted-globals": ["error", ...globals],
-    "no-restricted-properties": ["error", { object: "Math", property: "random" }],
+    "no-restricted-properties": ["error", { object: "Math", property: "random" },
+      ...["globalThis", "window", "self"].flatMap((object) => globals.map((property) => ({ object, property })))],
   },
   // Control: C-3 before 1.4.2.0 listed Math.random under no-restricted-globals.
   "control-pre-1.4.2.0": { "no-restricted-globals": ["error", ...globals, "Math.random"] },
 };
 const expected = {
-  current: { "random.js": true, "fetch.js": true, "allowed.js": false },
-  "control-pre-1.4.2.0": { "random.js": false, "fetch.js": true, "allowed.js": false },
+  current: { "random.js": true, "fetch.js": true, "global-fetch.js": true, "allowed.js": false },
+  "control-pre-1.4.2.0": { "random.js": false, "fetch.js": true, "global-fetch.js": false, "allowed.js": false },
 };
 
 let failed = 0;

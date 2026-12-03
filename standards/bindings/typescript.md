@@ -22,7 +22,7 @@ Class: `application`.
 |---|---|---|
 | C-1 | tool-checked | Responsibility-named directories mapped to roles in the application's role-mapping document (`roleMappingDocument`); the boundaries plugin element types are generated from that mapping, never from layer-named folders |
 | C-2 | tool-checked | Boundaries plugin rules keyed by role: PURE and DATA import only PURE/DATA; PLATFORM-AMBIENT, MODEL, REMOTE imported only from CONTROLLER |
-| C-3 | tool-checked | `no-restricted-globals` (`Date`, `fetch`, `localStorage`, `crypto`, `performance`), `no-restricted-properties` (`Math.random`), and `no-restricted-imports`, scoped to PURE and DATA directories via overrides. `no-restricted-globals` matches identifiers only, so a member such as `Math.random` needs `no-restricted-properties`; the fixture in `tests/typescript-rules/` shows both |
+| C-3 | tool-checked | `no-restricted-globals` (`Date`, `fetch`, `localStorage`, `crypto`, `performance`), `no-restricted-properties` (`Math.random`, and each of those globals on `globalThis`, `window` and `self`), and `no-restricted-imports`, scoped to PURE and DATA directories via overrides. `no-restricted-globals` matches identifiers only, so a member such as `Math.random` or `globalThis.fetch` needs `no-restricted-properties`; the fixture in `tests/typescript-rules/` shows both |
 | C-4 | review-checked | Port interfaces are declared in a CONTROLLER-role module named for the capability; implementations are PLATFORM-AMBIENT, MODEL or REMOTE modules per the role mapping |
 | C-5 | review-checked | Architecture review item |
 | C-6 | tool-checked | `import/no-default-export`; one-export rule; `no-restricted-imports` on `lib`, `utils`, `helpers`, barrel paths |
