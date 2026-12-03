@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "description": "Owner-approved standards releases. An adoption record's policyVersion must be listed here. The approval commit of a release adds its entry; drafts are never listed.",
+  "description": "Owner-approved standards releases. An adoption record's policyVersion must be listed here. The approval commit of a release adds its entry; drafts are never listed. Each entry's commit is the commit its tag points to; it is added in the first commit after tagging, because the tagged commit cannot contain its own hash.",
   "releases": [
-    { "version": "1.0.0.0", "approvedOn": "2026-10-30", "tag": "standards-1.0.0.0" },
-    { "version": "1.0.1.0", "approvedOn": "2026-10-30", "tag": "standards-1.0.1.0" },
-    { "version": "1.0.1.1", "approvedOn": "2026-10-30", "tag": "standards-1.0.1.1" },
-    { "version": "1.1.0.0", "approvedOn": "2026-11-07", "tag": "standards-1.1.0.0" },
-    { "version": "1.1.1.0", "approvedOn": "2026-12-02", "tag": "standards-1.1.1.0" }
+    { "version": "1.0.0.0", "approvedOn": "2026-10-30", "tag": "standards-1.0.0.0", "commit": "6adc1add6a2c512c7b81f436f2eb2f0eb8c04c28" },
+    { "version": "1.0.1.0", "approvedOn": "2026-10-30", "tag": "standards-1.0.1.0", "commit": "bb876dd97747e1940aa41ea480eac85044b737aa" },
+    { "version": "1.0.1.1", "approvedOn": "2026-10-30", "tag": "standards-1.0.1.1", "commit": "9f00458c2f11e8e057dc987b926b4cf1ec4db43e" },
+    { "version": "1.1.0.0", "approvedOn": "2026-11-07", "tag": "standards-1.1.0.0", "commit": "b3220efdb240222e73e7606d1d6ce057a43eb919" },
+    { "version": "1.1.1.0", "approvedOn": "2026-12-02", "tag": "standards-1.1.1.0", "commit": "bbf37cb106110395cb695b6f002fc786ee308f5d" }
   ]
 }

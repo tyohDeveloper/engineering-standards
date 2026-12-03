@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -179,6 +180,8 @@ function validateProfile(record, file) {
   }
   if (profile.packaging === "os-app") {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
+    expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
+      `os-app requires an application-class binding: ${file}`);
   }
   if (profile.packaging === "os-tool") {
     expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
@@ -226,7 +229,19 @@ function validateProfile(record, file) {
 }
 const approvedReleases = readJson("releases/approved.json").releases ?? [];
 const approvedVersions = approvedReleases.map((release) => release.version);
+const tagCommit = (tag) => {
+  try {
+    return execFileSync("git", ["-C", root, "rev-parse", "--verify", "--quiet", `${tag}^{commit}`],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch { return undefined; }
+};
 for (const release of approvedReleases) {
+  if (release.commit !== undefined) {
+    expect(/^[a-f0-9]{40}$/.test(release.commit), `Approved release ${release.version} has an invalid commit`);
+    const tagged = tagCommit(release.tag);
+    expect(tagged === undefined || tagged === release.commit,
+      `Approved release ${release.version} commit does not match tag ${release.tag}`);
+  }
   const note = path.join(root, "releases", `${release.version}.md`);
   expect(fs.existsSync(note), `Approved release ${release.version} has no release note`);
   expect(/^standards-\d+\.\d+\.\d+\.\d+$/.test(release.tag ?? "") && release.tag === `standards-${release.version}`,
@@ -243,7 +258,12 @@ for (const file of adoptionFiles) {
   expect(record.status === "adopted", `Adoption not approved: ${file}`);
   expect(/^[a-f0-9]{40}$/.test(record.sourceCommit), `Unpinned adoption: ${file}`);
   for (const key of ["applicationRepository", "policyVersion", "approvedBy", "adoptedOn"]) {
-    expect(nonEmpty(record[key]) && !record[key].includes("<"), `Incomplete ${key}: ${file}`);
+    expect(nonEmpty(record[key]), `Incomplete ${key}: ${file}`);
+  }
+  const release = approvedReleases.find((entry) => entry.version === record.policyVersion);
+  if (release?.commit !== undefined) {
+    expect(record.sourceCommit === release.commit,
+      `sourceCommit does not match the commit of release ${record.policyVersion} (releases/approved.json): ${file}`);
   }
   if (record.sourceTag !== undefined) {
     expect(record.sourceTag === `standards-${record.policyVersion}`,
@@ -261,7 +281,7 @@ for (const file of adoptionFiles) {
     }
   }
   for (const value of stringsIn(record)) {
-    expect(!/^<[^<>]+>$/.test(value), `Template placeholder "${value}": ${file}`);
+    expect(!/(^|[\s("'=:])<[^<>@]+>/.test(value), `Template placeholder "${value}": ${file}`);
     expect(value === value.trim(), `Leading or trailing whitespace in "${value}": ${file}`);
   }
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);
