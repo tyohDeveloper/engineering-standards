@@ -497,3 +497,20 @@ for (const [name, matches] of [["matching the tag passes", true], ["not matching
     else { assert.notEqual(result.status, 0); assert.match(result.stderr, /does not match tag standards-9\.0\.0\.0/); }
   });
 }
+
+// S-5 (council round 2): profile coherence and the application binding for every packaging.
+for (const [name, overrides, failure] of [
+  ["hosted-web with only a schema binding fails", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" }, ports: [] }, bindings: [{ language: "sql", class: "schema" }] }, /requires an application-class binding/],
+  ["hosted-durable with store none fails", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "none", identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" }, ports: [] } }, /hosted-durable requires a store/],
+  ["hosted-durable with network none fails", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "authenticated", network: "none", compute: "interactive", localization: { scope: "none" }, ports: [] }, bindings: [{ language: "typescript", class: "application" }, { language: "sql", class: "schema" }] }, /hosted-durable requires network/],
+  ["sql binding without an sql store fails", { profile: { state: "session", packaging: "hosted-web", store: "blob-only", identity: "none", network: "none", compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Blobs", implementation: "default" }] }, bindings: [{ language: "typescript", class: "application" }, { language: "sql", class: "schema" }] }, /sql binding requires an sql store/],
+  ["hosted-durable sql application passes", { profile: { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "authenticated", network: "required", compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Store", implementation: "default" }] }, bindings: [{ language: "typescript", class: "application" }, { language: "sql", class: "schema" }] }, null],
+]) {
+  test(`profile coherence: ${name}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2(overrides));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}

@@ -181,9 +181,15 @@ function validateProfile(record, file) {
   if (profile.packaging === "os-app") {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
   }
-  if (["os-app", "os-tool", "backend-service"].includes(profile.packaging)) {
-    expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
-      `${profile.packaging} requires an application-class binding: ${file}`);
+  // Every packaging ships code, so every record declares an application-class binding (D11, extended in 1.2.2.0).
+  expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
+    `${profile.packaging} requires an application-class binding: ${file}`);
+  if (profile.state === "hosted-durable") {
+    expect(profile.store !== "none", `hosted-durable requires a store other than "none": ${file}`);
+    expect(profile.network !== "none", `hosted-durable requires network other than "none": ${file}`);
+  }
+  if ((record.bindings ?? []).some((binding) => binding?.language === "sql")) {
+    expect(["sql+json", "sql+json+blob"].includes(profile.store), `an sql binding requires an sql store: ${file}`);
   }
   if (profile.packaging === "os-tool") {
     expect(Array.isArray(profile.privileges) && profile.privileges.every(nonEmpty),
