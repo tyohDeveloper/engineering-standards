@@ -514,3 +514,17 @@ for (const [name, overrides, failure] of [
     else assert.equal(result.status, 0, result.stderr);
   });
 }
+
+// S-7 (council round 2): an os-app or os-tool Store names its local engine.
+for (const [name, implementation, failure] of [["default Store engine fails", "default", /must name its local engine/], ["named Store engine passes", "embedded Postgres (PGlite)", null]]) {
+  test(`os-app store: ${name}`, (t) => {
+    const directory = fixture(t);
+    fs.writeFileSync(path.join(directory, "adoption/example.json"), adoptionV2({
+      profile: { state: "device-durable", packaging: "os-app", ui: "Slint", store: "sql+json", identity: "device-user", network: "none", compute: "interactive",
+        localization: { scope: "none" }, ports: [{ name: "Store", implementation, ...(implementation === "default" ? {} : { reason: "bundled engine" }) }] },
+      bindings: [{ language: "rust", class: "application" }, { language: "sql", class: "schema" }] }));
+    const result = run(directory);
+    if (failure) { assert.notEqual(result.status, 0); assert.match(result.stderr, failure); }
+    else assert.equal(result.status, 0, result.stderr);
+  });
+}

@@ -184,6 +184,11 @@ function validateProfile(record, file) {
   // Every packaging ships code, so every record declares an application-class binding (D11, extended in 1.2.2.0).
   expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
     `${profile.packaging} requires an application-class binding: ${file}`);
+  if (["os-app", "os-tool"].includes(profile.packaging)) {
+    const store = (profile.ports ?? []).find((port) => port?.name === "Store");
+    expect(!store || (nonEmpty(store.implementation) && store.implementation !== "default"),
+      `${profile.packaging} Store port must name its local engine as implementation, not "default": ${file}`);
+  }
   if (profile.state === "hosted-durable") {
     expect(profile.store !== "none", `hosted-durable requires a store other than "none": ${file}`);
     expect(profile.network !== "none", `hosted-durable requires network other than "none": ${file}`);

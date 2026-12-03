@@ -164,7 +164,7 @@ Defaults for the ADR-0005 packaging values:
 
 | Port | `os-app` | `os-tool` | `backend-service` |
 |---|---|---|---|
-| `Store` | Postgres dialect within the PGlite subset; the local engine (embedded or bundled Postgres) is recorded in the adoption record | As `os-app`, or none | Postgres |
+| `Store` | Postgres dialect within the PGlite subset; the local engine (embedded or bundled Postgres) is named as the `Store` port's `implementation` in the adoption record, never `default` | As `os-app`, or none | Postgres |
 | `Blobs` | Per-user OS data directory | Per-user OS data directory or paths given as input | Object storage or filesystem |
 | `Files` | Native dialogs through the UI toolkit | Paths from arguments or configuration | Upload and download endpoints |
 | `Secrets` | OS credential store (macOS Keychain, Windows Credential Manager, Linux Secret Service) | OS credential store or environment | Environment or KMS |
