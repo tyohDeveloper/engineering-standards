@@ -22,7 +22,7 @@ Name the components expected to stay portable, with their likely target language
 
 ## Components and views
 
-List compute components, or state that there are none (CK-1). Name the design-token file and its format (VW-4). For a SQL store, list the database objects the table definitions do not model (functions, triggers, views, sequences, policies), the drift check's exclusion list, and any options asserted in the catalog (SQL binding). List each `memoryUnsafe` entry with its boundary module, or `use: unshipped` for build-only libraries (MU-1a, MU-1b).
+List compute components, or state that there are none (CK-1). Where the application has a VIEW, name the design-token file and its format (VW-4). For a SQL store, list the database objects the table definitions do not model (functions, triggers, views, sequences, policies), the drift check's exclusion list, and any options asserted in the catalog (SQL binding). List each `memoryUnsafe` entry with its boundary module, or `use: unshipped` for build-only libraries (MU-1a, MU-1b).
 
 ## Decisions and checks
 

@@ -24,14 +24,15 @@
     "ui": "<native UI toolkit; required when packaging is os-app>",
     "privileges": ["<OS privileges beyond the invoking user; required list when packaging is os-tool, empty for none>"],
     "localization": {
-      "scope": ["<language | numeric | datetime>"],
+      "scope": "<the string none, or an array of language | numeric | datetime>",
       "mode": "dynamic",
       "domains": ["<translation domain, when scope includes language>"],
       "locales": ["<supported locale codes, when scope includes language>"]
     },
     "ports": [
       { "name": "<Store | Blobs | Files | Secrets | Jobs | Identity | Compute | LanguageModel>", "implementation": "default" },
-      { "name": "<port>", "implementation": "<non-default implementation>", "reason": "<why>" }
+      { "name": "<port>", "implementation": "<non-default implementation>", "reason": "<why>" },
+      { "name": "Store", "implementation": "<os-app or os-tool: the local engine, never default>", "reason": "<engine choice>" }
     ]
   },
   "memoryUnsafe": [
