@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#71 step 2, decision D-1): new normative page `standards/baseline-rules.md`, rules BL-1 to BL-7, extracted from the v2.2 baseline sections the standards depend on and do not restate. Citations move to it in the next step.
+
 - Proposed for 1.4.2.1 (#71 step 1, council F-2): bare section references to the baseline (C-16 check, profiles migration exception, profiles clock row) name the baseline; C-1 lists PURE-CORE as the core part of PURE with a lower file limit.
 
 - Proposed for 1.4.2.1 (#85, council F-16): templates define `applicationCommit` as the commit the adoption was reviewed against, add a `datastore-ownership.json` template with the companion-page fields, and give the architecture template a datastores and access-classes section.

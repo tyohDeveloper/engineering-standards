@@ -28,7 +28,7 @@ const required = [
   "docs/history/README.md", "docs/adr/0006-standards-do-not-reference-applications.md",
   "releases/0.1.0.0.md", "releases/1.0.0.0.md", "docs/adr/0004-authority-transfer.md",
   "standards/README.md", "standards/durable-state-model.md", "standards/artifact-contract.md",
-  "standards/knowledge-records.md", "docs/adr/0002-delivery-profiles.md", "docs/adr/0003-language-independent-core.md",
+  "standards/knowledge-records.md", "standards/baseline-rules.md", "docs/adr/0002-delivery-profiles.md", "docs/adr/0003-language-independent-core.md",
   "docs/adr/0007-knowledge-records.md",
 ];
 

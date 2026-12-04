@@ -14,6 +14,7 @@ This table is the one list of standards pages. `tools/validate.mjs` checks that 
 | Page | Status | Content |
 |---|---|---|
 | [Coding core](coding-core.md) | normative | Language-independent rules `C-1`–`C-49`, each with its check requirement (from 1.0.0.0, ADR-0003). |
+| [Baseline rules](baseline-rules.md) | normative | `BL-1`–`BL-7`: the v2.2 baseline rules the standards depend on and don't restate: function and file length, one export per file, UI identifiers, exceptions, application versions, authority and mandated bindings (from 1.5.0.0, D-1). |
 | [TypeScript binding](bindings/typescript.md) | normative | TypeScript mechanisms for the coding core (from 1.0.0.0). |
 | [Rust](bindings/rust.md), [Swift](bindings/swift.md), [Kotlin](bindings/kotlin.md), [Clojure](bindings/clojure.md) (JVM), [ClojureScript](bindings/clojurescript.md), [Java](bindings/java.md), [Haskell](bindings/haskell.md), [C](bindings/c.md), [C++](bindings/cpp.md), [Python](bindings/python.md), [R](bindings/r.md), [SQL](bindings/sql.md) bindings | draft | Stubs; until promotion the class column of the coding core sets the minimum obligations. Bindings declare a language class (application, platform-shell, tooling, analysis, schema). |
 | [Delivery profiles](profiles.md) | normative | Seven declared dimensions, state classes, value-bound rules, platform ports (from 1.0.0.0, ADR-0002). |
