@@ -93,8 +93,8 @@ Check: tool-checked schema validation.
 **C-15 Boundaries validate.** Every value entering from outside the process (network, storage, file, user input) is validated against a schema before use. Documents carry a `schemaVersion`.
 Check: tool-checked at the port layer; review.
 
-**C-16 Identifiers and time.** Identifiers are UUIDs (v7 where ordering matters). Timestamps are stored in UTC with explicit offsets at boundaries. Counting and indexing follow C-16a.
-Check: tool-checked by the mandated binding (BL-7).
+**C-16 Identifiers and time.** Identifiers are UUIDs (v7 where ordering matters). A link between records, or from a record to a subset inside the data, uses a UUID or a unique semantic symbol: a stable name declared unique in its schema (proposed for 1.8.6.0). A link never uses a position, index or display text. Identifiers the application generates stay UUIDs. Timestamps are stored in UTC with explicit offsets at boundaries. Counting and indexing follow C-16a.
+Check: tool-checked by the mandated binding (BL-7); the uniqueness of semantic symbols by schema validation (C-14); links by review.
 
 **C-16a Everything is zero-indexed.** Rows, keys within a row, stack levels, registers, panes and any other ordered sequence, in code, data and task descriptions; where a description gives both position and name they must agree under zero-based counting.
 Check: review; tests where indices are data.
