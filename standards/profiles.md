@@ -104,7 +104,7 @@ Rules:
 - One application, one database: a `hosted-durable` store has exactly one writing application (companion page non-goal). A second writer is the §3.4 trigger for REMOTE, not a shared schema.
 - Destructive schema changes use expand/contract across releases; prepared statements for hot paths; a connection pooler (PgBouncer or provider equivalent) in front of Postgres; ephemeral state (sessions, rate counters) in a KV store, not in Postgres tables.
 - Bot protection on public endpoints in addition to rate limiting.
-- With `identity = seeded-owner`, an access gate (private network, identity-aware proxy, or localhost) stands in front of the application.
+- With `identity = seeded-owner`, an access gate (private network, identity-aware proxy, or localhost) stands in front of the application. `identity = none` is not allowed with `hosted-durable`; a single-owner deployment uses `seeded-owner` behind the gate (§5).
 
 ### 2.6 `shared-data` (reserved)
 Multiple applications read one database that a single service owns and writes; consumers are REMOTE (companion page `coding-standards-platform-model-remote`). This does not relax the one-application-one-database rule of §2.5; it is the REMOTE arrangement for the case where that rule would otherwise be broken. Constraints only, in §3.8.
@@ -216,7 +216,7 @@ An adoption record lists which ports the application uses and, where it departs 
   - `single-file`: `network = none`; `store` is `none` or `blob-only`; `state` is `none`, `session` or `browser-local`;
   - `os-app` and `os-tool`: `state` is `none`, `session` or `device-durable`;
   - `backend-service`: `network = required`; `identity` is `authenticated` or `seeded-owner`.
-  - `hosted-durable`: `store` is not `none` and `network` is not `none`;
+  - `hosted-durable`: `store`, `network` and `identity` are not `none` (a single-owner deployment uses `seeded-owner`);
   - a `sql` binding: `store` is `sql+json` or `sql+json+blob`;
   - `state = none`: `store = none` (§2.1);
   - a `c` or `cpp` binding: a `memoryUnsafe` entry in that language (MU-1).
