@@ -39,7 +39,7 @@ Check: adoption record `profile.ports[]` for `LanguageModel`.
 
 ## Data, secrets and cost
 
-**LM-10 What may be sent is declared.** The architecture document lists the data classes each provider may receive. Secrets, credentials and personal data are excluded unless a basis is recorded. Redaction happens at the adapter boundary. The provider's data-retention terms are recorded. Check: review; adapter tests with redaction fixtures.
+**LM-10 What may be sent is declared.** The architecture document lists the data classes each provider may receive. Secrets, credentials and personal data are excluded unless a basis is recorded; personal data sent to a provider appears in the PD-1 inventory. Redaction happens at the adapter boundary. The provider's data-retention terms are recorded. Check: review; adapter tests with redaction fixtures.
 
 **LM-11 Keys stay out of clients.** API keys reach the adapter through the `Secrets` port (C-31). Browser-only profiles hold no secrets (profiles §3.6), so HTML5 applications call a `backend-service` or `hosted-web` server that holds the key. Native editions store only user-supplied keys, in the OS credential store. Check: secret scanning; review.
 
@@ -47,6 +47,6 @@ Check: adoption record `profile.ports[]` for `LanguageModel`.
 
 **LM-13 Failure is visible and graceful.** When the service is unavailable or over budget, the feature reports this and the rest of the application keeps working (profiles §3.5). Streaming and long runs go through `Jobs` with progress and cancellation. Check: tests with a failing fake.
 
-**LM-14 Logging follows the data policy.** Prompts and responses are logged only as LM-10 allows, with a declared retention period. Check: review.
+**LM-14 Logging follows the data policy.** Prompts and responses are logged only as LM-10 allows, with a declared retention period (PD-4); logs that hold personal data follow PD-5. Check: review.
 
 **LM-15 Untrusted content never grants authority.** Content the application did not author and the user did not type into the request (retrieved documents, web pages, files, email, tool results and earlier model output) goes into the input as labeled, delimited data, separate from the instructions, and the instructions say it is data. It never adds, enables or widens a tool. An action a model proposes after reading such content passes the same authorization and confirmation as the same action requested directly by the user (LM-7); the request's origin does not lower the bar. LM-5 covers the output side. Check: boundary tests in which a hostile fixture document instructs the model to call a tool, and the call is rejected or held for confirmation.
