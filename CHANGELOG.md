@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.7.0.0 (#156, ADR-0008): `governance/adoption.md` states the one-way dependency (normative directories name no application; applications are uplifted separately), `governance/authority-and-release.md` limits release verification to hub inputs, `docs/adr/` is declared non-normative records, and the release template gains a manual application-name review.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.

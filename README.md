@@ -35,7 +35,7 @@ This documentation repository has no application build or deployed site. Validat
 | [reviews/](reviews/architecture-review.md) | Repeatable review procedures suitable for later packaging as personal Skills. |
 | [templates/](templates/README.md) | Application adoption, architecture, coding guidance, exceptions, and release templates. |
 | [lifecycle/](lifecycle/README.md) | Draft, non-normative business-to-CI lifecycle layer above the standards, with an HTML field guide to Anthropic's tools. |
-| [docs/adr/](docs/adr/0001-establish-standards-hub.md) | Immutable architecture/governance decision records. |
+| [docs/adr/](docs/adr/README.md) | Non-normative, dated architecture/governance decision records; the rules are in `standards/` and `governance/`. |
 | [docs/history/](docs/history/README.md) | Non-normative history, which may name applications: imported source snapshots and provenance manifest, wiki reconciliation, requirements logs, pilot statements and the retired adoption registry. |
 | [tests/](tests/browser-session/README.md) | Validator tests, the session-lock race tests (`tests/session-lock/`) and the manual browser session test (`tests/browser-session/`). |
 | [releases/](releases/approved.json) | Release notes (meaning, scope, verification, adoption effects) and `approved.json`, the list of owner-approved releases. Latest approved: [1.6.0.0](releases/1.6.0.0.md). |

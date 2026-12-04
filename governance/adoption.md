@@ -2,6 +2,15 @@
 
 Applications refer to the standards; the standards do not refer to applications ([ADR-0006](../docs/adr/0006-standards-do-not-reference-applications.md)). The hub keeps no record of which applications have adopted which release. Each application holds its own record and checks it in its own CI.
 
+## One-way dependency
+
+From release 1.7.0.0 (ADR-0008), restating ADR-0006 with the owner's statement of 2026-12-03:
+
+- The standards and the applications form a directed acyclic graph with the standards on top. Applications refer to the standards; nothing in the standards refers to an application.
+- Normative directories are `standards/`, `governance/`, `templates/`, `tools/` and `tests/`. Files in them, and the root files `README.md`, `AGENTS.md`, `PROJECT-CONTEXT.md` and `CHANGELOG.md`, name no application, application repository or application file.
+- An application may be named only in a non-normative file in a directory that holds no normative file: `releases/` notes, `docs/adr/` and `docs/history/`.
+- Refining the standards does not advance any application. Bringing applications up to a release is a separate, later process, done in each application's repository under its own plan.
+
 ## Adopting a release
 
 - Review the application's actual architecture and its role and path mapping.
