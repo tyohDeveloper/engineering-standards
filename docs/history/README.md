@@ -10,5 +10,6 @@
 | [pilots/](pilots/1.2.0.0-pilot.md) | Pilot statements for trials of draft releases. |
 | [councils/](councils/README.md) | Verbatim records of model-council reviews of the standards. |
 | [adoption-registry.md](adoption-registry.md) | The retired per-application adoption registry, as it stood at retirement. |
+| [changelog-before-1.3.0.0.md](changelog-before-1.3.0.0.md) | The changelog release sections for 0.1.0.0 to 1.2.2.0, moved unchanged from `CHANGELOG.md` in 1.7.0.0. |
 
 Dated decision records stay where they are: ADRs in [`docs/adr/`](../adr/), release notes in [`releases/`](../../releases/README.md) and the release sections of the [changelog](../../CHANGELOG.md). They are not rewritten; only links to moved files were updated. From release 1.3.0.0 their normative parts name no application.
