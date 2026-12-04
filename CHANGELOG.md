@@ -2,32 +2,34 @@
 
 ## Unreleased
 
-- Proposed for 1.4.2.0 (owner decision, docs/history/requirements/system-environment-and-io.md §3): profiles §3.6 `Identity` uses the hosting environment's authentication and authorization for `authenticated`; where it supplies none, well-regarded libraries, with Better Auth, CASL or casbin and argon2 as non-normative examples. No home-grown authentication or authorization.
-
-- Proposed for 1.4.2.0 (#102): TypeScript binding C-3 also bans its restricted globals when reached through `globalThis`, `window` or `self`, with `no-restricted-properties`; the `tests/typescript-rules/` fixture covers it.
-
-- Proposed for 1.4.2.0 (#75, council F-6): governance/adoption.md states the validator coverage as profiles §5 lists it. New hub checks: `checks[].requirement` names only rule IDs the standards define; `state none` requires `store none`; a C or C++ binding requires a `memoryUnsafe` entry in that language. The required-file list adds the standards index, durable-state model, artifact contract, knowledge records and ADRs 0002, 0003 and 0007.
-
-- Proposed for 1.4.2.0 (#92, council F-23): new rule LM-15, untrusted content placed in prompts is labeled, delimited data that never grants tool authority, and model-proposed actions pass the same authorization as user requests.
-
-- Proposed for 1.4.2.0 (#95, council F-26): the release workflow compares added or changed rule IDs with the release note, states the version component and why, and moves included CHANGELOG entries out of Unreleased at tagging. Earlier releases are not reclassified.
-
-- Proposed for 1.4.2.0 (#80, council F-11): the profiles §3.6 `Store` contract is language-neutral (Postgres dialect, PGlite subset, schema-sourced row types); Drizzle moves to the TypeScript binding Toolchain.
-
-- Proposed for 1.4.2.0 (#97, council F-29): profiles §3.6 port tables say "Hub default binding" for clock and identifiers, matching the statement below them that these libraries are hub defaults, not mandates.
-
-- Proposed for 1.4.2.0 (#70, council F-1): `standards/README.md` holds the one index of standards pages, each with one status word (`normative`, `advisory`, `draft`, `navigation`), checked by the validator. README and AGENTS.md point to it instead of keeping their own lists. Knowledge records are `advisory`. Stale "not yet exported" text removed.
-
-- Proposed for 1.4.2.0 (#81, council F-12): TypeScript binding C-3 bans `Math.random` with `no-restricted-properties`, because `no-restricted-globals` does not match members; fixture in `tests/typescript-rules/`. C-10 checks `scope-*` tests from the runner's listing, not a source search.
-
-- Proposed for 1.4.2.0 (#73, council F-4): profiles §2.2.1 lock identity gives one retry rule per path. A starting session repeats from creating the directory; a resuming session repeats from its existence check, as Resume already said.
-
-- Draft release note for 1.4.2.0: [releases/1.4.2.0.md](releases/1.4.2.0.md).
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+
+## 1.4.2.0 — 2026-12-03
+
+- Release 1.4.2.0, owner-approved 2026-12-03 (PR #111, decisions in #69): council fixes, LM-15, stricter adoption checks, Identity from the hosting environment. See the [release note](releases/1.4.2.0.md).
+
+- (owner decision, docs/history/requirements/system-environment-and-io.md §3): profiles §3.6 `Identity` uses the hosting environment's authentication and authorization for `authenticated`; where it supplies none, well-regarded libraries, with Better Auth, CASL or casbin and argon2 as non-normative examples. No home-grown authentication or authorization.
+
+- (#102): TypeScript binding C-3 also bans its restricted globals when reached through `globalThis`, `window` or `self`, with `no-restricted-properties`; the `tests/typescript-rules/` fixture covers it.
+
+- (#75, council F-6): governance/adoption.md states the validator coverage as profiles §5 lists it. New hub checks: `checks[].requirement` names only rule IDs the standards define; `state none` requires `store none`; a C or C++ binding requires a `memoryUnsafe` entry in that language. The required-file list adds the standards index, durable-state model, artifact contract, knowledge records and ADRs 0002, 0003 and 0007.
+
+- (#92, council F-23): new rule LM-15, untrusted content placed in prompts is labeled, delimited data that never grants tool authority, and model-proposed actions pass the same authorization as user requests.
+
+- (#95, council F-26): the release workflow compares added or changed rule IDs with the release note, states the version component and why, and moves included CHANGELOG entries out of Unreleased at tagging. Earlier releases are not reclassified.
+
+- (#80, council F-11): the profiles §3.6 `Store` contract is language-neutral (Postgres dialect, PGlite subset, schema-sourced row types); Drizzle moves to the TypeScript binding Toolchain.
+
+- (#97, council F-29): profiles §3.6 port tables say "Hub default binding" for clock and identifiers, matching the statement below them that these libraries are hub defaults, not mandates.
+
+- (#70, council F-1): `standards/README.md` holds the one index of standards pages, each with one status word (`normative`, `advisory`, `draft`, `navigation`), checked by the validator. README and AGENTS.md point to it instead of keeping their own lists. Knowledge records are `advisory`. Stale "not yet exported" text removed.
+
+- (#81, council F-12): TypeScript binding C-3 bans `Math.random` with `no-restricted-properties`, because `no-restricted-globals` does not match members; fixture in `tests/typescript-rules/`. C-10 checks `scope-*` tests from the runner's listing, not a source search.
+
+- (#73, council F-4): profiles §2.2.1 lock identity gives one retry rule per path. A starting session repeats from creating the directory; a resuming session repeats from its existence check, as Resume already said.
 
 ## 1.4.1.0 — 2026-12-03
 
