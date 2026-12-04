@@ -14,12 +14,13 @@ Each rule has a stable number `C-n`, an intent, and a check requirement. Binding
 - the clock and timers;
 - randomness, including identifiers generated from it and the cryptographic material drawn from it: keys, nonces, salts and random bytes;
 - reading keys and other secrets from storage (C-31);
+- cryptography other than hashing: encryption, decryption, signing and verification;
 - the environment: variables, command-line arguments, and locale and platform queries;
 - other OS calls: processes, signals and devices.
 
 OS-level I/O is one kind of I/O. Rules and bindings refer to this list rather than restating it.
 
-Being cryptographic does not make a function I/O. A hash is pure when it takes its input as values: a byte sequence, or a segment and the accumulated state from the previous segment, starting from the initial state. Looping over segments and carrying the state forward returns the same digest for the same bytes. The same holds for HMAC, and for encryption, decryption, signing and verification whose key and nonce are passed in. A hash interface that reads its own input from a file or stream performs I/O in the reads, not in the hash. Feeding a pure hash from an I/O buffer keeps the hash pure: each call receives new contents.
+Hashing is the one cryptographic operation that can be pure (from release 1.8.3.0). A hash is pure when it takes its input as values: a byte sequence, or a segment and the accumulated state from the previous segment, starting from the initial state. Looping over segments and carrying the state forward returns the same digest for the same bytes. HMAC, a keyed hash of the same accumulator form, is pure too. Encryption, decryption and signing functions are not pure: they keep internal state that is not exposed as an accumulator, so the same input can return a different value on each call. They are I/O and are reached through a port (C-4). A hash interface that reads its own input from a file or stream performs I/O in the reads, not in the hash. Feeding a pure hash from an I/O buffer keeps the hash pure: each call receives new contents.
 
 ## A. Structure and roles
 
@@ -32,7 +33,7 @@ Check: tool-checked import-boundary rule.
 **C-3 Pure modules perform no I/O.** PURE and DATA modules perform no [I/O](#terms) and hold no global mutable state. Values that come from I/O, such as time, random values, keys and nonces, are passed in as parameters or reached through ports (C-4).
 Check: tool-checked (forbidden identifiers or imports) plus review.
 
-**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock, randomness (including key and nonce generation) and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
+**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock, randomness (including key and nonce generation), cryptography other than hashing, and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
 Check: review-checked; import rule in C-2 covers the mechanism.
 
 **C-51 Data I/O is asynchronous where the platform offers it.** From release 1.8.2.0 (#115). Ports that move data (storage, blobs, files, the network, datastores and language-model services; C-4) expose asynchronous operations wherever the language and platform offer an asynchronous form, so that a slow read or write blocks neither a VIEW's thread nor a request handler. A data I/O port may be synchronous where the platform has no asynchronous form, or where blocking harms nothing, such as a command-line tool or build script reading its inputs. The architecture document lists each synchronous data I/O port with its reason. Clock, randomness and identifier ports are not data I/O and may be synchronous.

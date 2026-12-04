@@ -16,7 +16,7 @@ Library-specific forms of Python (for example NumPy, pandas, Polars, PyTorch, JA
 - Interpreter pinned in `.python-version`; dependencies locked with `uv` (`uv.lock`, committed). CI installs with `uv sync --locked`, and every check runs as `uv run --locked <tool>`, so a stale lockfile fails the job.
 - Tools are dev-group dependencies pinned exactly (`==`) in `pyproject.toml`: `ruff`, `mypy`, `pytest`, `pytest-socket`, `vulture`, `deptry`, `pip-licenses`. The hub fixture pins the versions it was tested with.
 - Configuration lives in `pyproject.toml`:
-  - `ruff` lint selects at least `E`, `F`, `W`, `I`, `B`, `S`, `TID`, `PL` and `C90`. `flake8-tidy-imports.banned-api` bans, outside the entry module, the [I/O](../coding-core.md#terms) sources that have no other home: `random`, `secrets`, `uuid.uuid4`, `os.urandom`, `os.environ`, `os.getenv`, `hashlib.file_digest` (it reads its input), `datetime.datetime.now`, `datetime.date.today` and `time.time` (C-3, C-23). `hashlib` and `hmac` over bytes passed in are pure and allowed; an incremental hash fed segment by segment from an I/O module stays pure. `S101` (assert) is ignored, and `PLR2004` is ignored in tests only. Preview rules are not relied on.
+  - `ruff` lint selects at least `E`, `F`, `W`, `I`, `B`, `S`, `TID`, `PL` and `C90`. `flake8-tidy-imports.banned-api` bans, outside the entry module, the [I/O](../coding-core.md#terms) sources that have no other home: `random`, `secrets`, `uuid.uuid4`, `os.urandom`, `os.environ`, `os.getenv`, `hashlib.file_digest` (it reads its input), the `cryptography` and `nacl` packages (encryption, decryption and signing), `datetime.datetime.now`, `datetime.date.today` and `time.time` (C-3, C-23). `hashlib` and `hmac` over bytes passed in are pure and allowed; an incremental hash fed segment by segment from an I/O module stays pure. `S101` (assert) is ignored, and `PLR2004` is ignored in tests only. Preview rules are not relied on.
   - `mypy` runs with `strict = true`.
   - `pytest` runs with `addopts = "--disable-socket -W error"`: no network in tests (C-23), and warnings are errors (C-19a).
   - `vulture` covers `src` and `tests` at `min_confidence = 60`.
@@ -61,7 +61,7 @@ Modes follow the `tooling` column of the [coding core](../coding-core.md#languag
 |---|---|---|
 | C-1 | advisory | Modules named for their responsibility; the entry module is the only one with effects |
 | C-2 | advisory | The entry module imports the others; the others never import it |
-| C-3 | tool-checked | `ruff` `TID251` bans clock, randomness (including keys, nonces and random bytes), environment access and hashes that read their own input outside the entry module (list above). Hashing over bytes passed in is pure and allowed. Files, network and subprocesses stay in modules named for them (C-4) and are review-checked |
+| C-3 | tool-checked | `ruff` `TID251` bans clock, randomness (including keys, nonces and random bytes), encryption and signing packages, environment access and hashes that read their own input outside the entry module (list above). Hashing over bytes passed in is pure and allowed. Files, network and subprocesses stay in modules named for them (C-4) and are review-checked |
 | C-4 | advisory | Filesystem, network and subprocess access in named modules the entry module calls |
 | C-51 | advisory | Tooling may read and write synchronously; blocking a build or command-line run harms nothing |
 | C-5 | advisory | Domain calculation that an application needs is ported to an `application` binding (class boundary trigger) |

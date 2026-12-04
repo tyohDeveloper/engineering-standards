@@ -8,6 +8,8 @@
 
 - Proposed for 1.8.3.0 (#188): the TypeScript binding's C-51 row becomes tool-checked. A new section sets the rules (`@typescript-eslint/no-restricted-imports` with a Node-computed `*Sync` list, a `node:sqlite` ban, storage globals and properties, `no-floating-promises`, and unused disable directives as errors), where they are on by default (browser, request handlers, `os-app` UI; off for `os-tool` and tooling), three override levels, and "await straight away" as the default advice.
 
+- Proposed for 1.8.3.0 (#114 follow-up, owner correction of 2026-12-04): encryption, decryption, signing and verification are I/O, not pure; only hashes with an accumulator, and HMAC, are pure. The core I/O list and C-4 add cryptography other than hashing; the Python binding's `TID251` list bans the `cryptography` and `nacl` packages, with a planted `c3-encryption` violation; the TypeScript and Rust C-19f gaps name cipher and signing functions.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
