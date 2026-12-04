@@ -53,6 +53,23 @@ The hub fixture `tests/python-rules/` runs these commands on a clean project and
 
 Shell is not a separate binding. It is permitted only as invocation glue: sequential commands, no branching, no data handling, no secrets handling. Anything beyond that is written in Python under this binding (ADR-0003 class boundary trigger).
 
+## Pure functions (C-3)
+
+Proposed for 1.8.5.0. This maps Python types to the core's [pure function](../coding-core.md#terms) cases for modules other than the entry module. Python does not guarantee immutable values.
+
+- **Not pure by default when taken as input:**
+  - class instances, other than frozen dataclasses and `NamedTuple`;
+  - `list`, `dict`, `set` and `bytearray`;
+  - iterators and generators;
+  - file objects and `io` streams.
+- **Values that need no declaration:**
+  - `int`, `float`, `complex`, `bool`, `str` and `bytes`;
+  - `tuple`, `frozenset`, frozen dataclasses and `NamedTuple`, when their contents are values too;
+  - parameters annotated `Sequence`, `Mapping` or `AbstractSet`, because `mypy --strict` rejects changes made through them.
+  - The function must not change any of these.
+- **Declaration marker:** a comment `# pure: <reason>` on the line directly above the `def` or its first decorator, for example `# pure: reads only the frozen fields of Point`. A declaration without a reason is not valid.
+- **Memoization:** a memoizing function needs a C-27 exception. This covers `functools.cache`, `functools.lru_cache`, `functools.cached_property`, or a cache in a closure or module.
+
 ## Rule matrix (class `tooling`)
 
 Modes follow the `tooling` column of the [coding core](../coding-core.md#language-classes). `advisory` rules are recommended; the rest bind.

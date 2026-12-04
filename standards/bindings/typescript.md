@@ -86,6 +86,23 @@ From release 1.8.3.0 (#188). The reference configuration is `tests/typescript-ru
 - **Default advice.** Await the promise straight away (`await writeFile(...)`). It keeps statement order and the point where an error surfaces, and needs no exception; the cost is that the caller becomes `async`. Starting a promise without awaiting or handling it is not allowed: errors go unhandled, and a later read can overtake the write. Listing a synchronous port is the escape hatch.
 - **Not covered by the rules:** `require()`, dynamic `import()`, and synchronous `XMLHttpRequest`. These are review-checked.
 
+## Pure functions (C-3)
+
+Proposed for 1.8.5.0. This maps TypeScript types to the core's [pure function](../coding-core.md#terms) cases for PURE and DATA code. TypeScript does not guarantee immutable values: `readonly` is checked only at compile time, and an alias can still change the value.
+
+- **Not pure by default when taken as input:**
+  - class instances, meaning any object with methods, including `Map`, `Set` and `Date`;
+  - arrays and object types not marked `readonly`;
+  - iterators, generators and streams, including `Iterator`, `Generator`, `AsyncIterable` and `ReadableStream`.
+- **Values that need no declaration:**
+  - primitives;
+  - `readonly T[]`, `ReadonlyArray<T>` and `readonly` tuples;
+  - `Readonly<T>` object types;
+  - `ReadonlyMap` and `ReadonlySet`.
+  - The function must not change any of these, for example by casting away `readonly`.
+- **Declaration marker:** a line comment `// pure: <reason>` directly above the function or method declaration, for example `// pure: reads only the readonly fields of Point`. A declaration without a reason is not valid.
+- **Memoization:** a memoizing function in PURE or DATA needs a C-27 exception. This covers a cache in a closure or module, or a helper such as lodash `memoize`.
+
 ## Compute notes
 
 - `Compute` port default: WebGPU (`navigator.gpu`) with WGSL shaders as data files, WebGL 2 fallback, CPU reference in PURE ([compute components](../components/compute.md)).
