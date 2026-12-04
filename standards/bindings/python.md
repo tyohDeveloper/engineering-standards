@@ -63,6 +63,7 @@ Modes follow the `tooling` column of the [coding core](../coding-core.md#languag
 | C-2 | advisory | The entry module imports the others; the others never import it |
 | C-3 | tool-checked | `ruff` `TID251` bans clock, randomness (including keys, nonces and random bytes), environment access and hashes that read their own input outside the entry module (list above). Hashing over bytes passed in is pure and allowed. Files, network and subprocesses stay in modules named for them (C-4) and are review-checked |
 | C-4 | advisory | Filesystem, network and subprocess access in named modules the entry module calls |
+| C-51 | advisory | Tooling may read and write synchronously; blocking a build or command-line run harms nothing |
 | C-5 | advisory | Domain calculation that an application needs is ported to an `application` binding (class boundary trigger) |
 | C-6 | advisory | One public function per module where practical |
 | C-7 | advisory | Module-level mutable state avoided |
