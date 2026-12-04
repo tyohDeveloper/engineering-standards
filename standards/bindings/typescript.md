@@ -11,6 +11,7 @@ Class: `application`.
 - Format: Prettier, default configuration unless the application records otherwise.
 - Tests: Vitest; `@testing-library/dom` for VIEW tests.
 - Schema: Zod at ports (C-15) and for data files (C-14). Where [portability](../portability.md) PT-2 applies, JSON Schema is the source and Zod schemas are kept by hand and tested against shared fixtures, or Ajv standalone validators are used; Under the single-file CSP, Zod is 4.4 or later with `jitless` set before any schema is constructed (PT-2). Database row validators stay generated from the Drizzle schema.
+- Store: Drizzle with the Postgres dialect, used within the PGlite subset (profiles §3.6 `Store`); row types and validators are generated from the Drizzle table definitions (C-30, portability PT-2).
 - Dead code: `knip`.
 - Size: `size-limit` or an equivalent gzip check (C-21).
 - Licenses: `license-checker-rseidelsohn` or equivalent inventory (C-26).
