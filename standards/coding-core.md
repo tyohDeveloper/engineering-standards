@@ -22,6 +22,17 @@ OS-level I/O is one kind of I/O. Rules and bindings refer to this list rather th
 
 **Pure function.** Proposed for 1.8.4.0: a function is pure when it returns the same value for the same arguments, performs no [I/O](#terms), and has no other observable effect. A function is not pure if it keeps internal state between calls or alters its input, meaning an argument or anything reachable from it. This holds whatever the function's role. A function that changes a value it created itself, before returning it, is still pure. A hash with an accumulator keeps no internal state: the state is passed in and returned.
 
+Purity is transitive: calling a function or method that is not pure makes the caller not pure. Some inputs change state when used, so a function that takes one is not pure. Advancing an iterator, generator, cursor, stream or file handle moves its internal position. A method that changes its object's state is not pure, and so is any function that calls it.
+
+In a language that does not guarantee immutable values, a function is treated as not pure by default if it takes either of these as input:
+
+- a class instance (an object with methods);
+- a pointer or a mutable reference.
+
+The author may declare such a function pure. The declaration is a comment next to the function that gives the reason, for example that it only reads fields the language cannot change. The declaration is reviewed like any other code; it is not a C-27 entry. Plain data values that the function does not change, such as records, arrays and tuples, do not need a declaration. The rule against altering the input covers them. Bindings say how their language's types map to these cases.
+
+Purity in these languages is mostly the author's claim. No bound language proves it, so a wrong claim is a bug like any other. Checks cover the cheap cases: the C-3 import rules and review. They do not try to prove purity.
+
 Memoization is not an exception. A function that caches its results, as Clojure's `memoize` does, keeps internal state. A cache can be unobservable in a functional language whose values are immutable, but that guarantee does not carry over to other languages. In every language, a memoizing function in PURE or DATA is treated as not pure and needs a C-27 exception.
 
 Hashing is the one cryptographic operation that can be pure (from release 1.8.3.0). A hash is pure when it takes its input as values: a byte sequence, or a segment and the accumulated state from the previous segment, starting from the initial state. Looping over segments and carrying the state forward returns the same digest for the same bytes. HMAC, a keyed hash of the same accumulator form, is pure too. Encryption, decryption and signing functions are not pure: they keep internal state that is not exposed as an accumulator, so the same input can return a different value on each call. They are I/O and are reached through a port (C-4). A hash interface that reads its own input from a file or stream performs I/O in the reads, not in the hash. Feeding a pure hash from an I/O buffer keeps the hash pure: each call receives new contents.

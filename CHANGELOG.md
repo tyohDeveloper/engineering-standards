@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Proposed for 1.8.4.0: the coding core's Terms define a pure function. A function that keeps internal state between calls or alters its input is not pure. Memoization, such as Clojure's `memoize`, counts as internal state and needs a C-27 exception in PURE or DATA. C-3 requires PURE and DATA functions to be pure.
+- Proposed for 1.8.4.0: the coding core's Terms define a pure function. A function that keeps internal state between calls or alters its input is not pure. Memoization, such as Clojure's `memoize`, counts as internal state and needs a C-27 exception in PURE or DATA. C-3 requires PURE and DATA functions to be pure. Purity is transitive. Functions that advance an iterator, cursor, stream or file handle are not pure, and neither are methods that change their object. In languages without guaranteed immutability, functions that take a class instance, a pointer or a mutable reference are not pure by default. Their author may declare them pure with a reasoned comment. The rule is review-checked; purity is not proven.
 - Proposed for 1.8.4.0: draft [release note](releases/1.8.4.0.md).
 - Proposed for 1.8.4.0: the Rust draft binding's C-3 row replaces the cryptography C-19f gap with proposed mechanisms. A per-crate `clippy.toml` disallows `getrandom::getrandom`, `getrandom::fill`, `rand::random` and `rand::rngs::OsRng` in `pure` crates. `cargo-deny` `[bans] deny` with `wrappers` keeps cipher and signing crates in effect and adapter crates. The row stays review-checked until a Rust fixture runs in CI.
 
