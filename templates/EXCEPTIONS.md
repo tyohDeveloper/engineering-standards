@@ -13,7 +13,7 @@
 | Removal / renewal | Objective condition and reviewed next step. |
 | Enforcement | How expiry and scope are checked. |
 
-Use the adopted baseline's inline comment and machine-checkable manifest conventions. Standing org-mandated bindings instead belong in a separate authority manifest with review dates; they are not expiring policy violations.
+Use the inline comment of BL-5 ([baseline rules](../standards/baseline-rules.md)) in each covered file. Standing org-mandated bindings instead belong in a separate authority manifest with review dates; they are not expiring policy violations.
 
 
 ## Accessibility baseline (AX-7)

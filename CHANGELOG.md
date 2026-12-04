@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#71 step 4, decision D-1): README, the standards index, the architecture summary and the exceptions template no longer treat cited baseline sections as binding; the snapshots are history only, and the baseline rules page holds what the standards still use.
+
 - Proposed for 1.5.0.0 (#71 step 3, decision D-1): the coding core, TypeScript and Rust bindings, profiles and version meaning cite baseline rules by `BL-n`; provenance-only baseline citations are removed, and the coding core status line keeps one derivation sentence. C-21 says a size baseline is never raised by an automated bump.
 
 - Proposed for 1.5.0.0 (#71 step 2, decision D-1): new normative page `standards/baseline-rules.md`, rules BL-1 to BL-7, extracted from the v2.2 baseline sections the standards depend on and do not restate. Citations move to it in the next step.

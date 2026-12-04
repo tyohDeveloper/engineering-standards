@@ -1,6 +1,6 @@
 # Shared Standards Orientation
 
-Status: navigation. Authority: the tagged hub release (ADR-0004). Where a summary here or in `architecture.md` or `coding.md` differs from a normative document, the normative document governs. Source snapshots are historical evidence, except for the baseline sections that normative documents cite by number.
+Status: navigation. Authority: the tagged hub release (ADR-0004). Where a summary here or in `architecture.md` or `coding.md` differs from a normative document, the normative document governs. Source snapshots are historical evidence only.
 
 ## Index
 
@@ -30,7 +30,7 @@ This table is the one list of standards pages. `tools/validate.mjs` checks that 
 | [Architecture](architecture.md) | navigation | Roles, determinism, datastore ownership, authority. |
 | [Coding](coding.md) | navigation | Decomposition, responsibility naming, testing, libraries, repository conventions. |
 
-The pinned v2.2 baseline is history ([source snapshots](../docs/history/sources/README.md)), except for the sections a normative page cites by number. Process is in [authority governance](../governance/authority-and-release.md).
+The v2.2 baseline is history ([source snapshots](../docs/history/sources/README.md)); the rules the standards still take from it are the [baseline rules](baseline-rules.md). Process is in [authority governance](../governance/authority-and-release.md).
 
 ## Durable datastore architecture
 

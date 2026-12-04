@@ -6,7 +6,7 @@ Visibility: public since 2026-10-30 (owner decision after release 1.0.0.0), per 
 
 ## Status and authority
 
-The tagged hub release is the authoritative statement of the standards from release 1.0.0.0 ([ADR-0004](docs/adr/0004-authority-transfer.md)); `main` between releases is proposed text, and branches are proposals. Within a release, the pages marked `normative` or `advisory` in the [standards index](standards/README.md#index) govern, with the sections of the pinned v2.2 baseline they cite by number. The index is the one list of standards pages and their status; draft binding stubs and navigation summaries do not bind. The `programming` wiki pages and the rest of the source snapshots are historical evidence. Released policy versions are listed in [releases/](releases/).
+The tagged hub release is the authoritative statement of the standards from release 1.0.0.0 ([ADR-0004](docs/adr/0004-authority-transfer.md)); `main` between releases is proposed text, and branches are proposals. Within a release, the pages marked `normative` or `advisory` in the [standards index](standards/README.md#index) govern. The index is the one list of standards pages and their status; draft binding stubs and navigation summaries do not bind. The `programming` wiki pages and the v2.2 baseline snapshots are historical evidence; the baseline rules the standards still use are restated in [baseline rules](standards/baseline-rules.md). Released policy versions are listed in [releases/](releases/).
 
 Historical identifiers: hub scaffold `0.1.0.0` and imported baseline `2.2` (portable edition) are separate from the hub policy versions. See [authority and release governance](governance/authority-and-release.md).
 

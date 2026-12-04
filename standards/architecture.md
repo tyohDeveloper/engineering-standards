@@ -33,4 +33,4 @@ The imported portable baseline 2.2, sections 0–2 and 18 ([provenance](../docs/
 
 Each application supplies its role/path mapping, dependency graph, data ownership, target profile, build artifact contract, and ADRs. It does not inherit another application's font behavior, data semantics, storage policy, deployment stack, or source-layout table.
 
-Review using [the architecture-review procedure](../reviews/architecture-review.md), and record deviations using [the exceptions template](../templates/EXCEPTIONS.md). The full baseline remains the controlling source for the exact rules and allowances.
+Review using [the architecture-review procedure](../reviews/architecture-review.md), and record deviations using [the exceptions template](../templates/EXCEPTIONS.md). The [coding core](coding-core.md) and [baseline rules](baseline-rules.md) are the controlling source for the exact rules and allowances.
