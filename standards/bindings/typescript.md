@@ -30,7 +30,7 @@ Class: `application`.
 | C-8 | tool-checked | `readonly` on exported state types; mutation only through STATE functions; `no-param-reassign` |
 | C-9 | tool-checked | `readonly` types, `as const`, `prefer-readonly-parameter-types` where practical; persistent structures not required |
 | C-10 | tool-checked | Tests named `scope-*` must exist for every user-owned entity; checked in CI against the test runner's listing (`vitest list`), not by searching source |
-| C-11 | tool-checked | `max-lines-per-function: 20` on exported functions (baseline §3.1 counting), `max-params: 4` |
+| C-11 | tool-checked | `max-lines-per-function: 20` on exported functions (BL-1 counting), `max-params: 4` |
 | C-12 | tool-checked | `max-lines` per role via ESLint overrides: PURE-CORE 100, PURE 150, STATE 150, CONTROLLER 150, PLATFORM-PURE 100, PLATFORM-AMBIENT/MODEL/REMOTE 150, VIEW 250 with an 80-line markup cap (core page, 2026-10-27); generated data exempt |
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
 | C-14 | tool-checked | Schemas in `data/schemas/`; build script validates `data/**/*.json` with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone) |

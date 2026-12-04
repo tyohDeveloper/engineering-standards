@@ -27,7 +27,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 | C-8 | enforced-by-language | `&mut` access to state only inside the `state` crate; other crates receive `&` |
 | C-9 | enforced-by-language | Ownership and borrowing; additional rule: no `Cell`/`RefCell`/`Mutex` in `pure` crates |
 | C-10 | tool-checked | Tests named `scope_*` |
-| C-11 | tool-checked | clippy `too_many_lines` (20 for `pub` fns, baseline §3.1), `too_many_arguments` (4) |
+| C-11 | tool-checked | clippy `too_many_lines` (20 for `pub` fns, BL-1), `too_many_arguments` (4) |
 | C-12 | review-checked | Baseline §3.3 role limits; clippy has no file-length lint |
 | C-13 | tool-checked | clippy `cognitive_complexity` |
 | C-14 | tool-checked | Data files validated by a build script or `include_str!` plus schema test |

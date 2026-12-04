@@ -22,7 +22,7 @@
 | Application | Owned and released by each application repository. |
 | Application data | Separate from application software where relevant. |
 
-The hub uses four components for meaningful change chunks, and release notes explain the actual significance. This is deliberately **not SemVer**; the application version convention is section 12 of the imported baseline ([provenance](../docs/history/sources/README.md)).
+The hub uses four components for meaningful change chunks, and release notes explain the actual significance. This is deliberately **not SemVer**; the application version convention is BL-6 in the [baseline rules](../standards/baseline-rules.md).
 
 ## Hub interpretation
 
