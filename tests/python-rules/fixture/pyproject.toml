@@ -41,6 +41,9 @@ ignore = ["S101"]
 "os.urandom".msg = "C-3: random bytes are I/O; read them only in the entry module"
 "os.environ".msg = "C-3: the environment is I/O; read it only in the entry module"
 "os.getenv".msg = "C-3: the environment is I/O; read it only in the entry module"
+"functools.cache".msg = "C-3: memoization is internal state; a memoizing function needs a C-27 exception"
+"functools.lru_cache".msg = "C-3: memoization is internal state; a memoizing function needs a C-27 exception"
+"functools.cached_property".msg = "C-3: memoization is internal state; a memoizing function needs a C-27 exception"
 
 [tool.ruff.lint.per-file-ignores]
 "src/fixture_tool/cli.py" = ["TID251"]

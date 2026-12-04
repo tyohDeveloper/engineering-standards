@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.7.0 (#221, G-3): the Python binding's `banned-api` list bans `functools.cache`, `functools.lru_cache` and `functools.cached_property` outside the entry module. A memoizing function keeps a per-line `# noqa: TID251` with its C-27 exception reference. Planted violation `c3-memoize`.
+
 - Proposed for 1.8.7.0 (#221, G-2): the TypeScript C-51 rules add `@typescript-eslint/no-require-imports` and `no-restricted-syntax`. The latter rejects a dynamic `import()` of a literal `node:fs`, `node:child_process` or `node:sqlite`, and `.open(...)` with a literal `false` third argument (synchronous XHR). A computed `import()` specifier stays review-checked. `c51-config.mjs` gains six fixtures.
 
 - Proposed for 1.8.7.0 (#221, G-1): the TypeScript C-3 row closes its C-19f list. In PURE and DATA, `no-restricted-globals` and `no-restricted-properties` add `process`, and the restricted imports ban the Node I/O modules (`fs`, `fs/promises`, `net`, `http`, `https`, `http2`, `dgram`, `dns`, `tls`, `child_process`, `os`, `readline`, `cluster`, `worker_threads`, `process`, `sqlite`) with and without `node:`. `tests/typescript-rules/c3-config.mjs` merges all C-3 lists into one entry per rule, with eleven fixtures and merged-config checks.
