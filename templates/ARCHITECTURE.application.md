@@ -24,7 +24,7 @@ If the application has `identity = authenticated` or holds personal data of peop
 
 ## Contracts
 
-Document build artifacts, data/schema validation, localization, security boundaries, mandated binding authority, and target-specific profiles where applicable.
+Document build artifacts, data/schema validation, localization, security boundaries, mandated binding authority, and target-specific profiles where applicable. List each data or configuration file format other than JSON with JSON Schema, and the reason for it (C-14).
 
 ## Portability
 

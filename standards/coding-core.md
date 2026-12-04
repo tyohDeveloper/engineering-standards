@@ -87,7 +87,7 @@ Check: tool-checked.
 
 ## D. Data
 
-**C-14 Data is external to code.** Reference data, lookup tables and copy live in data files with a declared schema, not in source. Data files are validated at build time.
+**C-14 Data is external to code.** Reference data, lookup tables and copy live in data files with a declared schema, not in source. Data files are validated at build time. Data files and configuration files default to JSON with a JSON Schema (proposed for 1.8.6.0). When JSON does not fit the data, or a consumer requires another format, the order of preference is XML, CSV, XLSX. The architecture document records each such format and its reason. HTML5 stays the format for browser documents.
 Check: tool-checked schema validation.
 
 **C-15 Boundaries validate.** Every value entering from outside the process (network, storage, file, user input) is validated against a schema before use. Documents carry a `schemaVersion`.
