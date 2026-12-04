@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.3.0 (#188): the TypeScript binding's C-51 row becomes tool-checked. A new section sets the rules (`@typescript-eslint/no-restricted-imports` with a Node-computed `*Sync` list, a `node:sqlite` ban, storage globals and properties, `no-floating-promises`, and unused disable directives as errors), where they are on by default (browser, request handlers, `os-app` UI; off for `os-tool` and tooling), three override levels, and "await straight away" as the default advice.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.

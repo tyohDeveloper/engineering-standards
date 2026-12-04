@@ -24,7 +24,7 @@ Class: `application`, `tooling`. Applicability follows the [coding core](../codi
 | C-2 | tool-checked | Boundaries plugin rules keyed by role: PURE and DATA import only PURE/DATA; PLATFORM-AMBIENT, MODEL, REMOTE imported only from CONTROLLER |
 | C-3 | tool-checked | `no-restricted-globals` (`Date`, `fetch`, `localStorage`, `crypto`, `performance`), `no-restricted-properties` (`Math.random`, and each of those globals on `globalThis`, `window` and `self`), and `no-restricted-imports`, scoped to PURE and DATA directories via overrides. `no-restricted-globals` matches identifiers only, so a member such as `Math.random` or `globalThis.fetch` needs `no-restricted-properties`; the fixture in `tests/typescript-rules/` shows both. Not yet covered by the rules (C-19f) and review-checked until a lint plan adds them: the rest of the core's [I/O](../coding-core.md#terms) list, namely `process.env`, `process.argv`, the random and key-generation functions of `node:crypto` (`randomBytes`, `randomUUID`, `generateKeyPair`), and the Node built-in I/O modules `node:fs`, `node:net`, `node:child_process` and `node:os`. The `crypto` global ban is stricter than C-3: it also blocks `crypto.subtle.digest`, a pure hash, in PURE and DATA (a binding may tighten a rule) |
 | C-4 | review-checked | Port interfaces are declared in a CONTROLLER-role module named for the capability; implementations are PLATFORM-AMBIENT, MODEL or REMOTE modules per the role mapping |
-| C-51 | review-checked | Data I/O ports return `Promise`s: `fetch`, `node:fs/promises`, IndexedDB and OPFS wrappers, and Drizzle query methods. Synchronous APIs (`node:fs` `*Sync`, `localStorage`) are listed under C-51 in the architecture document with their reason. A lint rule for synchronous Node calls is a lint plan (C-19f), not yet part of the configuration |
+| C-51 | tool-checked | `@typescript-eslint/no-restricted-imports`, `no-restricted-globals` and `no-restricted-properties` as set out in [Synchronous data I/O](#synchronous-data-io-c-51), on by default where blocking can harm; `@typescript-eslint/no-floating-promises` for un-awaited promises. Review-checked: `require()`, dynamic `import()` and synchronous `XMLHttpRequest` |
 | C-5 | review-checked | Architecture review item |
 | C-6 | tool-checked | `import/no-default-export`; one-export rule counting value exports only (`export type` and `export interface` are not counted); `no-restricted-imports` on `lib`, `utils`, `helpers`, barrel paths |
 | C-7 | review-checked | STATE module inventory in `ARCHITECTURE.md` |
@@ -61,6 +61,30 @@ Class: `application`, `tooling`. Applicability follows the [coding core](../codi
 | C-45–C-48 | tool-checked | Registry schema test; factor-equals-function test; marker predicate test; order-derivation test with exemption list |
 | C-49 | review-checked | PR checklist item; sources view renders citations |
 | C-42, C-43 | tool-checked | Formatting through `Intl` wrappers in PLATFORM-PURE with injected locale and numeral preference; `no-restricted-globals` on `navigator` in PURE; no numeral data in locale files (test) |
+
+## Synchronous data I/O (C-51)
+
+From release 1.8.3.0 (#188). The reference configuration is `tests/typescript-rules/c51-config.mjs`, tested by the fixture in that directory.
+
+- **Rules.**
+  - `@typescript-eslint/no-restricted-imports` with `allowTypeImports: true` bans the default and namespace imports of `node:fs` and `node:child_process`, and their exports whose names end in `Sync`. The list is computed in the ESLint config from the running Node, so it follows the Node version. It also bans `DatabaseSync` and `StatementSync` from `node:sqlite`, which has no asynchronous form. Application code imports named functions, or uses `node:fs/promises`.
+  - `no-restricted-globals` and `no-restricted-properties` ban `localStorage` and `sessionStorage`, also on `globalThis`, `window` and `self`. ESLint does not merge rule options across config objects, so an application merges these lists with its C-3 lists.
+  - `@typescript-eslint/no-floating-promises`, part of `strict-type-checked`, rejects a promise that is neither awaited nor handled.
+  - `linterOptions.reportUnusedDisableDirectives: "error"`, so a disable comment that no longer suppresses anything fails.
+- **On by default where blocking can harm:**
+  - browser code: `single-file`, `hosted-web`, and the web layer of `native-shell`;
+  - request handlers: `backend-service`;
+  - `os-app` UI code.
+
+  Off by default for `os-tool` and for `tooling` paths, where C-51 is advisory.
+- **Overrides.** Three levels:
+  1. off for the whole application where its profile is off by default;
+  2. per port, with the port's files in the config `ignores`;
+  3. per line, with `eslint-disable-next-line <rule> -- <reason>`.
+
+  Every synchronous data I/O port is listed in the architecture document with its reason. That list is the single source, and review checks that the config matches it.
+- **Default advice.** Await the promise straight away (`await writeFile(...)`). It keeps statement order and the point where an error surfaces, and needs no exception; the cost is that the caller becomes `async`. Starting a promise without awaiting or handling it is not allowed: errors go unhandled, and a later read can overtake the write. Listing a synchronous port is the escape hatch.
+- **Not covered by the rules:** `require()`, dynamic `import()`, and synchronous `XMLHttpRequest`. These are review-checked.
 
 ## Compute notes
 
