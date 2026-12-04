@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.1 (#90, council F-21): the durable-state model links the profile vocabulary relatively (profiles §1) instead of a 1.0.1.1 commit, and its open atomic-operation-scope question is tracked in PROJECT-CONTEXT.
+
 - Proposed for 1.4.2.1 (#87, council F-18): governance/adoption.md states that a validator applies its own record rules to every pin; the documented clone checks a record with its pinned release's validator.
 
 - Proposed for 1.4.2.1 (#88, council F-19): governance/adoption.md says to validate from a clone of the tag, and the validator's not-a-checkout error names that remedy.

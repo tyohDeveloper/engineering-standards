@@ -38,4 +38,5 @@ Do not copy `.git/`, installed dependencies, caches, downloaded scratch files, o
 - Done 2026-12-02: Engineering Standards Project Files snapshot refreshed from `standards-1.0.1.0` to `standards-1.1.2.0` (`88d6ac1`); all 77 files verified against the tag tree; `SOURCE-SYNC.json` records the commit, file list and checks.
 - Done 2026-12-03: releases `1.3.0.0` to `1.4.2.0` tagged; both Project Files copies (Engineering Standards and programming) refreshed to `standards-1.4.2.0` (`c528e84`), 160 of 160 files verified against the tag tree; `SOURCE-SYNC.json` in each records the commit, file list and checks.
 - Applications adopt in their own repositories after checking local role/path mappings and enforcement; the hub records no adoptions (ADR-0006).
+- Open: the atomic-operation scope in the durable-state model's single-writer / multiple-readers class (record operation, transaction, or another defined unit) is not settled (council F-21, #90).
 - Decide which procedures to package as personal Skills; none is created by this scaffold.
