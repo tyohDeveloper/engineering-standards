@@ -2,16 +2,18 @@
 
 ## Unreleased
 
-- Draft release note for 1.8.1.0: [releases/1.8.1.0.md](releases/1.8.1.0.md).
-
-- Proposed for 1.8.1.0 (#114): the Python binding's `TID251` list also bans `secrets`, `uuid.uuid4`, `os.urandom`, `os.environ`, `os.getenv`, `hashlib.file_digest` (a hash that reads its own input) and `datetime.date.today` outside the entry module; `hashlib` and `hmac` over values stay allowed. `tests/python-rules/` gains a pure incremental hash, which passes, and planted random-byte, environment and file-reading-hash violations. The TypeScript and Rust C-3 rows record the I/O they do not yet cover (C-19f).
-
-- Proposed for 1.8.1.0 (#114, option A): the coding core defines I/O once (files, network, datastores, clock, randomness including keys and nonces, reading stored secrets, environment, OS calls), and states that hashing and other cryptography over values passed in are pure; C-3 forbids I/O in PURE and DATA, C-4 adds randomness to the ports, and C-23 injects every I/O source in tests.
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+
+## 1.8.1.0 — 2026-12-03
+
+- Release 1.8.1.0, owner-approved 2026-12-03 (PRs #177 to #179, decisions in #114): one I/O definition in the coding core, with hashing over bytes passed in stated as pure; C-3, C-4 and C-23 refer to it, and the Python binding's `TID251` list follows it. See the [release note](releases/1.8.1.0.md).
+
+- (#114): the Python binding's `TID251` list also bans `secrets`, `uuid.uuid4`, `os.urandom`, `os.environ`, `os.getenv`, `hashlib.file_digest` (a hash that reads its own input) and `datetime.date.today` outside the entry module; `hashlib` and `hmac` over values stay allowed. `tests/python-rules/` gains a pure incremental hash, which passes, and planted random-byte, environment and file-reading-hash violations. The TypeScript and Rust C-3 rows record the I/O they do not yet cover (C-19f).
+
+- (#114, option A): the coding core defines I/O once (files, network, datastores, clock, randomness including keys and nonces, reading stored secrets, environment, OS calls), and states that hashing and other cryptography over values passed in are pure; C-3 forbids I/O in PURE and DATA, C-4 adds randomness to the ports, and C-23 injects every I/O source in tests.
 
 ## 1.8.0.0 — 2026-12-03
 
