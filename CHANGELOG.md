@@ -2,24 +2,26 @@
 
 ## Unreleased
 
-- Draft release note for 1.7.0.0: [releases/1.7.0.0.md](releases/1.7.0.0.md).
-
-- Proposed for 1.7.0.0 (#156): the owner's standards-and-application boundary requirements and decision log are recorded in `docs/history/requirements/standards-application-boundary.md`.
-
-- Proposed for 1.7.0.0 (#156, P-5): the validator fails if a file outside `releases/` and `docs/` names a `tyohDeveloper/` repository other than this hub; `governance/adoption.md` extends the no-application rule to `reviews/`, `lifecycle/` and the root. Two tests added.
-
-- Proposed for 1.7.0.0 (#156, P-4): `standards/baseline-rules.md` identifies its source snapshots by SHA-256 in the source manifest, not by application repository name; the snapshot test reads its path from the manifest. Snapshot directories keep their names in `docs/history/`.
-
-- Proposed for 1.7.0.0 (#156, P-3): the changelog sections for 0.1.0.0 to 1.2.2.0 move unchanged to `docs/history/changelog-before-1.3.0.0.md`, with link targets updated; `CHANGELOG.md` points to them.
-
-- Proposed for 1.7.0.0 (#156, P-1): `releases/approved.json` moves to `governance/approved-releases.json`; `releases/` holds only non-normative release notes (`releases/README.md`). Links to the list are updated; no note's text changes.
-
-- Proposed for 1.7.0.0 (#156, ADR-0008): `governance/adoption.md` states the one-way dependency (normative directories name no application; applications are uplifted separately), `governance/authority-and-release.md` limits release verification to hub inputs, `docs/adr/` is declared non-normative records, and the release template gains a manual application-name review.
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+
+## 1.7.0.0 — 2026-12-03
+
+- Release 1.7.0.0, owner-approved 2026-12-03 (PRs #157 to #163, decisions in #156, ADR-0008): one-way dependency and release-verification rules, the approved-release list moved to `governance/`, record directories declared non-normative, and a validator check for application repositories. See the [release note](releases/1.7.0.0.md).
+
+- (#156): the owner's standards-and-application boundary requirements and decision log are recorded in `docs/history/requirements/standards-application-boundary.md`.
+
+- (#156, P-5): the validator fails if a file outside `releases/` and `docs/` names a `tyohDeveloper/` repository other than this hub; `governance/adoption.md` extends the no-application rule to `reviews/`, `lifecycle/` and the root. Two tests added.
+
+- (#156, P-4): `standards/baseline-rules.md` identifies its source snapshots by SHA-256 in the source manifest, not by application repository name; the snapshot test reads its path from the manifest. Snapshot directories keep their names in `docs/history/`.
+
+- (#156, P-3): the changelog sections for 0.1.0.0 to 1.2.2.0 move unchanged to `docs/history/changelog-before-1.3.0.0.md`, with link targets updated; `CHANGELOG.md` points to them.
+
+- (#156, P-1): `releases/approved.json` moves to `governance/approved-releases.json`; `releases/` holds only non-normative release notes (`releases/README.md`). Links to the list are updated; no note's text changes.
+
+- (#156, ADR-0008): `governance/adoption.md` states the one-way dependency (normative directories name no application; applications are uplifted separately), `governance/authority-and-release.md` limits release verification to hub inputs, `docs/adr/` is declared non-normative records, and the release template gains a manual application-name review.
 
 ## 1.6.0.0 — 2026-12-03
 
