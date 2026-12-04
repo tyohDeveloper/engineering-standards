@@ -13,3 +13,5 @@ python3 tests/python-rules/run.py
 ```
 
 CI runs it in the `python-rules` job. The license check (C-26) is tested on the clean project only, because planting a copyleft dependency would add one to the lockfile.
+
+From 1.8.5.0 (#203), the clean project's PURE functions take values: `scale_factors` takes a `Mapping` and `digest_segments` a `Sequence`. They follow the binding's pure-function mapping. Three violations test the C-3 pure-function checks: `c3-input-mutation` (a change through a `Mapping`, caught by `mypy --strict`), `c3-mutable-default` (ruff `B006`) and `c3-global-state` (ruff `PLW0603`). The `B` and `PL` selections were already on.
