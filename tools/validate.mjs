@@ -404,6 +404,35 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
   }
 }
 
+// Section references (#71): no citation of baseline sections outside the baseline rules page and history,
+// and a bare §n names a heading of the same page; a reference to another page names it ("profiles §3.6").
+{
+  const scoped = files.map((file) => path.relative(root, file)).filter((file) => file.endsWith(".md") &&
+    (["standards", "governance", "templates", "reviews"].some((dir) => file.startsWith(dir + path.sep)) ||
+      ["README.md", "AGENTS.md"].includes(file)));
+  const bareWords = /^(the|in|and|or|of|which|see|under|per|The|See|Under|Per)$/;
+  const continuation = /^(,\s*|\s+and\s+|,\s+and\s+|\s+or\s+|–|-)$/;
+  for (const file of scoped) {
+    const text = fs.readFileSync(path.join(root, file), "utf8").replace(/`[^`\n]*`/g, (span) => " ".repeat(span.length));
+    if (file !== path.join("standards", "baseline-rules.md")) {
+      expect(!/\bbaseline §/i.test(text), `${file} cites a baseline section; cite the baseline rule (BL-n) instead`);
+    }
+    const headings = new Set([...text.matchAll(/^#{2,4} (\d+(?:\.\d+)*)[.\s]/gm)].map((match) => match[1]));
+    let previousEnd = -1;
+    let previousQualified = false;
+    for (const match of text.matchAll(/§\s?(\d+(?:\.\d+)*)/g)) {
+      const before = text.slice(Math.max(0, match.index - 40), match.index);
+      const word = before.match(/([A-Za-z][\w./\[-]*)\s?$/)?.[1] ?? "";
+      const gap = previousEnd >= 0 ? text.slice(previousEnd, match.index) : null;
+      const qualified = gap !== null && continuation.test(gap) ? previousQualified : word !== "" && !bareWords.test(word);
+      expect(qualified || headings.has(match[1]),
+        `${file}: bare §${match[1]} is not a heading of this page; name the page it refers to`);
+      previousEnd = match.index + match[0].length;
+      previousQualified = qualified;
+    }
+  }
+}
+
 const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep) && file.endsWith(".md"))
   .map((file) => path.basename(file, ".md"));
 for (const id of releaseIds) expect(/^\d+\.\d+\.\d+\.\d+$/.test(id), `Invalid release ID: ${id}`);

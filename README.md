@@ -24,7 +24,7 @@ npm test
 npm run test:session
 ```
 
-This documentation repository has no application build or deployed site. Validation checks local Markdown links, source-snapshot hashes, release identifiers, and adoption-record metadata; it does not claim to validate application architecture. `npm test` checks that the validator rejects bad records and files: corrupted snapshots, broken links, unapproved or mis-pinned adoptions, invalid profile values, and incomplete `memoryUnsafe` entries. `npm run test:session` runs the profiles §2.2.1 session-lock race tests against a reference model, on Linux, macOS and Windows in CI. [`tests/browser-session/`](tests/browser-session/README.md) is a manual headed-browser test of the §2.2 browser session rule.
+This documentation repository has no application build or deployed site. Validation checks local Markdown links, source-snapshot hashes, release identifiers, and adoption-record metadata; it does not claim to validate application architecture. `npm test` checks that the validator rejects bad records and files: corrupted snapshots, broken links, unapproved or mis-pinned adoptions, invalid profile values, and incomplete `memoryUnsafe` entries. `npm run test:session` runs the profiles §2.2.1 session-lock race tests against a reference model, on Linux, macOS and Windows in CI. [`tests/browser-session/`](tests/browser-session/README.md) is a manual headed-browser test of the profiles §2.2 browser session rule.
 
 ## Structure
 

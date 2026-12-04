@@ -28,7 +28,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 | C-9 | enforced-by-language | Ownership and borrowing; additional rule: no `Cell`/`RefCell`/`Mutex` in `pure` crates |
 | C-10 | tool-checked | Tests named `scope_*` |
 | C-11 | tool-checked | clippy `too_many_lines` (20 for `pub` fns, BL-1), `too_many_arguments` (4) |
-| C-12 | review-checked | Baseline §3.3 role limits; clippy has no file-length lint |
+| C-12 | review-checked | BL-3 role limits; clippy has no file-length lint |
 | C-13 | tool-checked | clippy `cognitive_complexity` |
 | C-14 | tool-checked | Data files validated by a build script or `include_str!` plus schema test |
 | C-15 | tool-checked | `serde` `deny_unknown_fields`; `schema_version` field required |

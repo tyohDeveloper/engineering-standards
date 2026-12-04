@@ -44,4 +44,4 @@ Status: Normative from release 1.0.0.0; imported from the companion page `coding
 | §1–§3 | Artifact verifier script run in CI after build (TypeScript binding: `scripts/verify-build.mjs` pattern) |
 | §4 | Minifier configuration committed; verifier runs on minified output |
 | §5 | Manifest assertion in the verifier; e2e lint on identifier literals |
-| §3.6 | Gzip baseline file committed with a note field |
+| §3, assertion 6 | Gzip baseline file committed with a note field |
