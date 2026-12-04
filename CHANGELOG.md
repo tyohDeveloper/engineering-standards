@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.1 (#88, council F-19): governance/adoption.md says to validate from a clone of the tag, and the validator's not-a-checkout error names that remedy.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
