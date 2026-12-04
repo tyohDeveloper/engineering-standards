@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.5.0.0`: baseline rules BL-1 to BL-7 extracted and the snapshots made history only (D-1); C-50 standing variants; council decisions D-2 to D-8 and D-10 to D-13; C-19 split; validator checks for schema version 1, hosted identity, pre-code adoption, standing variants and section references; the 1.4.2.1 copy fixes. Second-component change. |
 | Hub policy | `1.4.2.0`: council fixes from the 1.4.1.0 review, LM-15 untrusted prompt content, TypeScript C-3 and C-10 mechanisms, profiles session resume, Store and Identity, the profiles §5 checks, the standards index, and the release checklist. Third-component change. |
 | Hub policy | `1.4.1.0`: KR-16 decision changelogs: a changelog may record decisions before the first tag, one entry per decision naming its issue and where the current statement lives, dated, with an optional time and numeric UTC offset; advisory and forward only. Third-component change. |
 | Hub policy | `1.4.0.0`: knowledge records (ADR-0007): advisory, forward-only rules KR-1 to KR-15 for requirements, decisions, questions and priorities: one source of truth, semantic references, decisions as a DAG, two-layer priorities, next-item selection; decision-question template. Second-component change. |
