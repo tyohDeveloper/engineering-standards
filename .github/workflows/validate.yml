@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # C-19e: pinned image; review when GitHub announces its deprecation (was ubuntu-latest, 2026-12-03).
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,14 +24,16 @@ jobs:
       - run: npm run test:session
   session-macos:
     # profiles §2.2.1 race tests on macOS (flock); Linux runs them in the validate job.
-    runs-on: macos-latest
+    # C-19e: pinned image (was macos-latest, 2026-12-03).
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 --version && uname -a
       - run: npm run test:session
   session-windows:
     # profiles §2.2.1 race tests on Windows (LockFileEx, FileIdInfo); see tests/session-lock/session_win.py.
-    runs-on: windows-latest
+    # C-19e: pinned image (was windows-latest, 2026-12-03).
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: "python --version; cmd /c ver; fsutil fsinfo volumeinfo C:"
