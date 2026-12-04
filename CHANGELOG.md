@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#84, decision D-10): C-19 is split into six separately checkable items, C-19a to C-19f; runner pinning (C-19e) gives reproducibility as its reason. The hub follows it: its CI pins `ubuntu-26.04`, `macos-26` and `windows-2025`.
+
 - Proposed for 1.5.0.0 (#79, decision D-7): query expressions issued by MODEL code are `application` class, so the TP-3 exception path (C-27 with a C-46 equality test) stands; stated in compute TP-3, the coding core language classes and the SQL binding. Database functions, triggers and views stay `schema` class.
 
 - Proposed for 1.5.0.0 (#78, decision D-6): profiles §3.1 states that iOS and Android ship as `native-shell` around the web application (standalone, offline-capable), with Swift and Kotlin as `platform-shell`; a native-UI mobile application needs an ADR. A draft stub binding may be declared before promotion, with its class minimums.
