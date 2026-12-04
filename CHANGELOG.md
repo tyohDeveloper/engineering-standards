@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#76, decision D-4): type-only exports beside a file's function do not count toward C-6 (BL-2); C-11 counts body lines without blank or comment-only lines (BL-1), and the TypeScript mechanism is `max-lines-per-function` max 22 with blank and comment lines skipped, shown by the `tests/typescript-rules/` fixture. File limits unchanged.
+
 - Proposed for 1.5.0.0 (#77, decision D-5): tests take the class of the code they test; build scripts, generators and checkers are `tooling`; the role-mapping document lists paths per class. The TypeScript binding declares `application` and `tooling`, with a tooling section.
 
 - Proposed for 1.5.0.0 (#86, decision D-11): adoption before code. A record may set `"preCode": true` with `"bindings": []`; the validator rejects it once a source file exists in the application repository.
