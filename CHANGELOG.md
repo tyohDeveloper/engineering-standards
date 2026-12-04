@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.0 (#75, council F-6): governance/adoption.md states the validator coverage as profiles §5 lists it. New hub checks: `checks[].requirement` names only rule IDs the standards define; `state none` requires `store none`; a C or C++ binding requires a `memoryUnsafe` entry in that language. The required-file list adds the standards index, durable-state model, artifact contract, knowledge records and ADRs 0002, 0003 and 0007.
+
 - Proposed for 1.4.2.0 (#92, council F-23): new rule LM-15, untrusted content placed in prompts is labeled, delimited data that never grants tool authority, and model-proposed actions pass the same authorization as user requests.
 
 - Proposed for 1.4.2.0 (#95, council F-26): the release workflow compares added or changed rule IDs with the release note, states the version component and why, and moves included CHANGELOG entries out of Unreleased at tagging. Earlier releases are not reclassified.

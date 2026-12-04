@@ -27,6 +27,9 @@ const required = [
   "docs/adr/0001-establish-standards-hub.md", "docs/history/sources/source-manifest.json",
   "docs/history/README.md", "docs/adr/0006-standards-do-not-reference-applications.md",
   "releases/0.1.0.0.md", "releases/1.0.0.0.md", "docs/adr/0004-authority-transfer.md",
+  "standards/README.md", "standards/durable-state-model.md", "standards/artifact-contract.md",
+  "standards/knowledge-records.md", "docs/adr/0002-delivery-profiles.md", "docs/adr/0003-language-independent-core.md",
+  "docs/adr/0007-knowledge-records.md",
 ];
 
 function walk(directory) {
@@ -169,6 +172,24 @@ function stringsIn(value) {
   if (value && typeof value === "object") return Object.values(value).flatMap(stringsIn);
   return [];
 }
+// Rule IDs defined in the standards: bold rule headings and first cells of binding tables.
+const ruleIds = (() => {
+  const ids = new Set();
+  const pages = walk(path.join(root, "standards")).filter((file) => file.endsWith(".md"));
+  for (const page of pages) {
+    const text = fs.readFileSync(page, "utf8");
+    for (const match of text.matchAll(/^(?:- )?\*\*([A-Z]{1,3}-\d+)\b/gm)) ids.add(match[1]);
+    for (const match of text.matchAll(/^\|\s*([A-Z]{1,3}-\d+(?:,\s*[A-Z]{1,3}-\d+)*)\s*\|/gm)) {
+      for (const id of match[1].split(/,\s*/)) ids.add(id);
+    }
+  }
+  return ids;
+})();
+const rulePrefixes = new Set([...ruleIds].map((id) => id.split("-")[0]));
+function unknownRuleIds(text) {
+  return [...String(text).matchAll(/\b([A-Z]{1,3})-(\d+)\b/g)]
+    .filter((match) => rulePrefixes.has(match[1]) && !ruleIds.has(match[0])).map((match) => match[0]);
+}
 function validateProfile(record, file) {
   const profile = record.profile;
   expect(profile && typeof profile === "object", `Missing profile: ${file}`);
@@ -195,6 +216,15 @@ function validateProfile(record, file) {
   if (profile.state === "hosted-durable") {
     expect(profile.store !== "none", `hosted-durable requires a store other than "none": ${file}`);
     expect(profile.network !== "none", `hosted-durable requires network other than "none": ${file}`);
+  }
+  if (profile.state === "none") {
+    expect(profile.store === "none", `state "none" requires store "none" (profiles §2.1: no user data persists): ${file}`);
+  }
+  for (const language of ["c", "cpp"]) {
+    if ((record.bindings ?? []).some((binding) => binding?.language === language)) {
+      expect(Array.isArray(record.memoryUnsafe) && record.memoryUnsafe.some((entry) => entry?.language === language),
+        `a ${language} binding requires a memoryUnsafe entry in ${language} (MU-1): ${file}`);
+    }
   }
   if ((record.bindings ?? []).some((binding) => binding?.language === "sql")) {
     expect(["sql+json", "sql+json+blob"].includes(profile.store), `an sql binding requires an sql store: ${file}`);
@@ -324,6 +354,9 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
   expect(Array.isArray(record.checks) && record.checks.length > 0, `No enforcement mapping: ${file}`);
   for (const [index, check] of (record.checks ?? []).entries()) {
     expect(nonEmpty(check?.requirement), `checks[${index}] lacks requirement: ${file}`);
+    for (const id of unknownRuleIds(check?.requirement ?? "")) {
+      expect(false, `checks[${index}] names ${id}, which no standards page defines: ${file}`);
+    }
     expect(["automated", "manual-review"].includes(check?.enforcement),
       `checks[${index}] enforcement must be "automated" or "manual-review": ${file}`);
     if (check?.enforcement === "automated") {
