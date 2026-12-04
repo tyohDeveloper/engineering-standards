@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.6.0 (#122): new C-19g, Standard tools and helper languages. Setup and compilation use standard CI tools. Helper tools (build scripts, generators, custom checkers) are written in the application's binding language or in Python (`tooling` class); shell is invocation glue only. C-19 now has seven items.
+
 - Proposed for 1.8.6.0 (#120): C-16 lets a link between records, or to a subset inside the data, use a UUID or a unique semantic symbol declared unique in its schema. It never uses a position, index or display text; generated identifiers stay UUIDs. Schema validation checks symbol uniqueness. Profiles §3.8 follows.
 
 - Proposed for 1.8.6.0 (#119): C-14 defaults data and configuration files to JSON with a JSON Schema. When JSON does not fit or a consumer requires another format, the order is XML, CSV, XLSX, and the architecture document records the format and reason; the architecture template's Contracts section gains the slot. PT-2 is unchanged.

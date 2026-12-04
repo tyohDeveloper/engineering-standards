@@ -124,13 +124,14 @@ Check: tool-checked in tests.
 
 ## F. Enforcement
 
-**C-19 Build-time gating.** Six items, each checked on its own (D-10):
+**C-19 Build-time gating.** Seven items, each checked on its own (D-10):
 - **C-19a Gate.** Type check, lint, format, tests, schema validation, dead-code and size checks run in CI and block merge. Warnings are errors. Check: CI configuration; branch protection requires the job.
 - **C-19b Checkers read the AST.** Checkers operate on the language AST; regex is permitted only for JSON, Markdown and the built artifact. Check: review of each custom checker.
 - **C-19c Failures name their rule.** Every checker failure message names the core rule or section it enforces, and the checker's header links to the document. Check: a failing fixture per checker shows the message.
 - **C-19d Whole-application scope.** Enforcement covers the whole application, widest where violation is most likely (views, controllers), never only the already-compliant layer. Check: checker include paths reviewed at adoption.
 - **C-19e Pinned runners.** CI runner images are pinned to a named version, not a floating `latest` alias, so that the gate is reproducible: a runner change cannot fail or alter it without a reviewed commit. Each pin carries a review note. Check: no `-latest` label in CI configuration.
 - **C-19f Unexpressed rules are recorded.** Rules a checker cannot yet express are recorded as a named lint plan, a `TODO(C-n)` marker or a failing test, not left to convention. Check: review.
+- **C-19g Standard tools and helper languages** (proposed for 1.8.6.0). Setup and compilation use standard CI tools. Helper tools, such as build scripts, generators and custom checkers, are written in the application's binding language or in Python (`tooling` class). Shell is invocation glue only, as the Python binding states. Check: review.
 
 **C-20 No dead code.** Unused exports, dependencies and files fail the build.
 Check: tool-checked.
