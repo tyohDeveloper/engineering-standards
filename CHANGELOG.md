@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.7.0.0 (#156): the owner's standards-and-application boundary requirements and decision log are recorded in `docs/history/requirements/standards-application-boundary.md`.
+
 - Proposed for 1.7.0.0 (#156, P-5): the validator fails if a file outside `releases/` and `docs/` names a `tyohDeveloper/` repository other than this hub; `governance/adoption.md` extends the no-application rule to `reviews/`, `lifecycle/` and the root. Two tests added.
 
 - Proposed for 1.7.0.0 (#156, P-4): `standards/baseline-rules.md` identifies its source snapshots by SHA-256 in the source manifest, not by application repository name; the snapshot test reads its path from the manifest. Snapshot directories keep their names in `docs/history/`.

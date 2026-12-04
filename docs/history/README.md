@@ -6,7 +6,7 @@
 |---|---|
 | [sources/](sources/README.md) | Imported baseline 2.2 snapshots and wiki exports, unchanged and pinned by hash in `sources/source-manifest.json`. The snapshot directories are named after the repositories they were copied from. |
 | [wiki-reconciliation.md](wiki-reconciliation.md) | The 2026-10-30 comparison of the wiki pages with the hub text, and the decisions taken. |
-| [requirements/](requirements/language-and-environment-scope.md) | Owner requirements and decision logs for proposals, kept after release. |
+| [requirements/](requirements/language-and-environment-scope.md) | Owner requirements and decision logs for proposals, kept after release, including the [standards and application boundary](requirements/standards-application-boundary.md). |
 | [pilots/](pilots/1.2.0.0-pilot.md) | Pilot statements for trials of draft releases. |
 | [councils/](councils/README.md) | Verbatim records of model-council reviews of the standards. |
 | [adoption-registry.md](adoption-registry.md) | The retired per-application adoption registry, as it stood at retirement. |
