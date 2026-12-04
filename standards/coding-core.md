@@ -1,15 +1,15 @@
 # Coding Standards: Language-Independent Core
 
-Status: Normative from release 1.0.0.0 (ADR-0003, ADR-0004). Derived from the v2.2 baseline §§1-16 and the exported companion pages; from 1.0.0.0 this document governs and the baseline is the pinned predecessor.
+Status: Normative from release 1.0.0.0 (ADR-0003, ADR-0004). Derived from the v2.2 baseline and the exported companion pages; from 1.0.0.0 this document governs and the baseline is history. The few baseline rules it relies on without restating are in [baseline rules](baseline-rules.md), cited as `BL-n`.
 
-Each rule has a stable number `C-n`, an intent, and a check requirement. Bindings in `standards/bindings/` say how each rule is enforced in a given language. A binding may tighten a rule; weakening is an exception under baseline §11.
+Each rule has a stable number `C-n`, an intent, and a check requirement. Bindings in `standards/bindings/` say how each rule is enforced in a given language. A binding may tighten a rule; weakening is an exception (C-27, BL-5).
 
 ## A. Structure and roles
 
-**C-1 Every module has exactly one role.** Roles: VIEW, CONTROLLER, STATE, PURE, DATA, PLATFORM-PURE, PLATFORM-AMBIENT, MODEL, REMOTE (baseline §1). PURE-CORE is the part of PURE that the role-mapping document names as its core; it follows every PURE rule, with a lower file limit (C-12). The role is recorded in the application's role-mapping document against responsibility-named directories or crates; layer-named directories are not imposed (hub AGENTS contract).
+**C-1 Every module has exactly one role.** Roles: VIEW, CONTROLLER, STATE, PURE, DATA, PLATFORM-PURE, PLATFORM-AMBIENT, MODEL, REMOTE. PURE-CORE is the part of PURE that the role-mapping document names as its core; it follows every PURE rule, with a lower file limit (C-12). The role is recorded in the application's role-mapping document against responsibility-named directories or crates; layer-named directories are not imposed (hub AGENTS contract).
 Check: tool-checked by directory or header convention.
 
-**C-2 Imports flow in one direction.** A role may import the roles below it and never one above it (baseline §1): VIEW may import CONTROLLER, STATE and PURE; CONTROLLER may import STATE and PURE; STATE may import PURE; PURE imports none of them; PURE and DATA import nothing with effects; PLATFORM-AMBIENT, MODEL and REMOTE are reached only from CONTROLLER through typed ports.
+**C-2 Imports flow in one direction.** A role may import the roles below it and never one above it: VIEW may import CONTROLLER, STATE and PURE; CONTROLLER may import STATE and PURE; STATE may import PURE; PURE imports none of them; PURE and DATA import nothing with effects; PLATFORM-AMBIENT, MODEL and REMOTE are reached only from CONTROLLER through typed ports.
 Check: tool-checked import-boundary rule.
 
 **C-3 Pure modules have no ambient effects.** No clock, randomness, network, filesystem, environment, or global mutable state. Time and randomness are injected.
@@ -21,12 +21,12 @@ Check: review-checked; import rule in C-2 covers the mechanism.
 **C-5 Domain calculation is single-sourced.** A rule or formula appears in one PURE module. Views and controllers never recompute it.
 Check: review-checked; duplicate-detection tooling where available.
 
-**C-6 One export per file** (baseline §3.2), subject to its explicit allowances. Names and directories identify domain responsibility; generic shape names (`lib`, `utils`, `helpers`, barrels) are prohibited by default.
+**C-6 One export per file**, subject to the allowances in BL-2. Names and directories identify domain responsibility; generic shape names (`lib`, `utils`, `helpers`, barrels) are prohibited by default.
 Check: tool-checked where the language allows; otherwise review.
 
 ## B. State
 
-**C-7 Mutable state is classified.** Each piece of state is one of: UI-transient, session, durable, derived. Derived state is recomputed, never stored (baseline §2).
+**C-7 Mutable state is classified.** Each piece of state is one of: UI-transient, session, durable, derived. Derived state is recomputed, never stored.
 Check: review-checked against the STATE module inventory.
 
 **C-8 State changes go through STATE.** No module outside STATE mutates shared state; VIEW and CONTROLLER request changes.
@@ -40,10 +40,10 @@ Check: tool-checked by the presence of named tests; review.
 
 ## C. Granularity
 
-**C-11 Function size.** Exported function bodies are limited to 20 lines under baseline §3.1, with its counting convention and documented exceptions; the binding sets the parameter limit (default 4).
+**C-11 Function size.** Exported function bodies are limited to 20 lines, counted as BL-1 counts them and with its VIEW markup allowance; the binding sets the parameter limit (default 4).
 Check: tool-checked.
 
-**C-12 File size.** Role-specific file limits per baseline §3.3; there is no single universal limit. Generated data files are exempt and marked.
+**C-12 File size.** Role-specific file limits per BL-3; there is no single universal limit. Generated data files are exempt and marked.
 Check: tool-checked.
 
 **C-13 No deep nesting.** Maximum nesting depth as set by the binding (default 3). Early return over nested conditionals.
@@ -51,16 +51,16 @@ Check: tool-checked.
 
 ## D. Data
 
-**C-14 Data is external to code.** Reference data, lookup tables and copy live in data files with a declared schema, not in source (baseline §5). Data files are validated at build time.
+**C-14 Data is external to code.** Reference data, lookup tables and copy live in data files with a declared schema, not in source. Data files are validated at build time.
 Check: tool-checked schema validation.
 
 **C-15 Boundaries validate.** Every value entering from outside the process (network, storage, file, user input) is validated against a schema before use. Documents carry a `schemaVersion`.
 Check: tool-checked at the port layer; review.
 
-**C-16 Identifiers and time.** Identifiers are UUIDs (v7 where ordering matters). Timestamps are stored in UTC with explicit offsets at boundaries. Counting and indexing conventions follow baseline §6.
-Check: tool-checked by the mandated binding (baseline §18).
+**C-16 Identifiers and time.** Identifiers are UUIDs (v7 where ordering matters). Timestamps are stored in UTC with explicit offsets at boundaries. Counting and indexing follow C-16a.
+Check: tool-checked by the mandated binding (BL-7).
 
-**C-16a Everything is zero-indexed.** Rows, keys within a row, stack levels, registers, panes and any other ordered sequence, in code, data and task descriptions; where a description gives both position and name they must agree under zero-based counting (data-layer page, baseline §6).
+**C-16a Everything is zero-indexed.** Rows, keys within a row, stack levels, registers, panes and any other ordered sequence, in code, data and task descriptions; where a description gives both position and name they must agree under zero-based counting.
 Check: review; tests where indices are data.
 
 **C-17 Errors are values across role boundaries.** A function that can fail returns a typed result; exceptions or panics do not cross from one role to another. Unrecoverable failures terminate at the entry point with a message.
@@ -83,23 +83,23 @@ Check: review checklist; the application renders every citation where it has a s
 
 ## E. Interface identifiers
 
-**C-18 Stable UI-object identifiers.** Every interactive or tested element carries a stable identifier following baseline §4; identifiers are referenced from tests by name, never by structure. Platform mapping and accessibility rules: [views and accessibility](views-and-accessibility.md).
+**C-18 Stable UI-object identifiers.** Every interactive or tested element carries a stable identifier following BL-4; identifiers are referenced from tests by name, never by structure. Platform mapping and accessibility rules: [views and accessibility](views-and-accessibility.md).
 Check: tool-checked in tests.
 
 ## F. Enforcement
 
-**C-19 Build-time gating.** Type check, lint, format, tests, schema validation, dead-code and size checks run in CI and block merge (baseline §7). Warnings are errors. Checkers operate on the language AST; regex is permitted only for JSON, Markdown and the built artifact. Every checker failure message names the core rule or section it enforces, and the checker's header links to the document. Enforcement scope covers the whole application, widest where violation is most likely (views, controllers), never only the already-compliant layer. CI runner images are pinned to a named version, not a floating `latest` alias, so that a runner change cannot fail or alter the gate without a reviewed commit; each pin carries a review note. Rules a checker cannot yet express are recorded as a named lint plan, a `TODO(C-n)` marker or a failing test, not left to convention.
+**C-19 Build-time gating.** Type check, lint, format, tests, schema validation, dead-code and size checks run in CI and block merge. Warnings are errors. Checkers operate on the language AST; regex is permitted only for JSON, Markdown and the built artifact. Every checker failure message names the core rule or section it enforces, and the checker's header links to the document. Enforcement scope covers the whole application, widest where violation is most likely (views, controllers), never only the already-compliant layer. CI runner images are pinned to a named version, not a floating `latest` alias, so that a runner change cannot fail or alter the gate without a reviewed commit; each pin carries a review note. Rules a checker cannot yet express are recorded as a named lint plan, a `TODO(C-n)` marker or a failing test, not left to convention.
 Check: CI configuration and checker scope reviewed at adoption.
 
 **C-20 No dead code.** Unused exports, dependencies and files fail the build.
 Check: tool-checked.
 
-**C-21 Size budget.** Delivered artifacts are small enough for their delivery profile. Each delivered artifact has a committed size baseline, and growth beyond the regression threshold (gzip > baseline × 1.05 unless the binding states otherwise) fails CI until a reviewed re-baseline records the cause (baseline §7.6 for single-file targets). Absolute size targets are guidance, not gates.
+**C-21 Size budget.** Delivered artifacts are small enough for their delivery profile. Each delivered artifact has a committed size baseline, and growth beyond the regression threshold (gzip > baseline × 1.05 unless the binding states otherwise) fails CI until a reviewed re-baseline records the cause; a baseline is never raised by an automated bump. Absolute size targets are guidance, not gates.
 Check: tool-checked.
 
 ## G. Testing
 
-**C-22 Tests target behavior through public interfaces.** PURE modules have unit tests; CONTROLLER and STATE have tests through ports with fake implementations; VIEW has identifier-based tests. Test names carry the identifier of the rule or feature under test (baseline §8).
+**C-22 Tests target behavior through public interfaces.** PURE modules have unit tests; CONTROLLER and STATE have tests through ports with fake implementations; VIEW has identifier-based tests. Test names carry the identifier of the rule or feature under test.
 Check: review; coverage thresholds set by the binding.
 
 **C-23 Determinism.** Tests inject time and randomness. No network in unit tests.
@@ -107,13 +107,13 @@ Check: tool-checked by C-3 mechanisms.
 
 ## H. Dependencies and licensing
 
-**C-24 Maintained libraries over home-built code** when size and complexity stay within budget (baseline §9). Known-good bar, a preference rather than a gate: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), and a permissive license (MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC) or an accepted weak-copyleft license under C-26 (EPL-1.0, EPL-2.0). A library that misses any part of the bar may be used with a one-line justification in its dependency entry. License acceptance itself is decided by C-26. Size guidance, not a gate: shipped runtime libraries aim for ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release for HTML5 targets; a larger library is justified in its one-line entry; build-only tooling ships 0 bytes. The C-21 regression check is the gate. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
+**C-24 Maintained libraries over home-built code** when size and complexity stay within budget. Known-good bar, a preference rather than a gate: a release within 12 months, broad adoption (>100k weekly downloads or clearly canonical in its niche), and a permissive license (MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC) or an accepted weak-copyleft license under C-26 (EPL-1.0, EPL-2.0). A library that misses any part of the bar may be used with a one-line justification in its dependency entry. License acceptance itself is decided by C-26. Size guidance, not a gate: shipped runtime libraries aim for ≤ 5 kB gzip each and ≤ 20 kB gzip cumulative per release for HTML5 targets; a larger library is justified in its one-line entry; build-only tooling ships 0 bytes. The C-21 regression check is the gate. Reject a library that duplicates what the language, framework or bundler already provides; prefer libraries that shrink existing code. Each dependency is justified in one line.
 Check: review plus the C-21 gzip delta.
 
-**C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (baseline §18). The application records its mandated bindings in `.architecture-bindings.json` (profiles §3.6).
+**C-25 Mandated bindings.** Where the hub mandates a library for a concern (time, identifiers, numerics), applications use it or hold a recorded exception (BL-7). The application records its mandated bindings in `.architecture-bindings.json` (profiles §3.6).
 Check: an application-local command, declared in the adoption record's `checks[]`, that compares `.architecture-bindings.json` with the code; otherwise manual review. The hub validator does not check this rule.
 
-**C-26 Licensing.** Dependencies have licenses compatible with the application's license; a license inventory is generated at build (baseline §10). This is the license gate: a dependency whose license is incompatible, or missing from the inventory, blocks merge.
+**C-26 Licensing.** Dependencies have licenses compatible with the application's license; a license inventory is generated at build. This is the license gate: a dependency whose license is incompatible, or missing from the inventory, blocks merge.
 - Eligible without separate approval, subject to all license terms (for example keeping copyright and license notices): the permissive licenses named in C-24.
 - Accepted weak copyleft: [EPL-1.0](https://www.eclipse.org/legal/epl-v10.html) and [EPL-2.0](https://www.eclipse.org/legal/epl-2.0/), used by Clojure, ClojureScript and much of their ecosystem. Duties ([EPL-1.0 §3](https://www.eclipse.org/legal/epl-v10.html); EPL-2.0 §3): copyright notices are kept. A shipped artifact containing EPL code in object form (compiled JVM classes or compiled JavaScript) may be distributed under the application's own license if that license, or a notices file shipped with it, complies with the EPL, disclaims warranties and excludes liability on behalf of the EPL contributors, states that any terms differing from the EPL are offered by the distributor alone, and states that the EPL source is available and how to obtain it. EPL code distributed as source carries the EPL text, and modified EPL code is distributed under the EPL. Application code that uses an EPL library without modifying it stays under the application's license.
 - Other compatible licenses (for example MPL-2.0, OFL-1.1 for fonts, CC-BY-4.0 for data) are accepted when the inventory records their duties and the application meets them.
@@ -121,10 +121,10 @@ Check: tool-checked.
 
 ## I. Process
 
-**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in the application's exceptions document (named by `exceptionsDocument` in the adoption record; `EXCEPTIONS.md` by default) with rule number, reason, owner and review date (baseline §11).
+**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in the application's exceptions document (named by `exceptionsDocument` in the adoption record; `EXCEPTIONS.md` by default) with rule number, reason, owner and review date (BL-5).
 Check: an application-local command, declared in `checks[]`, that matches inline suppressions to exception entries and flags past review dates; otherwise manual review. The hub validator does not check this rule.
 
-**C-28 Documentation style.** Rules are imperative, one idea per sentence, with the check stated (baseline §13). Agent instruction files contain directives only; rationale lives in ADRs.
+**C-28 Documentation style.** Rules are imperative, one idea per sentence, with the check stated. Agent instruction files contain directives only; rationale lives in ADRs.
 Check: review.
 
 **C-29 Delivery profile is declared** (profiles §5) and matches the ports and store actually used.
@@ -140,7 +140,7 @@ Check: tool-checked (secret scanner); review.
 
 ## K. Localization
 
-Source: baseline §15 (rules 15.1–15.12), identical in both imported snapshots ([provenance](../docs/history/sources/README.md)). Applies when the application's profile declares `localization.scope` other than `none` (profiles §1, §3.8). Rules are grouped by localization class.
+Derived from the v2.2 baseline's localization rules, which this section restates in full ([provenance](../docs/history/sources/README.md), history). Applies when the application's profile declares `localization.scope` other than `none` (profiles §1, §3.8). Rules are grouped by localization class.
 
 Language class (`scope` includes `language`):
 
