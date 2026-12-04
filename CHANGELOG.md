@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.5.0: draft [release note](releases/1.8.5.0.md).
+
 - Proposed for 1.8.5.0 (#203, B-3): pure-function checks. TypeScript: `no-param-reassign` with `props: true` and a memoizing-import ban, merged with the cryptography imports in `tests/typescript-rules/c3-purity-config.mjs`; thirteen fixtures, three cases. Python: `mypy --strict` on `Mapping`/`Sequence` parameters, ruff `B006` and `PLW0603`; three planted violations, and the clean fixture's PURE functions take a `Mapping` and a `Sequence`.
 
 - Proposed for 1.8.5.0 (#203, B-2): the TypeScript and Python bindings each add a Pure functions (C-3) section. It maps their types to the core cases (not pure by default when taken as input, values that need no declaration) and defines the declaration marker (`// pure: <reason>`, `# pure: <reason>`) and the memoization helpers that need a C-27 exception. The SQL `schema` row states that the mapping does not apply.
