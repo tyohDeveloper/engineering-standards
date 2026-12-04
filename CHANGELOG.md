@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.5.0 (#203, B-2): the TypeScript and Python bindings each add a Pure functions (C-3) section. It maps their types to the core cases (not pure by default when taken as input, values that need no declaration) and defines the declaration marker (`// pure: <reason>`, `# pure: <reason>`) and the memoization helpers that need a C-27 exception. The SQL `schema` row states that the mapping does not apply.
+
 - Proposed for 1.8.5.0 (#203, B-1): the coding core's Terms define a pure function. A function that keeps internal state between calls or alters its input is not pure. Purity is transitive. Advancing an iterator, generator, cursor, stream or file handle, or a method that changes its object, is not pure. Where values are not guaranteed immutable, a function that takes a class instance, pointer or mutable reference is not pure by default unless a binding-defined marker comment declares it pure with a reason. Memoization is internal state and needs a C-27 exception in PURE or DATA in every language. C-3 requires PURE and DATA functions to be pure.
 
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.

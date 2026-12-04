@@ -49,7 +49,7 @@ Modes follow the `schema` column of the [coding core](../coding-core.md#language
 
 | Core | Mode | Mechanism |
 |---|---|---|
-| C-1–C-4, C-6, C-51 | not-applicable | Roles and ports are application-layer concepts; the migration tool applies migrations |
+| C-1–C-4, C-6, C-51 | not-applicable | Roles and ports are application-layer concepts; the migration tool applies migrations. The C-3 [pure function](../coding-core.md#terms) mapping does not apply: `schema` has no PURE or DATA role |
 | C-5 | review-checked | No domain calculation in database functions; functions limited to integrity and indexing support |
 | C-7–C-10 | not-applicable | State and scoping belong to the application layer; hosted RLS is a profile rule (profiles §2.5) |
 | C-11 | advisory | Database functions kept short |
