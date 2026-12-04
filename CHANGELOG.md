@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.0.0 (#63, B-5): `tests/python-rules/` fixture for the Python `tooling` binding: a clean project passes the seven gate checks and nine planted violations (C-3, C-14, C-15, C-19a, C-20, C-23, C-31) each fail their check; CI runs it in the new `python-rules` job.
+
 - Proposed for 1.8.0.0 (#63, B-2, B-3): Python binding class `tooling` gets its rule matrix (every core rule has a mode) and a pinned `uv` toolchain with gate commands (`ruff`, `mypy --strict`, `pytest` with `pytest-socket`, `vulture`, `deptry`, `pip-licenses`). Class `analysis` stays draft.
 
 - Proposed for 1.8.0.0 (#63, B-1): binding promotion no longer depends on an application: the owner opens it as a hub issue, `tool-checked` modes are tested against hub fixtures in `tests/<binding>-rules/`, and applications move to the release in their own uplift. No stub status line ties promotion to an adoption.
