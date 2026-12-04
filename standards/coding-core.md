@@ -20,7 +20,7 @@ Each rule has a stable number `C-n`, an intent, and a check requirement. Binding
 
 OS-level I/O is one kind of I/O. Rules and bindings refer to this list rather than restating it.
 
-**Pure function.** Proposed for 1.8.5.0: a function is pure when it returns the same value for the same arguments, performs no [I/O](#terms), and has no other observable effect. A function is not pure if it keeps internal state between calls or alters its input, meaning an argument or anything reachable from it. This holds whatever the function's role. A function that changes a value it created itself, before returning it, is still pure. A hash with an accumulator keeps no internal state: the state is passed in and returned.
+**Pure function.** From 1.8.5.0: a function is pure when it returns the same value for the same arguments, performs no [I/O](#terms), and has no other observable effect. A function is not pure if it keeps internal state between calls or alters its input, meaning an argument or anything reachable from it. This holds whatever the function's role. A function that changes a value it created itself, before returning it, is still pure. A hash with an accumulator keeps no internal state: the state is passed in and returned.
 
 Purity is transitive: calling a function or method that is not pure makes the caller not pure. Some inputs change state when used, so a function that takes one is not pure. Advancing an iterator, generator, cursor, stream or file handle moves its internal position. A method that changes its object's state is not pure, and so is any function that calls it.
 
@@ -45,7 +45,7 @@ Check: tool-checked by directory or header convention.
 **C-2 Imports flow in one direction.** A role may import the roles below it and never one above it: VIEW may import CONTROLLER, STATE and PURE; CONTROLLER may import STATE and PURE; STATE may import PURE; PURE imports none of them; PURE and DATA import nothing with effects; PLATFORM-AMBIENT, MODEL and REMOTE are reached only from CONTROLLER through typed ports.
 Check: tool-checked import-boundary rule.
 
-**C-3 Pure modules perform no I/O.** PURE and DATA modules perform no [I/O](#terms) and hold no global mutable state. Their functions are [pure functions](#terms): none keeps internal state or alters its input (proposed for 1.8.5.0). Values that come from I/O, such as time, random values, keys and nonces, are passed in as parameters or reached through ports (C-4).
+**C-3 Pure modules perform no I/O.** PURE and DATA modules perform no [I/O](#terms) and hold no global mutable state. Their functions are [pure functions](#terms): none keeps internal state or alters its input (from 1.8.5.0). Values that come from I/O, such as time, random values, keys and nonces, are passed in as parameters or reached through ports (C-4).
 Check: tool-checked (forbidden identifiers or imports) plus review.
 
 **C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock, randomness (including key and nonce generation), cryptography other than hashing, and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
