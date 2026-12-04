@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.3.0 (#114 follow-up, owner correction of 2026-12-04): encryption, decryption, signing and verification are I/O, not pure; only hashes with an accumulator, and HMAC, are pure. The core I/O list and C-4 add cryptography other than hashing; the Python binding's `TID251` list bans the `cryptography` and `nacl` packages, with a planted `c3-encryption` violation; the TypeScript and Rust C-19f gaps name cipher and signing functions.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.

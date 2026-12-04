@@ -19,7 +19,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 |---|---|---|
 | C-1 | tool-checked | Crate-to-role mapping in the role-mapping document; module header comment for role |
 | C-2 | enforced-by-language | Crate dependency graph; `pure` crates have no `std::fs`, `std::net`, `std::time` usage (clippy `disallowed_methods`) |
-| C-3 | tool-checked | clippy `disallowed_types` / `disallowed_methods` for `SystemTime`, `Instant`, `rand::thread_rng`, env, fs, net in `pure` crates; `#![forbid(unsafe_code)]`. OS randomness sources other than `rand::thread_rng` (`getrandom`, `OsRng`) and key or nonce generation (core [I/O](../coding-core.md#terms) list) are not yet in the disallowed lists (C-19f) and are review-checked; hashing over bytes passed in is pure |
+| C-3 | tool-checked | clippy `disallowed_types` / `disallowed_methods` for `SystemTime`, `Instant`, `rand::thread_rng`, env, fs, net in `pure` crates; `#![forbid(unsafe_code)]`. OS randomness sources other than `rand::thread_rng` (`getrandom`, `OsRng`), key or nonce generation, and encryption and signing crates (core [I/O](../coding-core.md#terms) list) are not yet in the disallowed lists (C-19f) and are review-checked; hashing over bytes passed in is pure |
 | C-4 | enforced-by-language | Traits in a `ports` module; implementations in `platform` crates; generics or `dyn` injection |
 | C-51 | review-checked | Data I/O port traits are `async` where the target has an async runtime; a synchronous port, such as one on a target with no runtime or a command-line read of its inputs, is listed under C-51 in the architecture document with its reason |
 | C-5 | review-checked | |
