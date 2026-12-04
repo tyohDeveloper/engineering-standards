@@ -72,3 +72,4 @@ Each gap is a question for an issue, not a change made here. The open gaps are t
 - JSON is the preferred file-oriented data format. The format list (JSON, XML, CSV, XLSX) is in order of preference.
 - The datastore list is in order of preference, PostgreSQL first. Non-Postgres databases and datastores may be mandated.
 - Some cases are not suited to object/relational databases. They are evaluated as they come up.
+- Hashing is not I/O. A hash function that takes a byte sequence and an accumulator seed (zero at the start, the prior value for each next segment) is pure: the same input always returns the same output. A hash function that demands an I/O stream is not pure; the I/O happens while feeding in the byte stream. Feeding a pure hash from a file I/O buffer does not make it impure: the variable keeps its name, but its contents differ on each read. (#114)
