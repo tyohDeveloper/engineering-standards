@@ -21,6 +21,20 @@
           ]
         }
       ]
+    },
+    {
+      "id": "BND-0002",
+      "capability": "<environment-provided component, for example the datastore (profiles \u00a73.2) or the backend OS (\u00a73.1)>",
+      "authority": "org-mandated",
+      "owner": "<owner>",
+      "policyReference": "<hosting or external standard>",
+      "reviewOn": "<YYYY-MM-DD, yearly>",
+      "targets": [
+        {
+          "target": "<server | ...>",
+          "provided": "<component and version supplied by the environment>"
+        }
+      ]
     }
   ],
   "notMandated": {
