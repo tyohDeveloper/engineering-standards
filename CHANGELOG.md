@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.6.0 (#116): profiles §3.6 adds Auditing and logging. They use the hosting environment's facilities; where it supplies none, a well-regarded library recorded in `.architecture-bindings.json`; a home-grown mechanism needs a C-27 exception. LM-14, PD-4, PD-5 and the `hosted-durable` structured-logs rule still say what is logged.
+
 - Proposed for 1.8.5.0: draft [release note](releases/1.8.5.0.md).
 
 - Proposed for 1.8.5.0 (#203, B-3): pure-function checks. TypeScript: `no-param-reassign` with `props: true` and a memoizing-import ban, merged with the cryptography imports in `tests/typescript-rules/c3-purity-config.mjs`; thirteen fixtures, three cases. Python: `mypy --strict` on `Mapping`/`Sequence` parameters, ruff `B006` and `PLW0603`; three planted violations, and the clean fixture's PURE functions take a `Mapping` and a `Sequence`.
