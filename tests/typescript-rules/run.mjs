@@ -1,4 +1,4 @@
-// TypeScript binding rule check (C-3, C-11). Run with ESLint 9 resolvable from this directory or ESLINT_PATH.
+// TypeScript binding rule check (C-3, C-11, C-51). Run after `npm ci` in this directory; ESLINT_PATH overrides the ESLint used for the C-3 and C-11 cases.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -29,6 +29,22 @@ const cases = {
   "c11-control-pre-1.5.0.0": { rules: { "max-lines-per-function": ["error", 20] }, flagged: ["body-20.js", "body-21.js"] },
 };
 
+const tseslint = (await import("typescript-eslint")).default;
+const { c51Rules } = await import("./c51-config.mjs");
+const c51Fixtures = ["member.ts", "named.ts", "aliased.ts", "namespace.ts", "exec.ts", "sqlite.ts", "storage.ts",
+  "window-storage.ts", "floating.ts", "settings-port.ts"];
+// C-51 cases (L-1 to L-6, #188): TypeScript sources with type information, so no-floating-promises can run.
+const c51Cases = {
+  // The rule on, no overrides: every synchronous call, storage use and floating promise is flagged.
+  "c51-current": { rules: c51Rules, flagged: c51Fixtures },
+  // L-4 per-port override: the settings port's file is in the config ignores.
+  "c51-port-ignored": { rules: c51Rules, ignores: ["fixtures/c51/settings-port.ts"],
+    flagged: c51Fixtures.filter((file) => file !== "settings-port.ts") },
+  // L-3: the rule off for the whole application (an os-tool or tooling path).
+  // Disable comments that no longer suppress anything are errors, so a stale per-line override is caught.
+  "c51-off": { rules: {}, flagged: ["disabled-line.ts"] },
+};
+
 let failed = 0;
 for (const [name, { rules, flagged }] of Object.entries(cases)) {
   const eslint = new ESLint({
@@ -37,6 +53,29 @@ for (const [name, { rules, flagged }] of Object.entries(cases)) {
     overrideConfig: [{ files: ["**/*.js"], languageOptions: { ecmaVersion: 2022, sourceType: "module" }, rules }],
   });
   for (const result of await eslint.lintFiles(["fixtures/*.js"])) {
+    const file = path.basename(result.filePath);
+    const isFlagged = result.errorCount > 0;
+    const ok = isFlagged === flagged.includes(file);
+    if (!ok) failed += 1;
+    console.log(`${ok ? "ok  " : "FAIL"} ${name} ${file}: ${isFlagged ? "flagged" : "not flagged"}`);
+  }
+}
+for (const [name, { rules, flagged, ignores = [] }] of Object.entries(c51Cases)) {
+  const eslint = new ESLint({
+    cwd: here,
+    overrideConfigFile: true,
+    overrideConfig: [
+      { ignores },
+      {
+        files: ["fixtures/c51/*.ts"],
+        languageOptions: { parser: tseslint.parser, parserOptions: { projectService: true, tsconfigRootDir: here } },
+        plugins: { "@typescript-eslint": tseslint.plugin },
+        linterOptions: { reportUnusedDisableDirectives: "error" },
+        rules,
+      },
+    ],
+  });
+  for (const result of await eslint.lintFiles(["fixtures/c51/*.ts"], { warnIgnored: false })) {
     const file = path.basename(result.filePath);
     const isFlagged = result.errorCount > 0;
     const ok = isFlagged === flagged.includes(file);
