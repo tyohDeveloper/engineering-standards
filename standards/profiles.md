@@ -102,8 +102,13 @@ Rules:
 - Parameterized queries only.
 - Health endpoint that checks the database; structured logs with request identifiers; rate limiting on public endpoints.
 - One application, one database: a `hosted-durable` store has exactly one writing application (companion page non-goal). A second writer is the §3.4 trigger for REMOTE, not a shared schema.
-- Destructive schema changes use expand/contract across releases; prepared statements for hot paths; a connection pooler (PgBouncer or provider equivalent) in front of Postgres; ephemeral state (sessions, rate counters) in a KV store, not in Postgres tables.
-- Bot protection on public endpoints in addition to rate limiting.
+- Destructive schema changes use expand/contract across releases; prepared statements for hot paths.
+- Exposure tiers (D-12). The architecture document declares the deployment `public` (reachable from the internet without an access gate) or `gated` (every request passes the access gate below). A `public` deployment also has:
+  - a connection pooler (PgBouncer or provider equivalent) in front of Postgres;
+  - ephemeral state (sessions, rate counters) in a KV store, not in Postgres tables;
+  - bot protection on public endpoints, in addition to rate limiting.
+
+  A `gated` deployment may connect to Postgres directly within its pool limits and may keep ephemeral state in Postgres tables; it adds the pooler and KV store when load needs them. Every other rule in this section applies to both tiers.
 - With `identity = seeded-owner`, an access gate (private network, identity-aware proxy, or localhost) stands in front of the application. `identity = none` is not allowed with `hosted-durable`; a single-owner deployment uses `seeded-owner` behind the gate (§5).
 
 ### 2.6 `shared-data` (reserved)
