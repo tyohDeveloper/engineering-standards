@@ -2,15 +2,17 @@
 
 ## Unreleased
 
-- Proposed for 1.8.4.0: draft [release note](releases/1.8.4.0.md).
-- Proposed for 1.8.4.0: the Rust draft binding's C-3 row replaces the cryptography C-19f gap with proposed mechanisms. A per-crate `clippy.toml` disallows `getrandom::getrandom`, `getrandom::fill`, `rand::random` and `rand::rngs::OsRng` in `pure` crates. `cargo-deny` `[bans] deny` with `wrappers` keeps cipher and signing crates in effect and adapter crates. The row stays review-checked until a Rust fixture runs in CI.
-
-- Proposed for 1.8.4.0 (clears the cryptography C-19f gaps from 1.8.1.0 and 1.8.3.0): the TypeScript binding's C-3 row checks cryptography with `@typescript-eslint/no-restricted-imports` in PURE and DATA: only `createHash`, `createHmac`, `hash`, `getHashes` and `timingSafeEqual` from `node:crypto`, and no cipher or signing packages (`@noble/ciphers`, `@noble/curves`, `@noble/post-quantum`, `tweetnacl`, `libsodium-wrappers`, `node-forge`, `jose`). The reference configuration is `tests/typescript-rules/c3-crypto-config.mjs`, with fourteen fixtures.
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+## 1.8.4.0 — 2026-12-04
+
+- Release 1.8.4.0, owner-approved 2026-12-04 (PRs #196, #197 and #198): the TypeScript binding checks cryptography in PURE and DATA with a tested import rule; the Rust draft binding proposes clippy and cargo-deny checks. See the [release note](releases/1.8.4.0.md).
+
+- The Rust draft binding's C-3 row replaces the cryptography C-19f gap with proposed mechanisms. A per-crate `clippy.toml` disallows `getrandom::getrandom`, `getrandom::fill`, `rand::random` and `rand::rngs::OsRng` in `pure` crates. `cargo-deny` `[bans] deny` with `wrappers` keeps cipher and signing crates in effect and adapter crates. The row stays review-checked until a Rust fixture runs in CI.
+
+- (clears the cryptography C-19f gaps from 1.8.1.0 and 1.8.3.0): the TypeScript binding's C-3 row checks cryptography with `@typescript-eslint/no-restricted-imports` in PURE and DATA: only `createHash`, `createHmac`, `hash`, `getHashes` and `timingSafeEqual` from `node:crypto`, and no cipher or signing packages (`@noble/ciphers`, `@noble/curves`, `@noble/post-quantum`, `tweetnacl`, `libsodium-wrappers`, `node-forge`, `jose`). The reference configuration is `tests/typescript-rules/c3-crypto-config.mjs`, with fourteen fixtures.
 
 ## 1.8.3.0 — 2026-12-04
 
