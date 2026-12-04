@@ -36,15 +36,15 @@ From release 1.7.0.0 (ADR-0008): a release is verified only with the hub's own i
 
 A draft binding stub becomes normative only through an owner-approved hub release. Adopting an application does not promote a stub by itself.
 
-- **Before promotion.** An application may declare a stub binding. Its obligations are the minimum set by the binding's class column in the [coding core](../standards/coding-core.md), and the application's `checks[]` state how each is enforced. The stub's status line says it is declared and awaiting promotion.
-- **Promotion event.** The first adoption that declares the binding for code that ships, runs in CI or generates shipped data (not documentation alone) opens a promotion change in the hub. The binding is promoted when the owner approves the release containing that change.
+- **Before promotion.** An application may declare a stub binding. Its obligations are the minimum set by the binding's class column in the [coding core](../standards/coding-core.md), and the application's `checks[]` state how each is enforced.
+- **Promotion event.** From release 1.8.0.0, the owner opens a promotion as a hub issue; no application adoption is a trigger or an input ([release verification inputs](#release-verification-inputs)). The binding is promoted when the owner approves the release containing the change.
 - **Promotion steps.**
-  1. Complete the rule matrix: every core rule has a mode (`enforced-by-language`, `tool-checked`, `review-checked` or `not-applicable` with reason) for each declared class.
-  2. Name the tools and commands behind each `tool-checked` mode, tested against the adopting application.
+  1. Complete the rule matrix: every core rule has a mode (`enforced-by-language`, `tool-checked`, `review-checked` or `not-applicable` with reason) for each promoted class. A class not promoted stays draft and is marked so on the page.
+  2. Name the tools and commands behind each `tool-checked` mode, pinned exactly, and test them against a hub-owned fixture in `tests/<binding>-rules/`: the clean fixture passes, and each planted violation fails its mode. Where practical the fixture runs in hub CI.
   3. Change the status line to "Normative from release x.y.z.w".
-  4. List the promotion and its effect on adopting applications in the release note.
+  4. List the promotion in the release note, with its effect on an adopting record in general terms.
   5. Approve, add the release to `governance/approved-releases.json`, merge and tag.
-  6. Adopting applications re-pin to the release that promoted the binding at their next adoption change.
+  6. Applications move to the release in their own uplift process ([one-way dependency](adoption.md#one-way-dependency)).
 
 ## Application adoption
 

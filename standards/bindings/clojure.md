@@ -1,6 +1,6 @@
 # Clojure Binding (Draft Stub)
 
-Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations.
+Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations.
 
 Class: `application`. Applicability follows the `application` column in [coding-core.md](../coding-core.md); the rule matrix below is to be completed at that time.
 

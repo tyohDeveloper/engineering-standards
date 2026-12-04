@@ -1,6 +1,6 @@
 # Rust Binding (Draft Stub)
 
-Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations. Entries marked "proposed" are starting points, not decisions.
+Status: Draft stub (ADR-0003). Not normative. Promoted to normative by an owner-approved release ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations. Entries marked "proposed" are starting points, not decisions.
 
 Class: `application`, `platform-shell` (Tauri backend crates follow the platform-shell applicability column). `application` covers `os-app` native interfaces, `os-tool` programs, `backend-service` services and compute kernels.
 

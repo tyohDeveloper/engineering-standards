@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.0.0 (#63, B-1): binding promotion no longer depends on an application: the owner opens it as a hub issue, `tool-checked` modes are tested against hub fixtures in `tests/<binding>-rules/`, and applications move to the release in their own uplift. No stub status line ties promotion to an adoption.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.

@@ -1,6 +1,6 @@
 # R Binding (Draft Stub)
 
-Status: Draft stub. Not normative. Promoted to normative by an owner-approved release after the first adoption for code ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations.
+Status: Draft stub. Not normative. Promoted to normative by an owner-approved release ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations.
 
 Class: `analysis`. Applicability follows the `analysis` column in [coding-core.md](../coding-core.md); output enters applications as data under C-14 and C-30.
 
