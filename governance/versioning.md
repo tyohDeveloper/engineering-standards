@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.4.2.0`: council fixes from the 1.4.1.0 review, LM-15 untrusted prompt content, TypeScript C-3 and C-10 mechanisms, profiles session-resume, Store, Identity and §5 checks, the standards index, and the release checklist. Third-component change. |
 | Hub policy | `1.4.1.0`: KR-16 decision changelogs: a changelog may record decisions before the first tag, one entry per decision naming its issue and where the current statement lives, dated, with an optional time and numeric UTC offset; advisory and forward only. Third-component change. |
 | Hub policy | `1.4.0.0`: knowledge records (ADR-0007): advisory, forward-only rules KR-1 to KR-15 for requirements, decisions, questions and priorities: one source of truth, semantic references, decisions as a DAG, two-layer priorities, next-item selection; decision-question template. Second-component change. |
 | Hub policy | `1.3.0.0`: one-way dependency (ADR-0006): normative text names no application, non-normative history moves to `docs/history/`, the adoption registry is retired and applications check their own record with `validate.mjs --adoption`. Second-component change. |
