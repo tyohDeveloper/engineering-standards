@@ -75,7 +75,7 @@ test("unsafe source snapshot paths fail", (t) => {
 
 function adoptionV2(overrides = {}) {
   return JSON.stringify({
-    schemaVersion: 2, status: "adopted", applicationRepository: "tyohDeveloper/example",
+    schemaVersion: 2, status: "adopted", applicationRepository: "example-owner/example-app",
     policyVersion: "1.1.1.0", sourceRepository: "https://github.com/tyohDeveloper/engineering-standards",
     sourceCommit: "bbf37cb106110395cb695b6f002fc786ee308f5d", approvedBy: "owner", adoptedOn: "2026-10-30",
     profile: { state: "session", packaging: "single-file", store: "blob-only", identity: "none",
@@ -781,4 +781,23 @@ test("authenticated record with personalData false fails", (t) => {
   const result = run(directory);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /personalData cannot be false/);
+});
+
+// Built at run time so this file does not itself name a repository.
+const appRepository = ["tyohDeveloper", "some-app"].join("/");
+
+test("application repository named outside record directories fails", (t) => {
+  const directory = fixture(t);
+  fs.appendFileSync(path.join(directory, "standards/coding.md"), `\nSee ${appRepository}.\n`);
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /standards\/coding\.md: names application repository tyohDeveloper\/some-app/);
+});
+
+test("application repository named in releases/ and docs/ passes", (t) => {
+  const directory = fixture(t);
+  fs.appendFileSync(path.join(directory, "releases/1.6.0.0.md"), `\nSee ${appRepository}.\n`);
+  fs.appendFileSync(path.join(directory, "docs/history/README.md"), `\nSee ${appRepository}.\n`);
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
 });
