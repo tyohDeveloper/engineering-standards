@@ -82,7 +82,9 @@ function adoptionV2(overrides = {}) {
       network: "none", compute: "interactive", localization: { scope: "none" },
       ports: [{ name: "Blobs", implementation: "default" }, { name: "Files", implementation: "default" }] },
     bindings: [{ language: "typescript", class: "application" }],
-    checks: [{ requirement: "C-2", command: "npm run lint", enforcement: "automated" }],
+    checks: [{ requirement: "C-2", command: "npm run lint", enforcement: "automated" },
+      // PD-2 to PD-5 so that fixtures with identity "authenticated" meet the personal-data check.
+      ...["PD-2", "PD-3", "PD-4", "PD-5"].map((id) => ({ requirement: id, command: "npm test", enforcement: "automated" }))],
     ...overrides,
   });
 }
@@ -742,4 +744,41 @@ test("SV-1 outside device-durable fails", (t) => {
   const result = run(directory);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /SV-1 applies only to state "device-durable"/);
+});
+
+const authenticatedProfile = { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "authenticated",
+  network: "required", compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Store", implementation: "default" }] };
+const pdChecks = ["PD-2", "PD-3", "PD-4", "PD-5"].map((id) => ({ requirement: `${id} personal data`, command: "npm test", enforcement: "automated" }));
+
+test("authenticated record naming PD-2 to PD-5 passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ profile: authenticatedProfile,
+    checks: [{ requirement: "C-2", command: "npm run lint", enforcement: "automated" }, ...pdChecks] }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("authenticated record without personal-data checks fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ profile: authenticatedProfile, checks: [{ requirement: "C-2", command: "npm run lint", enforcement: "automated" }] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /personal data in scope: checks\[\] must name PD-2, PD-3, PD-4, PD-5/);
+});
+
+test("declared personal data without its checks fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ personalData: true, checks: [{ requirement: "C-2", command: "npm run lint", enforcement: "automated" }] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /personal data in scope/);
+});
+
+test("authenticated record with personalData false fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ profile: authenticatedProfile,
+    personalData: false, checks: pdChecks }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /personalData cannot be false/);
 });
