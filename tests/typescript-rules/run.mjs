@@ -1,4 +1,4 @@
-// TypeScript binding rule check (C-3, C-11, C-51). Run after `npm ci` in this directory; ESLINT_PATH overrides the ESLint used for the C-3 and C-11 cases.
+// TypeScript binding rule check (C-3, C-3 cryptography, C-11, C-51). Run after `npm ci` in this directory; ESLINT_PATH overrides the ESLint used for the C-3 and C-11 cases.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -76,6 +76,34 @@ for (const [name, { rules, flagged, ignores = [] }] of Object.entries(c51Cases))
     ],
   });
   for (const result of await eslint.lintFiles(["fixtures/c51/*.ts"], { warnIgnored: false })) {
+    const file = path.basename(result.filePath);
+    const isFlagged = result.errorCount > 0;
+    const ok = isFlagged === flagged.includes(file);
+    if (!ok) failed += 1;
+    console.log(`${ok ? "ok  " : "FAIL"} ${name} ${file}: ${isFlagged ? "flagged" : "not flagged"}`);
+  }
+}
+// C-3 cryptography cases: only hashing (with an accumulator) and HMAC are pure; everything else in
+// node:crypto, and the cipher and signing packages, is flagged in PURE and DATA.
+const { c3CryptoRules } = await import("./c3-crypto-config.mjs");
+const cryptoFlagged = ["random-bytes.ts", "cipher.ts", "sign.ts", "key-generation.ts", "key-derivation.ts",
+  "namespace.ts", "default-import.ts", "package-cipher.ts", "package-sign.ts"];
+for (const [name, { rules, flagged }] of Object.entries({
+  "c3-crypto-current": { rules: c3CryptoRules, flagged: cryptoFlagged },
+  // Control: the 1.8.1.0 binding had no import rule for node:crypto, so nothing is flagged.
+  "c3-crypto-control-pre-1.8.4.0": { rules: {}, flagged: [] },
+})) {
+  const eslint = new ESLint({
+    cwd: here,
+    overrideConfigFile: true,
+    overrideConfig: [{
+      files: ["fixtures/c3-crypto/*.ts"],
+      languageOptions: { parser: tseslint.parser },
+      plugins: { "@typescript-eslint": tseslint.plugin },
+      rules,
+    }],
+  });
+  for (const result of await eslint.lintFiles(["fixtures/c3-crypto/*.ts"])) {
     const file = path.basename(result.filePath);
     const isFlagged = result.errorCount > 0;
     const ok = isFlagged === flagged.includes(file);

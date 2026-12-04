@@ -31,3 +31,10 @@ C-51 cases (#188). The TypeScript sources in `fixtures/c51/` are linted with typ
 | `c51-current`: rules on, no overrides | `member.ts`, `named.ts`, `aliased.ts`, `namespace.ts`, `exec.ts`, `sqlite.ts` (restricted imports); `storage.ts`, `settings-port.ts` (`no-restricted-globals`); `window-storage.ts` (`no-restricted-properties`); `floating.ts` (`no-floating-promises`) | `promises.ts`, `awaited.ts`, `stream.ts`, `typeonly.ts`, `user-sync.ts`, `disabled-line.ts` (a per-line override with its reason) |
 | `c51-port-ignored`: `settings-port.ts` in the config `ignores` (per-port override) | As above, except `settings-port.ts` | `settings-port.ts` is not linted |
 | `c51-off`: rule off for the whole application | `disabled-line.ts`: its disable comment no longer suppresses anything, so it is reported | Everything else |
+
+C-3 cryptography cases (from 1.8.4.0). The rules come from `c3-crypto-config.mjs` and apply to PURE and DATA paths. Only hashes with an accumulator, and HMAC, are pure (coding core, Terms: I/O).
+
+| Case | Flagged | Not flagged |
+|---|---|---|
+| `c3-crypto-current` | `random-bytes.ts`, `cipher.ts`, `sign.ts`, `key-generation.ts`, `key-derivation.ts`, `namespace.ts`, `default-import.ts`, `package-cipher.ts` (`@noble/ciphers`), `package-sign.ts` (`tweetnacl`) | `hash.ts` (accumulator hash), `hmac.ts`, `compare.ts` (`timingSafeEqual`), `type-only.ts`, `package-hash.ts` (`@noble/hashes`) |
+| `c3-crypto-control-pre-1.8.4.0`: no import rule for `node:crypto` | Nothing | Everything |
