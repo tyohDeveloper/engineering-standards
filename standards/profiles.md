@@ -210,7 +210,7 @@ Where the datastore is reached only through a provided API, that API is the `Sto
 - Locale-sensitive data that is not translation (for example, a table of Han glyph variants selected by language tag) is DATA under C-14 with the selecting locale injected (C-43); it does not by itself make `scope` include `language`.
 
 ### 3.8 Reserved-value constraints (apply to all applications now)
-- Identifiers are UUIDs; no per-table sequences in exported or shared data.
+- Identifiers are UUIDs; no per-table sequences in exported or shared data. Links may also use unique semantic symbols (C-16, proposed for 1.8.6.0).
 - Timestamps are stored in UTC with explicit offsets at boundaries.
 - Integrity constraints that matter are enforced in the database, not only in client code.
 - Write operations are idempotent or carry an idempotency key.
