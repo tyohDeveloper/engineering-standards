@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Draft release note for 1.7.0.0: [releases/1.7.0.0.md](releases/1.7.0.0.md).
+
 - Proposed for 1.7.0.0 (#156): the owner's standards-and-application boundary requirements and decision log are recorded in `docs/history/requirements/standards-application-boundary.md`.
 
 - Proposed for 1.7.0.0 (#156, P-5): the validator fails if a file outside `releases/` and `docs/` names a `tyohDeveloper/` repository other than this hub; `governance/adoption.md` extends the no-application rule to `reviews/`, `lifecycle/` and the root. Two tests added.
