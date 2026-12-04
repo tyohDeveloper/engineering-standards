@@ -2,25 +2,27 @@
 
 ## Unreleased
 
-- Proposed for 1.8.6.0: draft [release note](releases/1.8.6.0.md).
-
-- Proposed for 1.8.6.0 (#122): new C-19g, Standard tools and helper languages. Setup and compilation use standard CI tools. Helper tools (build scripts, generators, custom checkers) are written in the application's binding language or in Python (`tooling` class); shell is invocation glue only. C-19 now has seven items.
-
-- Proposed for 1.8.6.0 (#120): C-16 lets a link between records, or to a subset inside the data, use a UUID or a unique semantic symbol declared unique in its schema. It never uses a position, index or display text; generated identifiers stay UUIDs. Schema validation checks symbol uniqueness. Profiles §3.8 follows.
-
-- Proposed for 1.8.6.0 (#119): C-14 defaults data and configuration files to JSON with a JSON Schema. When JSON does not fit or a consumer requires another format, the order is XML, CSV, XLSX, and the architecture document records the format and reason; the architecture template's Contracts section gains the slot. PT-2 is unchanged.
-
-- Proposed for 1.8.6.0 (#121): profiles §3.1 prefers Linux for `backend-service`, and adds environment-mandated components for every packaging value. The hosting environment or an external standard may provide or require the OS, a datastore, a service or an application. Each is recorded as a BL-7 mandated binding with `provided` targets, overriding a stated preference without a C-27 exception.
-
-- Proposed for 1.8.6.0 (#118): profiles §3.2 states the datastore order (PostgreSQL, other SQL, non-SQL). A store the environment or an external standard mandates is a BL-7 mandated binding, not a C-27 exception. A non-relational case needs an ADR in the application. In `.architecture-bindings.json`, an environment-provided component gives `provided` in place of the import fields. The C-25 check skips it, and review confirms it; the template gains an example.
-
-- Proposed for 1.8.6.0 (#117): profiles §3.6 adds Store access. The `Store` adapter uses the first available method: provided subroutine calls, RPCs, stored procedures, an SQL interface library, raw SQL. A datastore behind a provided API is a recorded port substitution whose contract schema is the boundary's schema source (C-30); §3.2 applies only to stores the application owns; C-51 applies.
-
-- Proposed for 1.8.6.0 (#116): profiles §3.6 adds Auditing and logging. They use the hosting environment's facilities; where it supplies none, a well-regarded library recorded in `.architecture-bindings.json`; a home-grown mechanism needs a C-27 exception. LM-14, PD-4, PD-5 and the `hosted-durable` structured-logs rule still say what is logged.
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
+
+## 1.8.6.0 — 2026-12-04
+
+- Release 1.8.6.0, owner-approved 2026-12-04 (PRs #209–#215; plan #208; decisions on #116–#122): system-environment gaps. Logging from the environment, `Store` access order and provided APIs, datastore order, environment mandates as BL-7 bindings with `provided` targets, Linux preferred for backends, JSON default for data and configuration (C-14), links by UUID or unique semantic symbol (C-16), and C-19g helper-tool languages. See the [release note](releases/1.8.6.0.md).
+
+- (#122): new C-19g, Standard tools and helper languages. Setup and compilation use standard CI tools. Helper tools (build scripts, generators, custom checkers) are written in the application's binding language or in Python (`tooling` class); shell is invocation glue only. C-19 now has seven items.
+
+- (#120): C-16 lets a link between records, or to a subset inside the data, use a UUID or a unique semantic symbol declared unique in its schema. It never uses a position, index or display text; generated identifiers stay UUIDs. Schema validation checks symbol uniqueness. Profiles §3.8 follows.
+
+- (#119): C-14 defaults data and configuration files to JSON with a JSON Schema. When JSON does not fit or a consumer requires another format, the order is XML, CSV, XLSX, and the architecture document records the format and reason; the architecture template's Contracts section gains the slot. PT-2 is unchanged.
+
+- (#121): profiles §3.1 prefers Linux for `backend-service`, and adds environment-mandated components for every packaging value. The hosting environment or an external standard may provide or require the OS, a datastore, a service or an application. Each is recorded as a BL-7 mandated binding with `provided` targets, overriding a stated preference without a C-27 exception.
+
+- (#118): profiles §3.2 states the datastore order (PostgreSQL, other SQL, non-SQL). A store the environment or an external standard mandates is a BL-7 mandated binding, not a C-27 exception. A non-relational case needs an ADR in the application. In `.architecture-bindings.json`, an environment-provided component gives `provided` in place of the import fields. The C-25 check skips it, and review confirms it; the template gains an example.
+
+- (#117): profiles §3.6 adds Store access. The `Store` adapter uses the first available method: provided subroutine calls, RPCs, stored procedures, an SQL interface library, raw SQL. A datastore behind a provided API is a recorded port substitution whose contract schema is the boundary's schema source (C-30); §3.2 applies only to stores the application owns; C-51 applies.
+
+- (#116): profiles §3.6 adds Auditing and logging. They use the hosting environment's facilities; where it supplies none, a well-regarded library recorded in `.architecture-bindings.json`; a home-grown mechanism needs a C-27 exception. LM-14, PD-4, PD-5 and the `hosted-durable` structured-logs rule still say what is logged.
 
 ## 1.8.5.0 — 2026-12-04
 
