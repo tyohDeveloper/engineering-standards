@@ -370,6 +370,17 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
     expect(value === value.trim(), `Leading or trailing whitespace in "${value}": ${file}`);
   }
   expect([1, 2].includes(record.schemaVersion), `Unsupported adoption schema: ${file}`);
+  // D-2 (#72): schema version 1 only for pins at or before 1.0.0.0, the release that introduced version 2.
+  const versionKey = (version) => String(version ?? "").split(".").map(Number);
+  const atOrBefore = (version, limit) => {
+    const [a, b] = [versionKey(version), versionKey(limit)];
+    for (let index = 0; index < 4; index += 1) if ((a[index] ?? 0) !== (b[index] ?? 0)) return (a[index] ?? 0) < (b[index] ?? 0);
+    return true;
+  };
+  if (record.schemaVersion === 1) {
+    expect(atOrBefore(record.policyVersion, "1.0.0.0"),
+      `schemaVersion 1 is accepted only for pins at or before 1.0.0.0; schema version 2 is required from 1.0.1.0: ${file}`);
+  }
   if (record.schemaVersion === 2) validateProfile(record, file);
 }
 // Standards index (standards/README.md): one row per page, one status word, matching the page's Status line.

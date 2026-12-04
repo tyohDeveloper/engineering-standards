@@ -652,3 +652,19 @@ test("section reference that names its page passes", (t) => {
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test("schema 1 record pinned after 1.0.0.0 fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ schemaVersion: 1 }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /schemaVersion 1 is accepted only for pins at or before 1\.0\.0\.0/);
+});
+
+test("schema 1 record pinned to 1.0.0.0 passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ schemaVersion: 1,
+    policyVersion: "1.0.0.0", sourceCommit: "6adc1add6a2c512c7b81f436f2eb2f0eb8c04c28" }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});

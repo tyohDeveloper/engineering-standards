@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#72, decision D-2): adoption schema version 1 is accepted only for pins at or before 1.0.0.0; later pins need schema version 2, so the profile and memory-unsafe checks always run. ADR-0002 stays as written; the cutoff is the release that introduced version 2.
+
 - Proposed for 1.5.0.0 (#71 step 5, decision D-1): the validator fails on a baseline-section citation outside the baseline rules page and history, and on a bare `§n` that is not a heading of the same page. Four bare references fixed (artifact contract, profiles, README, version meaning).
 
 - Proposed for 1.5.0.0 (#71 step 4, decision D-1): README, the standards index, the architecture summary and the exceptions template no longer treat cited baseline sections as binding; the snapshots are history only, and the baseline rules page holds what the standards still use.

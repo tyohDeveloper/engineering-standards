@@ -211,7 +211,7 @@ An adoption record lists which ports the application uses and, where it departs 
 
 ## 5. Declaration and checks
 
-- Applications declare all seven dimensions and the ports used in `STANDARDS-ADOPTION.json` schema version 2.
+- Applications declare all seven dimensions and the ports used in `STANDARDS-ADOPTION.json` schema version 2. Schema version 1 is accepted only for records pinned at or before 1.0.0.0; it carries no profile, so none of the checks below apply to it.
 - Hub check (`tools/validate.mjs`): presence and allowed values of each dimension, the per-packaging fields (`shell`, `ui`, `privileges`), and these cross-dimension constraints:
   - `single-file`: `network = none`; `store` is `none` or `blob-only`; `state` is `none`, `session` or `browser-local`;
   - `os-app` and `os-tool`: `state` is `none`, `session` or `device-durable`;
