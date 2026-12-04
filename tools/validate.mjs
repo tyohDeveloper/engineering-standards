@@ -206,6 +206,24 @@ function findCode(directory) {
   }
   return undefined;
 }
+// Standing variants (C-50): hub-defined SV-n entries with owner and yearly review.
+const standingVariantIds = (() => {
+  const text = fs.readFileSync(path.join(root, "standards", "coding-core.md"), "utf8");
+  return new Set([...text.matchAll(/^- \*\*(SV-\d+)\b/gm)].map((match) => match[1]));
+})();
+function validateStandingVariants(record, file) {
+  if (record.standingVariants === undefined) return;
+  expect(Array.isArray(record.standingVariants), `standingVariants must be an array: ${file}`);
+  for (const entry of Array.isArray(record.standingVariants) ? record.standingVariants : []) {
+    const id = entry?.id ?? "?";
+    expect(standingVariantIds.has(entry?.id), `standingVariants "${id}" is not a variant defined in the coding core (C-50): ${file}`);
+    expect(nonEmpty(entry?.owner), `standingVariants "${id}" lacks owner: ${file}`);
+    expect(/^\d{4}-\d{2}-\d{2}$/.test(entry?.reviewOn ?? ""), `standingVariants "${id}" lacks reviewOn date: ${file}`);
+    if (entry?.id === "SV-1") {
+      expect(record.profile?.state === "device-durable", `standingVariants SV-1 applies only to state "device-durable": ${file}`);
+    }
+  }
+}
 function validateProfile(record, file) {
   const profile = record.profile;
   expect(profile && typeof profile === "object", `Missing profile: ${file}`);
@@ -269,6 +287,7 @@ function validateProfile(record, file) {
   }
   validateLocalization(profile.localization, file);
   validateMemoryUnsafe(record.memoryUnsafe, file);
+  validateStandingVariants(record, file);
   expect(Array.isArray(profile.ports), `Missing profile.ports: ${file}`);
   for (const port of profile.ports ?? []) {
     expect(port && knownPorts.includes(port.name), `Invalid port name "${port?.name}": ${file}`);

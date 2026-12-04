@@ -83,4 +83,4 @@ Build and release scripts, code generators and custom checkers (C-19) written in
 - **TS-4** ESM only; `verbatimModuleSyntax` with explicit `type` imports.
 - **TS-5** Single-file targets inline all assets at build; no runtime `import()` of remote modules (profiles §3.1); the [artifact contract](../artifact-contract.md) verifier runs in CI.
 - **TS-6** Mandated `single-file` stack (standalone page): Vite with a single-file plugin, html-minifier-terser configured per the artifact contract, Playwright for e2e, GitHub Actions for CI. Deviation requires a documented reason in the adoption record.
-- **TS-7** No barrel files: no file consisting only of re-exports and no re-export statement inside a substantive file.
+- **TS-7** No barrel files: no file consisting only of re-exports and no re-export statement inside a substantive file, except the BL-2 allowances (a single-symbol migration shim with a removal date, a single-symbol shim that selects a runtime dependency's source, and a package's published entry point), each recorded as BL-2 says.

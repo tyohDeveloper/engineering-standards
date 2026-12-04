@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#82, decision D-8): new rule C-50, hub-prescribed variants are standing declarations in the adoption record (`standingVariants`) with an owner and a yearly review, not exceptions; SV-1 is device-durable forward-only migration (profiles §2.4, SQL binding). C-27 says expiry date in title and body. TS-7 restores the BL-2 shim allowances. The validator checks standing-variant entries.
+
 - Proposed for 1.5.0.0 (#76, decision D-4): type-only exports beside a file's function do not count toward C-6 (BL-2); C-11 counts body lines without blank or comment-only lines (BL-1), and the TypeScript mechanism is `max-lines-per-function` max 22 with blank and comment lines skipped, shown by the `tests/typescript-rules/` fixture. File limits unchanged.
 
 - Proposed for 1.5.0.0 (#77, decision D-5): tests take the class of the code they test; build scripts, generators and checkers are `tooling`; the role-mapping document lists paths per class. The TypeScript binding declares `application` and `tooling`, with a tooling section.

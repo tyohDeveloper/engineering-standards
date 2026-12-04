@@ -121,8 +121,12 @@ Check: tool-checked.
 
 ## I. Process
 
-**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in the application's exceptions document (named by `exceptionsDocument` in the adoption record; `EXCEPTIONS.md` by default) with rule number, reason, owner and review date (BL-5).
-Check: an application-local command, declared in `checks[]`, that matches inline suppressions to exception entries and flags past review dates; otherwise manual review. The hub validator does not check this rule.
+**C-27 Exceptions have an owner and an expiry.** Every departure from a rule is recorded in the application's exceptions document (named by `exceptionsDocument` in the adoption record; `EXCEPTIONS.md` by default) with rule number, reason, owner and expiry date (BL-5). A variant the hub itself prescribes is not an exception (C-50).
+Check: an application-local command, declared in `checks[]`, that matches inline suppressions to exception entries and flags past expiry dates; otherwise manual review. The hub validator does not check this rule.
+
+**C-50 Hub-prescribed variants are standing, not exceptions.** Where the standards prescribe a variant of a rule for a profile or binding, an application that uses it declares the variant in its adoption record (`standingVariants`): the variant's `id`, an `owner` and a yearly `reviewOn` date. Like a binding (BL-7), a standing variant is reviewed, not expired, and it is not entered in the exceptions document. From 1.5.0.0 (D-8). The variants:
+- **SV-1 Forward-only migrations for `device-durable`.** Migrations ship with the application, run at launch and are forward-only, with backup before migrating and restore on failure (profiles §2.4). Replaces the hosted rule of up and down migration blocks. Applies only to `state = device-durable`.
+Check: the hub validator checks each entry's fields, that its `id` is a variant defined here, and the variant's own condition.
 
 **C-28 Documentation style.** Rules are imperative, one idea per sentence, with the check stated. Agent instruction files contain directives only; rationale lives in ADRs.
 Check: review.
@@ -202,7 +206,7 @@ Bindings declare a class (ADR-0003 §0): `application`, `platform-shell`, `tooli
 | F Enforcement (C-19–C-21) | mandatory | C-19 mandatory; C-21 for shipped bundle | C-19, C-20 mandatory | C-19 as reproducibility run | C-19 (migrate up on empty and on previous release in CI) |
 | G Testing (C-22–C-23) | mandatory | C-22 for ports; C-23 mandatory | C-23 mandatory; C-22 advisory | C-23 mandatory (seeded, recorded inputs) | C-22 for constraints and functions |
 | H Dependencies (C-24–C-26) | mandatory | mandatory | mandatory | C-26 mandatory; pinned environment | C-25 (dialect subset) |
-| I Process (C-27–C-29) | mandatory | mandatory | C-27 mandatory | C-27 mandatory | C-27, C-29 (profile migration rules) |
+| I Process (C-27–C-29, C-50) | mandatory | mandatory | C-27 mandatory | C-27 mandatory | C-27, C-29 (profile migration rules) |
 | J Boundaries and secrets (C-30–C-31) | mandatory | mandatory | mandatory | mandatory | mandatory |
 | K Localization (C-32–C-44) | mandatory for declared scope | C-43 where the shell formats anything; otherwise not applicable | not applicable (tooling output is not localized) | not applicable | not applicable (locale data is DATA, not schema) |
 

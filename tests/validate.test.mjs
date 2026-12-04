@@ -713,3 +713,33 @@ test("typescript tooling binding passes", (t) => {
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
+
+const deviceDurable = { state: "device-durable", packaging: "native-shell", shell: "tauri", store: "sql+json+blob",
+  identity: "device-user", network: "optional-refresh", compute: "interactive", localization: { scope: "none" },
+  ports: [{ name: "Store", implementation: "default" }] };
+
+test("standing variant SV-1 on device-durable passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ profile: deviceDurable,
+    standingVariants: [{ id: "SV-1", owner: "owner", reviewOn: "2027-12-03" }] }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("undefined standing variant fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ profile: deviceDurable,
+    standingVariants: [{ id: "SV-99", owner: "owner", reviewOn: "2027-12-03" }] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /standingVariants "SV-99" is not a variant defined/);
+});
+
+test("SV-1 outside device-durable fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
+    standingVariants: [{ id: "SV-1", owner: "owner", reviewOn: "2027-12-03" }] }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /SV-1 applies only to state "device-durable"/);
+});
