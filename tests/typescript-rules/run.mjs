@@ -1,4 +1,4 @@
-// TypeScript binding rule check (C-3, C-3 cryptography, C-11, C-51). Run after `npm ci` in this directory; ESLINT_PATH overrides the ESLint used for the C-3 and C-11 cases.
+// TypeScript binding rule check (C-3, C-3 cryptography, C-3 pure functions, C-11, C-51). Run after `npm ci` in this directory; ESLINT_PATH overrides the ESLint used for the C-3 and C-11 cases.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -109,6 +109,59 @@ for (const [name, { rules, flagged }] of Object.entries({
     const ok = isFlagged === flagged.includes(file);
     if (!ok) failed += 1;
     console.log(`${ok ? "ok  " : "FAIL"} ${name} ${file}: ${isFlagged ? "flagged" : "not flagged"}`);
+  }
+}
+// C-3 pure-function cases (1.8.5.0, #203): input changes and memoizing imports are flagged in PURE and DATA.
+// Each flagged fixture names the rule that must flag it. param-push.ts is a known gap: it is review-checked.
+const { c3PurityRules } = await import("./c3-purity-config.mjs");
+const imports = "@typescript-eslint/no-restricted-imports";
+const purityFlagged = {
+  "param-property.ts": "no-param-reassign", "param-element.ts": "no-param-reassign",
+  "param-delete.ts": "no-param-reassign", "param-reassign.ts": "no-param-reassign",
+  "memoize-lodash.ts": imports, "memoize-path.ts": imports, "memoize-one.ts": imports,
+  "crypto-still-flagged.ts": imports,
+};
+for (const [name, { rules, flagged }] of Object.entries({
+  "c3-purity-current": { rules: c3PurityRules, flagged: purityFlagged },
+  // Control: before 1.8.5.0 the C-3 row had no input-change or memoization rule; only cryptography is flagged.
+  "c3-purity-control-pre-1.8.5.0": { rules: c3CryptoRules, flagged: { "crypto-still-flagged.ts": imports } },
+})) {
+  const eslint = new ESLint({
+    cwd: here,
+    overrideConfigFile: true,
+    overrideConfig: [{
+      files: ["fixtures/c3-purity/*.ts"],
+      languageOptions: { parser: tseslint.parser },
+      plugins: { "@typescript-eslint": tseslint.plugin },
+      rules,
+    }],
+  });
+  for (const result of await eslint.lintFiles(["fixtures/c3-purity/*.ts"])) {
+    const file = path.basename(result.filePath);
+    const ruleIds = [...new Set(result.messages.map((m) => m.ruleId))];
+    const expected = flagged[file];
+    const ok = expected ? ruleIds.length === 1 && ruleIds[0] === expected : ruleIds.length === 0;
+    if (!ok) failed += 1;
+    console.log(`${ok ? "ok  " : "FAIL"} ${name} ${file}: ${ruleIds.length ? ruleIds.join(", ") : "not flagged"}`);
+  }
+}
+// The merged import rule must still flag every cryptography fixture the C-3 cryptography case flags.
+{
+  const eslint = new ESLint({
+    cwd: here,
+    overrideConfigFile: true,
+    overrideConfig: [{
+      files: ["fixtures/c3-crypto/*.ts"],
+      languageOptions: { parser: tseslint.parser },
+      plugins: { "@typescript-eslint": tseslint.plugin },
+      rules: c3PurityRules,
+    }],
+  });
+  for (const result of await eslint.lintFiles(["fixtures/c3-crypto/*.ts"])) {
+    const file = path.basename(result.filePath);
+    const ok = (result.errorCount > 0) === cryptoFlagged.includes(file);
+    if (!ok) failed += 1;
+    console.log(`${ok ? "ok  " : "FAIL"} c3-purity-merged-crypto ${file}: ${result.errorCount ? "flagged" : "not flagged"}`);
   }
 }
 process.exit(failed ? 1 : 0);

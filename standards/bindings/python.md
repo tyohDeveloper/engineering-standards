@@ -69,6 +69,11 @@ Proposed for 1.8.5.0. This maps Python types to the core's [pure function](../co
   - The function must not change any of these.
 - **Declaration marker:** a comment `# pure: <reason>` on the line directly above the `def` or its first decorator, for example `# pure: reads only the frozen fields of Point`. A declaration without a reason is not valid.
 - **Memoization:** a memoizing function needs a C-27 exception. This covers `functools.cache`, `functools.lru_cache`, `functools.cached_property`, or a cache in a closure or module.
+- **Checks:** the existing gates cover these.
+  - `mypy --strict` rejects changes through `Sequence`, `Mapping` and `AbstractSet` parameters.
+  - ruff `B006` flags mutable default arguments, which keep state between calls.
+  - ruff `PLW0603` flags `global`, which changes module state.
+  - Review-checked: changes to `list`, `dict` or `set` parameters, memoization, taking a class instance or iterator, and transitive calls.
 
 ## Rule matrix (class `tooling`)
 
@@ -78,7 +83,7 @@ Modes follow the `tooling` column of the [coding core](../coding-core.md#languag
 |---|---|---|
 | C-1 | advisory | Modules named for their responsibility; the entry module is the only one with effects |
 | C-2 | advisory | The entry module imports the others; the others never import it |
-| C-3 | tool-checked | `ruff` `TID251` bans clock, randomness (including keys, nonces and random bytes), encryption and signing packages, environment access and hashes that read their own input outside the entry module (list above). Hashing over bytes passed in is pure and allowed. Files, network and subprocesses stay in modules named for them (C-4) and are review-checked |
+| C-3 | tool-checked | `ruff` `TID251` bans clock, randomness (including keys, nonces and random bytes), encryption and signing packages, environment access and hashes that read their own input outside the entry module (list above). Hashing over bytes passed in is pure and allowed. Files, network and subprocesses stay in modules named for them (C-4) and are review-checked. Pure functions (from 1.8.5.0): `mypy --strict` on `Sequence`, `Mapping` and `AbstractSet` parameters, and ruff `B006` and `PLW0603`; the rest of the [pure function](#pure-functions-c-3) rules are review-checked |
 | C-4 | advisory | Filesystem, network and subprocess access in named modules the entry module calls |
 | C-51 | advisory | Tooling may read and write synchronously; blocking a build or command-line run harms nothing |
 | C-5 | advisory | Domain calculation that an application needs is ported to an `application` binding (class boundary trigger) |
