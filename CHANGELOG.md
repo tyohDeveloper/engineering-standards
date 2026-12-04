@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.0.0 (#63): the Python binding (class `tooling`) and the SQL binding (class `schema`) are normative from 1.8.0.0; Python class `analysis` stays draft. The standards index lists both.
+
 - Proposed for 1.8.0.0 (#63, B-5): `tests/sql-rules/` fixture for the SQL `schema` binding: a clean Drizzle Kit project passes lint, generate, replay and push, and four planted violations (PT-2 twice, C-25, C-19a) each fail their check; CI runs it in the new `sql-rules` job.
 
 - Proposed for 1.8.0.0 (#63, B-4): SQL binding class `schema` gets its rule matrix and gate commands: `sqlfluff` with a committed `.sqlfluff`, the Drizzle Kit drift check, and a PGlite replay of all migrations as the dialect-subset check (replacing a support list kept by hand). Other migration tools are held to the same outcomes.

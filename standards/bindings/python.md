@@ -1,6 +1,6 @@
-# Python Binding (Draft Stub)
+# Python Binding
 
-Status: Draft stub (ADR-0003), class `tooling` awaiting promotion (#63); class `analysis` not yet declared. Not normative. Promoted to normative by an owner-approved release ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations.
+Status: Normative from release 1.8.0.0 for class `tooling` (ADR-0003, #63); its rule matrix and gate commands are tested by the hub fixture `tests/python-rules/`. Class `analysis` is a draft, not normative; until it is promoted, the `analysis` column of the coding core sets its minimum obligations.
 
 Class: `tooling` (rule matrix below), `analysis` (draft). Applicability follows the `tooling` or `analysis` column in [coding-core.md](../coding-core.md) for the class an application declares; one file covers both classes, with class-specific sections below (ADR-0003 allows one binding per class).
 

@@ -1,6 +1,6 @@
-# SQL Binding (Draft Stub)
+# SQL Binding
 
-Status: Draft stub (ADR-0003), class `schema` awaiting promotion (#63). Not normative. Promoted to normative by an owner-approved release ([binding promotion](../../governance/authority-and-release.md#binding-promotion)); until then the class column of the coding core sets the minimum obligations. The drift-check outcome is normative already, through the portability rule that the SQL schema owns persisted rows (portability §1, PT-2: CI fails on any new or changed migration, and on a replayed schema that differs from the table definitions); the procedure below is the reference way to meet it until promotion.
+Status: Normative from release 1.8.0.0 for class `schema` (ADR-0003, #63); its gate commands are tested by the hub fixture `tests/sql-rules/`. The drift-check outcome was normative before promotion through portability §1 (PT-2: CI fails on any new or changed migration, and on a replayed schema that differs from the table definitions); the procedure here is the reference way to meet it.
 
 Class: `schema`. Applicability follows the `schema` column in [coding-core.md](../coding-core.md).
 
