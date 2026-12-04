@@ -2,7 +2,7 @@
 
 Status: Normative from release 1.0.0.0 (ADR-0003). Extracted from the v2.2 baseline without change of meaning. Applies to browser and Node TypeScript, including Tauri frontends.
 
-Class: `application`.
+Class: `application`, `tooling`. Applicability follows the [coding core](../coding-core.md) column for each class. The rule matrix is for `application`; the tooling section below states where `tooling` differs.
 
 ## Toolchain
 
@@ -65,6 +65,15 @@ Class: `application`.
 
 - `Compute` port default: WebGPU (`navigator.gpu`) with WGSL shaders as data files, WebGL 2 fallback, CPU reference in PURE ([compute components](../components/compute.md)).
 - WASM kernels from Rust or C/C++ are reached through the WASM port with typed arrays (profiles §3.8).
+
+## Tooling class
+
+Build and release scripts, code generators and custom checkers (C-19) written in TypeScript or JavaScript take the `tooling` column of the coding core. Their tests take the same class (coding core, language classes).
+
+- Same toolchain as the application: `tsc` strict, the ESLint flat config and Prettier run on tooling paths too. A separate ESLint override for tooling paths relaxes only the rules the `tooling` column marks advisory: role and import rules (C-1 to C-6), granularity (C-11 to C-13), and the C-3 restricted globals. Tooling may read the clock, the file system and the environment.
+- Mandatory for tooling: C-14 to C-17 data rules, C-19 and C-20 in CI, C-23 determinism in tests, C-24 to C-26 dependencies, C-27 exceptions, C-30 and C-31 boundaries and secrets.
+- Node is the runtime; scripts run as ES modules (`.mjs` or `"type": "module"`).
+- Tooling code never ships in the delivered artifact; the C-21 size check and the dead-code check (`knip`) treat tooling entry points as separate roots.
 
 ## TypeScript-specific rules
 
