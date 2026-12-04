@@ -32,7 +32,10 @@ const cases = {
 const tseslint = (await import("typescript-eslint")).default;
 const { c51Rules } = await import("./c51-config.mjs");
 const c51Fixtures = ["member.ts", "named.ts", "aliased.ts", "namespace.ts", "exec.ts", "sqlite.ts", "storage.ts",
-  "window-storage.ts", "floating.ts", "settings-port.ts"];
+  "window-storage.ts", "floating.ts", "settings-port.ts", "require.ts", "dynamic-import.ts", "sync-xhr.ts"];
+// #221 G-2: the rule that must flag each new fixture in c51-current.
+const c51Rule = { "require.ts": "@typescript-eslint/no-require-imports", "dynamic-import.ts": "no-restricted-syntax",
+  "sync-xhr.ts": "no-restricted-syntax" };
 // C-51 cases (L-1 to L-6, #188): TypeScript sources with type information, so no-floating-promises can run.
 const c51Cases = {
   // The rule on, no overrides: every synchronous call, storage use and floating promise is flagged.
@@ -78,6 +81,12 @@ for (const [name, { rules, flagged, ignores = [] }] of Object.entries(c51Cases))
   for (const result of await eslint.lintFiles(["fixtures/c51/*.ts"], { warnIgnored: false })) {
     const file = path.basename(result.filePath);
     const isFlagged = result.errorCount > 0;
+    if (name === "c51-current" && c51Rule[file]) {
+      const ruleIds = [...new Set(result.messages.map((m) => m.ruleId))];
+      const ruleOk = ruleIds.length === 1 && ruleIds[0] === c51Rule[file];
+      if (!ruleOk) failed += 1;
+      console.log(`${ruleOk ? "ok  " : "FAIL"} ${name} ${file}: rule ${ruleIds.join(", ")}`);
+    }
     const ok = isFlagged === flagged.includes(file);
     if (!ok) failed += 1;
     console.log(`${ok ? "ok  " : "FAIL"} ${name} ${file}: ${isFlagged ? "flagged" : "not flagged"}`);

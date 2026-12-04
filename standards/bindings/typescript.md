@@ -71,6 +71,10 @@ From release 1.8.3.0 (#188). The reference configuration is `tests/typescript-ru
   - `no-restricted-globals` and `no-restricted-properties` ban `localStorage` and `sessionStorage`, also on `globalThis`, `window` and `self`. ESLint does not merge rule options across config objects, so an application merges these lists with its C-3 lists.
   - `@typescript-eslint/no-floating-promises`, part of `strict-type-checked`, rejects a promise that is neither awaited nor handled.
   - `linterOptions.reportUnusedDisableDirectives: "error"`, so a disable comment that no longer suppresses anything fails.
+  - From 1.8.7.0 (#221):
+    - `@typescript-eslint/no-require-imports` rejects `require()`;
+    - `no-restricted-syntax` rejects a dynamic `import()` of a literal `node:fs`, `node:child_process` or `node:sqlite`, which returns the whole module as a namespace import does;
+    - `no-restricted-syntax` also rejects `.open(...)` with a literal `false` third argument, a synchronous `XMLHttpRequest`.
 - **On by default where blocking can harm:**
   - browser code: `single-file`, `hosted-web`, and the web layer of `native-shell`;
   - request handlers: `backend-service`;
@@ -84,7 +88,7 @@ From release 1.8.3.0 (#188). The reference configuration is `tests/typescript-ru
 
   Every synchronous data I/O port is listed in the architecture document with its reason. That list is the single source, and review checks that the config matches it.
 - **Default advice.** Await the promise straight away (`await writeFile(...)`). It keeps statement order and the point where an error surfaces, and needs no exception; the cost is that the caller becomes `async`. Starting a promise without awaiting or handling it is not allowed: errors go unhandled, and a later read can overtake the write. Listing a synchronous port is the escape hatch.
-- **Not covered by the rules:** `require()`, dynamic `import()`, and synchronous `XMLHttpRequest`. These are review-checked.
+- **Not covered by the rules:** a dynamic `import()` with a computed specifier, which is review-checked.
 
 ## Pure functions (C-3)
 
