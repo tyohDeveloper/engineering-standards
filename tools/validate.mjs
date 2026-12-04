@@ -190,6 +190,22 @@ function unknownRuleIds(text) {
   return [...String(text).matchAll(/\b([A-Z]{1,3})-(\d+)\b/g)]
     .filter((match) => rulePrefixes.has(match[1]) && !ruleIds.has(match[0])).map((match) => match[0]);
 }
+// Source files of any binding language, outside dependencies, build output and documentation.
+const codeExtensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".rs", ".swift", ".kt", ".kts", ".clj",
+  ".cljs", ".cljc", ".py", ".sql", ".java", ".hs", ".r", ".c", ".h", ".cpp", ".cc", ".hpp", ".hh"]);
+const nonCodeDirectories = new Set([".git", "node_modules", "docs", "dist", "build", "target", ".venv"]);
+function findCode(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (nonCodeDirectories.has(entry.name)) continue;
+      const found = findCode(path.join(directory, entry.name));
+      if (found !== undefined) return found;
+    } else if (codeExtensions.has(path.extname(entry.name).toLowerCase())) {
+      return path.join(directory, entry.name);
+    }
+  }
+  return undefined;
+}
 function validateProfile(record, file) {
   const profile = record.profile;
   expect(profile && typeof profile === "object", `Missing profile: ${file}`);
@@ -206,8 +222,10 @@ function validateProfile(record, file) {
     expect(typeof profile.ui === "string" && profile.ui.length > 0, `os-app requires profile.ui: ${file}`);
   }
   // Every packaging ships code, so every record declares an application-class binding (D11, extended in 1.2.2.0).
-  expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
-    `${profile.packaging} requires an application-class binding: ${file}`);
+  if (record.preCode !== true) {
+    expect((record.bindings ?? []).some((binding) => binding?.class === "application"),
+      `${profile.packaging} requires an application-class binding: ${file}`);
+  }
   if (["os-app", "os-tool"].includes(profile.packaging)) {
     const store = (profile.ports ?? []).find((port) => port?.name === "Store");
     expect(!store || (nonEmpty(store.implementation) && store.implementation !== "default"),
@@ -261,7 +279,15 @@ function validateProfile(record, file) {
         `Non-default port "${port.name}" lacks reason: ${file}`);
     }
   }
-  expect(Array.isArray(record.bindings) && record.bindings.length > 0, `No bindings declared: ${file}`);
+  if (record.preCode === true) {
+    // D-11 (#86): adoption before code. bindings is empty, and the flag is rejected once code exists.
+    expect(Array.isArray(record.bindings) && record.bindings.length === 0, `preCode requires "bindings": []: ${file}`);
+    const code = findCode(path.dirname(file));
+    expect(code === undefined, `preCode record, but code exists (${code}); declare bindings and remove preCode: ${file}`);
+  } else {
+    expect(record.preCode === undefined, `preCode, when present, must be true: ${file}`);
+    expect(Array.isArray(record.bindings) && record.bindings.length > 0, `No bindings declared: ${file}`);
+  }
   for (const binding of record.bindings ?? []) {
     expect(/^[a-z][a-z0-9]*$/.test(binding?.language ?? ""), `Invalid binding language "${binding?.language}": ${file}`);
     const bindingFile = path.join(root, "standards", "bindings", `${binding.language}.md`);

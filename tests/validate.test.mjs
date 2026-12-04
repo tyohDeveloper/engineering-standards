@@ -679,3 +679,28 @@ test("hosted-durable with identity none fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /hosted-durable requires identity other than "none"/);
 });
+
+test("pre-code adoption with no bindings passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ preCode: true, bindings: [] }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("pre-code adoption fails once code exists", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ preCode: true, bindings: [] }));
+  fs.mkdirSync(path.join(directory, "app/src"));
+  fs.writeFileSync(path.join(directory, "app/src/main.ts"), "export const one = 1;\n");
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /preCode record, but code exists/);
+});
+
+test("pre-code adoption with bindings fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({ preCode: true }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /preCode requires "bindings": \[\]/);
+});

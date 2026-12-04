@@ -9,6 +9,7 @@ Applications refer to the standards; the standards do not refer to applications 
 - Keep the application's own targets, exceptions and ADRs in its repository.
 - Map each requirement to a real local check command or a named manual review.
 - Commit the adoption separately from unrelated implementation work.
+- A project may adopt before it has code, because it already keeps its records under the standards. Its record sets `"preCode": true` and `"bindings": []`. The validator rejects the flag once any source file exists outside `docs/`, dependencies and build output; the first code commit declares the bindings and removes the flag.
 - Record it in `STANDARDS-ADOPTION.json` at the application's root, starting from [the template](../templates/STANDARDS-ADOPTION.json).
 
 ## Checking the record in CI
