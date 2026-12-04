@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#86, decision D-11): adoption before code. A record may set `"preCode": true` with `"bindings": []`; the validator rejects it once a source file exists in the application repository.
+
 - Proposed for 1.5.0.0 (#74, decision D-3): `hosted-durable` with `identity = none` is rejected by the validator and profiles §2.5 and §5; a single-owner deployment uses `seeded-owner` behind the access gate.
 
 - Proposed for 1.5.0.0 (#72, decision D-2): adoption schema version 1 is accepted only for pins at or before 1.0.0.0; later pins need schema version 2, so the profile and memory-unsafe checks always run. ADR-0002 stays as written; the cutoff is the release that introduced version 2.
