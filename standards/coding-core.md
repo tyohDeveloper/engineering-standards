@@ -35,6 +35,9 @@ Check: tool-checked (forbidden identifiers or imports) plus review.
 **C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock, randomness (including key and nonce generation) and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
 Check: review-checked; import rule in C-2 covers the mechanism.
 
+**C-51 Data I/O is asynchronous where the platform offers it.** From release 1.8.2.0 (#115). Ports that move data (storage, blobs, files, the network, datastores and language-model services; C-4) expose asynchronous operations wherever the language and platform offer an asynchronous form, so that a slow read or write blocks neither a VIEW's thread nor a request handler. A data I/O port may be synchronous where the platform has no asynchronous form, or where blocking harms nothing, such as a command-line tool or build script reading its inputs. The architecture document lists each synchronous data I/O port with its reason. Clock, randomness and identifier ports are not data I/O and may be synchronous.
+Check: review-checked against the port list in the architecture document; bindings may add a lint rule.
+
 **C-5 Domain calculation is single-sourced.** A rule or formula appears in one PURE module. Views and controllers never recompute it.
 Check: review-checked; duplicate-detection tooling where available.
 
@@ -220,7 +223,7 @@ Bindings declare a class (ADR-0003 §0): `application`, `platform-shell`, `tooli
 
 | Rule group | application | platform-shell | tooling | analysis | schema |
 |---|---|---|---|---|---|
-| A Structure and roles (C-1–C-6) | mandatory | C-2, C-3 mandatory; roles limited to PLATFORM-AMBIENT and entry; others advisory | advisory | not applicable | not applicable (C-5: no domain calculation in database functions) |
+| A Structure and roles (C-1–C-6, C-51) | mandatory | C-2, C-3 mandatory; roles limited to PLATFORM-AMBIENT and entry; others advisory | advisory | not applicable | not applicable (C-5: no domain calculation in database functions) |
 | B State (C-7–C-10) | mandatory | C-8, C-9 mandatory; C-10 where data is scoped | advisory | not applicable | not applicable (scoping belongs to the application layer; hosted-only RLS is a profile rule, not a schema obligation) |
 | C Granularity (C-11–C-13) | mandatory | advisory | advisory | advisory | advisory (one migration per change) |
 | D Data (C-14–C-17, C-45–C-49) | mandatory | C-15, C-16, C-17 mandatory | mandatory | C-14, C-16, C-49 mandatory; C-17 as exit codes | mandatory; C-17 as transactional migrations; C-45–C-48 where seed data applies |
