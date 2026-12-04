@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#79, decision D-7): query expressions issued by MODEL code are `application` class, so the TP-3 exception path (C-27 with a C-46 equality test) stands; stated in compute TP-3, the coding core language classes and the SQL binding. Database functions, triggers and views stay `schema` class.
+
 - Proposed for 1.5.0.0 (#78, decision D-6): profiles §3.1 states that iOS and Android ship as `native-shell` around the web application (standalone, offline-capable), with Swift and Kotlin as `platform-shell`; a native-UI mobile application needs an ADR. A draft stub binding may be declared before promotion, with its class minimums.
 
 - Proposed for 1.5.0.0 (#82, decision D-8): new rule C-50, hub-prescribed variants are standing declarations in the adoption record (`standingVariants`) with an owner and a yearly review, not exceptions; SV-1 is device-durable forward-only migration (profiles §2.4, SQL binding). C-27 says expiry date in title and body. TS-7 restores the BL-2 shim allowances. The validator checks standing-variant entries.

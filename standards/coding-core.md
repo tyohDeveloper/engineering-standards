@@ -194,7 +194,7 @@ Not adopted into the core: baseline 15.13 (notation conventions in reference tex
 
 ## Language classes
 
-Bindings declare a class (ADR-0003 §0): `application`, `platform-shell`, `tooling`, `analysis`, or `schema`. Domain calculation found outside `application` is a violation remedied by porting, not by exception (ADR-0003 class boundary trigger). The class fixes which rules are mandatory, advisory, or not applicable. Intent is constant across classes; obligation varies.
+Bindings declare a class (ADR-0003 §0): `application`, `platform-shell`, `tooling`, `analysis`, or `schema`. Domain calculation found outside `application` is a violation remedied by porting, not by exception (ADR-0003 class boundary trigger). Query expressions issued by MODEL code are `application` class, not `schema`: a per-row formula evaluated in such a query follows TP-3 (a C-27 exception with a C-46 equality test), and database functions, triggers and views stay `schema` class (D-7). The class fixes which rules are mandatory, advisory, or not applicable. Intent is constant across classes; obligation varies.
 
 | Rule group | application | platform-shell | tooling | analysis | schema |
 |---|---|---|---|---|---|
@@ -215,7 +215,7 @@ Rule sets outside this document apply by class as follows. Each set's own text g
 | Rule set | application | platform-shell | tooling | analysis | schema |
 |---|---|---|---|---|---|
 | [Memory-unsafe code](components/memory-unsafe-code.md) (MU) | by kind of code (MU-1b) | by kind of code | by kind of code | by kind of code | not applicable |
-| [Compute](components/compute.md) (CK, NN, GR, VC, TP) | mandatory for compute components | CK-2, CK-6 for a `Compute` implementation the shell provides | NN-1–NN-3, NN-5, NN-6, CK-4, CK-7, CK-8 for training and artifact production | as tooling | TP-3, TP-4 for queries |
+| [Compute](components/compute.md) (CK, NN, GR, VC, TP) | mandatory for compute components | CK-2, CK-6 for a `Compute` implementation the shell provides | NN-1–NN-3, NN-5, NN-6, CK-4, CK-7, CK-8 for training and artifact production | as tooling | TP-4 for views and other queries defined in the schema; TP-3 applies to queries issued by MODEL code, which are `application` class |
 | [LLM services](components/llm-services.md) (LM) | mandatory where the `LanguageModel` port is used | LM-11 for key storage | LM-3, LM-4, LM-5, LM-10–LM-12 where tooling calls a hosted model | as tooling | not applicable |
 | [Portability](portability.md) (PT) | mandatory | PT-7; PT-2, PT-3 at its cross-binding contracts | PT-2, PT-3, PT-6 for output crossing into an application | as tooling | PT-2 row rules, PT-3 query contracts, PT-6 |
 | [Views and accessibility](views-and-accessibility.md) (VW, AX) | where a VIEW exists; AX-9 for `os-tool` | where the shell renders UI | not applicable | not applicable | not applicable |
