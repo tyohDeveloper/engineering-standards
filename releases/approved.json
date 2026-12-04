@@ -16,6 +16,6 @@
     { "version": "1.4.1.0", "approvedOn": "2026-12-03", "tag": "standards-1.4.1.0", "commit": "ee8428de0ba951695b41b404bb19e432b526c122" },
     { "version": "1.4.2.0", "approvedOn": "2026-12-03", "tag": "standards-1.4.2.0", "commit": "c528e84a71fb91c17ee9de8bca4d95035690c48f" },
     { "version": "1.5.0.0", "approvedOn": "2026-12-03", "tag": "standards-1.5.0.0", "commit": "c0d1a0f7536d35277c5fefb8a91acc8d9e10c340" },
-    { "version": "1.6.0.0", "approvedOn": "2026-12-03", "tag": "standards-1.6.0.0" }
+    { "version": "1.6.0.0", "approvedOn": "2026-12-03", "tag": "standards-1.6.0.0", "commit": "d14620b264b1bc678a897979c110ba57e16fbf47" }
   ]
 }
