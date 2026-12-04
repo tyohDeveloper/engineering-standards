@@ -14,7 +14,7 @@ From release 1.7.0.0 (ADR-0008), restating ADR-0006 with the owner's statement o
 ## Adopting a release
 
 - Review the application's actual architecture and its role and path mapping.
-- Pin an owner-approved release (`releases/approved.json`) and the commit its tag points to.
+- Pin an owner-approved release ([`governance/approved-releases.json`](approved-releases.json)) and the commit its tag points to.
 - Keep the application's own targets, exceptions and ADRs in its repository.
 - Map each requirement to a real local check command or a named manual review.
 - Commit the adoption separately from unrelated implementation work.
