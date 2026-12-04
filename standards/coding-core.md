@@ -4,6 +4,21 @@ Status: Normative from release 1.0.0.0 (ADR-0003, ADR-0004). Derived from the v2
 
 Each rule has a stable number `C-n`, an intent, and a check requirement. Bindings in `standards/bindings/` say how each rule is enforced in a given language. A binding may tighten a rule; weakening is an exception (C-27, BL-5).
 
+## Terms
+
+**I/O.** From release 1.8.1.0 (#114): any operation whose result is not fixed by its arguments, or that acts outside the process. I/O comprises:
+
+- files and the filesystem;
+- the network;
+- datastores;
+- the clock and timers;
+- randomness, including identifiers generated from it;
+- cryptography: hashing, encryption, signing, and key or random-byte generation;
+- the environment: variables, command-line arguments, and locale and platform queries;
+- other OS calls: processes, signals and devices.
+
+OS-level I/O is one kind of I/O. Rules and bindings refer to this list rather than restating it.
+
 ## A. Structure and roles
 
 **C-1 Every module has exactly one role.** Roles: VIEW, CONTROLLER, STATE, PURE, DATA, PLATFORM-PURE, PLATFORM-AMBIENT, MODEL, REMOTE. PURE-CORE is the part of PURE that the role-mapping document names as its core; it follows every PURE rule, with a lower file limit (C-12). The role is recorded in the application's role-mapping document against responsibility-named directories or crates; layer-named directories are not imposed (hub AGENTS contract).
@@ -12,10 +27,10 @@ Check: tool-checked by directory or header convention.
 **C-2 Imports flow in one direction.** A role may import the roles below it and never one above it: VIEW may import CONTROLLER, STATE and PURE; CONTROLLER may import STATE and PURE; STATE may import PURE; PURE imports none of them; PURE and DATA import nothing with effects; PLATFORM-AMBIENT, MODEL and REMOTE are reached only from CONTROLLER through typed ports.
 Check: tool-checked import-boundary rule.
 
-**C-3 Pure modules have no ambient effects.** No clock, randomness, network, filesystem, environment, or global mutable state. Time and randomness are injected.
+**C-3 Pure modules perform no I/O.** PURE and DATA modules perform no [I/O](#terms) and hold no global mutable state. Values that come from I/O, such as time, random values and cryptographic results, are passed in as parameters or reached through ports (C-4).
 Check: tool-checked (forbidden identifiers or imports) plus review.
 
-**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
+**C-4 Platform facilities are ports.** Storage, blobs, files, secrets, jobs, identity, compute backends, language-model services, clock, randomness, cryptography and identifiers are accessed through typed interfaces with swappable implementations per delivery profile (profiles §3.6).
 Check: review-checked; import rule in C-2 covers the mechanism.
 
 **C-5 Domain calculation is single-sourced.** A rule or formula appears in one PURE module. Views and controllers never recompute it.
@@ -107,7 +122,7 @@ Check: tool-checked.
 **C-22 Tests target behavior through public interfaces.** PURE modules have unit tests; CONTROLLER and STATE have tests through ports with fake implementations; VIEW has identifier-based tests. Test names carry the identifier of the rule or feature under test.
 Check: review; coverage thresholds set by the binding.
 
-**C-23 Determinism.** Tests inject time and randomness. No network in unit tests.
+**C-23 Determinism.** Tests inject every [I/O](#terms) source the code under test uses, including time, randomness and cryptography. No network in unit tests.
 Check: tool-checked by C-3 mechanisms.
 
 ## H. Dependencies and licensing
