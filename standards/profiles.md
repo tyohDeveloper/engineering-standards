@@ -158,7 +158,7 @@ Ports are typed interfaces with semantic names, not implementations. Core code (
 | `Identity` | PLATFORM-AMBIENT | Resolves the current user identifier from verified credentials only (§3.3) | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, Better Auth with CASL (or casbin) authorization and argon2 hashing as hub defaults, recorded in `.architecture-bindings.json` |
 | `Compute` | PLATFORM-AMBIENT | Selects and drives a compute backend for PURE kernels; fallback chain declared ([compute components](components/compute.md) CK-2, CK-6) | WebGPU, WebGL 2 fallback, CPU | As single-file / hosted-web inside the shell | CPU; recorded accelerator implementation |
 | `LanguageModel` | PLATFORM-AMBIENT | Provider-neutral calls to hosted LLM services ([LLM services](components/llm-services.md)) | None in the browser (no secrets); through a backend | Through a backend, or a user-supplied key in the OS credential store | Perplexity Agent API adapter |
-| Clock, identifiers | PLATFORM-PURE binding (§18) | UTC; UUID v7 | Mandated binding | Mandated binding | Mandated binding |
+| Clock, identifiers | PLATFORM-PURE binding (§18) | UTC; UUID v7 | Hub default binding | Hub default binding | Hub default binding |
 
 Defaults for the ADR-0005 packaging values:
 
@@ -172,7 +172,7 @@ Defaults for the ADR-0005 packaging values:
 | `Identity` | OS-account UUID (`device-user`) | None or `device-user` | Verified end-user credentials or verified delegation; service credentials grant service-level access only (§3.3) |
 | `Compute` | Native WebGPU implementation or Vulkan, CPU fallback | As `os-app` | CPU; recorded accelerator implementation |
 | `LanguageModel` | Through a backend, or a user-supplied key in the OS credential store | As `os-app` | Perplexity Agent API adapter |
-| Clock, identifiers | Mandated binding | Mandated binding | Mandated binding |
+| Clock, identifiers | Hub default binding | Hub default binding | Hub default binding |
 
 An adoption record lists which ports the application uses and, where it departs from the default, the implementation chosen. Applications also commit three declaration files from the PLATFORM/MODEL/REMOTE companion page: `.architecture-bindings.json` (mandated bindings per target with integrity hashes), `datastore-ownership.json` (the MODEL or REMOTE owner of each store; required when `store` is not `none`), and the PLATFORM-PURE allowlist (C-4, C-25).
 

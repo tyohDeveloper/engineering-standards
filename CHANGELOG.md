@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.0 (#97, council F-29): profiles §3.6 port tables say "Hub default binding" for clock and identifiers, matching the statement below them that these libraries are hub defaults, not mandates.
+
 - Proposed for 1.4.2.0 (#70, council F-1): `standards/README.md` holds the one index of standards pages, each with one status word (`normative`, `advisory`, `draft`, `navigation`), checked by the validator. README and AGENTS.md point to it instead of keeping their own lists. Knowledge records are `advisory`. Stale "not yet exported" text removed.
 
 - Proposed for 1.4.2.0 (#81, council F-12): TypeScript binding C-3 bans `Math.random` with `no-restricted-properties`, because `no-restricted-globals` does not match members; fixture in `tests/typescript-rules/`. C-10 checks `scope-*` tests from the runner's listing, not a source search.
