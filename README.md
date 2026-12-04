@@ -38,7 +38,7 @@ This documentation repository has no application build or deployed site. Validat
 | [docs/adr/](docs/adr/README.md) | Non-normative, dated architecture/governance decision records; the rules are in `standards/` and `governance/`. |
 | [docs/history/](docs/history/README.md) | Non-normative history, which may name applications: imported source snapshots and provenance manifest, wiki reconciliation, requirements logs, pilot statements and the retired adoption registry. |
 | [tests/](tests/browser-session/README.md) | Validator tests, the session-lock race tests (`tests/session-lock/`) and the manual browser session test (`tests/browser-session/`). |
-| [releases/](releases/approved.json) | Release notes (meaning, scope, verification, adoption effects) and `approved.json`, the list of owner-approved releases. Latest approved: [1.6.0.0](releases/1.6.0.0.md). |
+| [releases/](releases/README.md) | Non-normative release notes (meaning, scope, verification, adoption effects). The list of owner-approved releases is [`governance/approved-releases.json`](governance/approved-releases.json). Latest approved: [1.6.0.0](releases/1.6.0.0.md). |
 | [tools/validate.mjs](tools/validate.mjs) | Hub-integrity checks, and with `--adoption <file>` the check of an application's record. |
 | [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) | Perplexity Project purpose, authority boundaries, and synchronization contract. |
 | [AGENTS.md](AGENTS.md) | Instructions specifically for agents maintaining this hub. |

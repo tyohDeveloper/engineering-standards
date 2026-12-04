@@ -11,4 +11,4 @@
 | [councils/](councils/README.md) | Verbatim records of model-council reviews of the standards. |
 | [adoption-registry.md](adoption-registry.md) | The retired per-application adoption registry, as it stood at retirement. |
 
-Dated decision records stay where they are: ADRs in [`docs/adr/`](../adr/), release notes in [`releases/`](../../releases/approved.json) and the release sections of the [changelog](../../CHANGELOG.md). They are not rewritten; only links to moved files were updated. From release 1.3.0.0 their normative parts name no application.
+Dated decision records stay where they are: ADRs in [`docs/adr/`](../adr/), release notes in [`releases/`](../../releases/README.md) and the release sections of the [changelog](../../CHANGELOG.md). They are not rewritten; only links to moved files were updated. From release 1.3.0.0 their normative parts name no application.

@@ -356,7 +356,7 @@ for (const [name, version, failure] of [
 
 test("approved release marked Draft fails", (t) => {
   const directory = fixture(t);
-  const list = path.join(directory, "releases/approved.json");
+  const list = path.join(directory, "governance/approved-releases.json");
   const data = JSON.parse(fs.readFileSync(list, "utf8"));
   data.releases.push({ version: "9.0.0.0", approvedOn: "2026-12-02", tag: "standards-9.0.0.0" });
   fs.writeFileSync(list, JSON.stringify(data));
@@ -461,7 +461,7 @@ for (const [name, change, failure] of [
 
 // S-4 (council round 2): a release listed without its commit is pinned against its tag.
 function unpinnedRelease(directory) {
-  const list = path.join(directory, "releases/approved.json");
+  const list = path.join(directory, "governance/approved-releases.json");
   const data = JSON.parse(fs.readFileSync(list, "utf8"));
   data.releases = [{ version: "9.0.0.0", approvedOn: "2026-12-03", tag: "standards-9.0.0.0" }];
   fs.writeFileSync(list, JSON.stringify(data));

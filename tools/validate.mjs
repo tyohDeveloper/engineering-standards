@@ -11,7 +11,7 @@ const expect = (condition, message) => {
 };
 const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(root, relative), "utf8"));
 const required = [
-  "README.md", "LICENSE", "AGENTS.md", "PROJECT-CONTEXT.md", "CHANGELOG.md", "releases/approved.json",
+  "README.md", "LICENSE", "AGENTS.md", "PROJECT-CONTEXT.md", "CHANGELOG.md", "governance/approved-releases.json",
   "standards/architecture.md", "standards/coding.md", "standards/coding-core.md", "standards/profiles.md",
   "standards/bindings/typescript.md", "standards/bindings/rust.md", "standards/bindings/swift.md",
   "standards/bindings/kotlin.md", "standards/bindings/clojure.md", "standards/bindings/python.md",
@@ -328,7 +328,7 @@ function validateProfile(record, file) {
     }
   }
 }
-const approvedReleases = readJson("releases/approved.json").releases ?? [];
+const approvedReleases = readJson("governance/approved-releases.json").releases ?? [];
 const approvedVersions = approvedReleases.map((release) => release.version);
 const inGit = (() => {
   try {
@@ -391,11 +391,11 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
   const release = approvedReleases.find((entry) => entry.version === record.policyVersion);
   if (release?.commit !== undefined) {
     expect(record.sourceCommit === release.commit,
-      `sourceCommit does not match the commit of release ${record.policyVersion} (releases/approved.json): ${file}`);
+      `sourceCommit does not match the commit of release ${record.policyVersion} (governance/approved-releases.json): ${file}`);
   } else if (release !== undefined) {
     // No commit recorded yet (the window between tagging and the follow-up commit): pin against the tag itself.
     const tagged = inGit ? tagCommit(release.tag) : undefined;
-    expect(inGit, `Release ${record.policyVersion} has no commit in releases/approved.json and this is not a git checkout, so the pin cannot be checked; run the validator from a clone of the hub tag (git clone --branch ${release.tag}), not an export: ${file}`);
+    expect(inGit, `Release ${record.policyVersion} has no commit in governance/approved-releases.json and this is not a git checkout, so the pin cannot be checked; run the validator from a clone of the hub tag (git clone --branch ${release.tag}), not an export: ${file}`);
     expect(!inGit || tagged !== undefined, `Release ${record.policyVersion} has no commit and tag ${release.tag} is missing; fetch tags (git fetch --tags): ${file}`);
     expect(tagged === undefined || record.sourceCommit === tagged,
       `sourceCommit does not match tag ${release.tag} of release ${record.policyVersion}: ${file}`);
@@ -405,7 +405,7 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
       `sourceTag "${record.sourceTag}" does not match policyVersion ${record.policyVersion}: ${file}`);
   }
   expect(approvedVersions.includes(record.policyVersion),
-    `policyVersion "${record.policyVersion}" is not an approved release (releases/approved.json): ${file}`);
+    `policyVersion "${record.policyVersion}" is not an approved release (governance/approved-releases.json): ${file}`);
   expect(Array.isArray(record.checks) && record.checks.length > 0, `No enforcement mapping: ${file}`);
   for (const [index, check] of (record.checks ?? []).entries()) {
     expect(nonEmpty(check?.requirement), `checks[${index}] lacks requirement: ${file}`);
@@ -499,7 +499,7 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
   }
 }
 
-const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep) && file.endsWith(".md"))
+const releaseIds = files.filter((file) => path.relative(root, file).startsWith("releases" + path.sep) && file.endsWith(".md") && path.basename(file) !== "README.md")
   .map((file) => path.basename(file, ".md"));
 for (const id of releaseIds) expect(/^\d+\.\d+\.\d+\.\d+$/.test(id), `Invalid release ID: ${id}`);
 expect(readJson("templates/STANDARDS-ADOPTION.json").status === "template", "Template claims adoption");
