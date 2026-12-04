@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.0 (owner decision, docs/history/requirements/system-environment-and-io.md §3): profiles §3.6 `Identity` uses the hosting environment's authentication and authorization for `authenticated`; where it supplies none, well-regarded libraries, with Better Auth, CASL or casbin and argon2 as non-normative examples. No home-grown authentication or authorization.
+
 - Proposed for 1.4.2.0 (#102): TypeScript binding C-3 also bans its restricted globals when reached through `globalThis`, `window` or `self`, with `no-restricted-properties`; the `tests/typescript-rules/` fixture covers it.
 
 - Proposed for 1.4.2.0 (#75, council F-6): governance/adoption.md states the validator coverage as profiles §5 lists it. New hub checks: `checks[].requirement` names only rule IDs the standards define; `state none` requires `store none`; a C or C++ binding requires a `memoryUnsafe` entry in that language. The required-file list adds the standards index, durable-state model, artifact contract, knowledge records and ADRs 0002, 0003 and 0007.
