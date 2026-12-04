@@ -21,7 +21,7 @@ Check: review-checked; import rule in C-2 covers the mechanism.
 **C-5 Domain calculation is single-sourced.** A rule or formula appears in one PURE module. Views and controllers never recompute it.
 Check: review-checked; duplicate-detection tooling where available.
 
-**C-6 One export per file**, subject to the allowances in BL-2. Names and directories identify domain responsibility; generic shape names (`lib`, `utils`, `helpers`, barrels) are prohibited by default.
+**C-6 One export per file**, subject to the allowances in BL-2. Type-only exports beside the file's function (its parameter, result or error types) do not count toward the one. Names and directories identify domain responsibility; generic shape names (`lib`, `utils`, `helpers`, barrels) are prohibited by default.
 Check: tool-checked where the language allows; otherwise review.
 
 ## B. State
@@ -40,7 +40,7 @@ Check: tool-checked by the presence of named tests; review.
 
 ## C. Granularity
 
-**C-11 Function size.** Exported function bodies are limited to 20 lines, counted as BL-1 counts them and with its VIEW markup allowance; the binding sets the parameter limit (default 4).
+**C-11 Function size.** Exported function bodies are limited to 20 lines, counted as BL-1 counts them (body lines, not counting blank lines or comment-only lines) and with its VIEW markup allowance; the binding sets the parameter limit (default 4).
 Check: tool-checked.
 
 **C-12 File size.** Role-specific file limits per BL-3; there is no single universal limit. Generated data files are exempt and marked.

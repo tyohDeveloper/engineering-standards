@@ -25,12 +25,12 @@ Class: `application`, `tooling`. Applicability follows the [coding core](../codi
 | C-3 | tool-checked | `no-restricted-globals` (`Date`, `fetch`, `localStorage`, `crypto`, `performance`), `no-restricted-properties` (`Math.random`, and each of those globals on `globalThis`, `window` and `self`), and `no-restricted-imports`, scoped to PURE and DATA directories via overrides. `no-restricted-globals` matches identifiers only, so a member such as `Math.random` or `globalThis.fetch` needs `no-restricted-properties`; the fixture in `tests/typescript-rules/` shows both |
 | C-4 | review-checked | Port interfaces are declared in a CONTROLLER-role module named for the capability; implementations are PLATFORM-AMBIENT, MODEL or REMOTE modules per the role mapping |
 | C-5 | review-checked | Architecture review item |
-| C-6 | tool-checked | `import/no-default-export`; one-export rule; `no-restricted-imports` on `lib`, `utils`, `helpers`, barrel paths |
+| C-6 | tool-checked | `import/no-default-export`; one-export rule counting value exports only (`export type` and `export interface` are not counted); `no-restricted-imports` on `lib`, `utils`, `helpers`, barrel paths |
 | C-7 | review-checked | STATE module inventory in `ARCHITECTURE.md` |
 | C-8 | tool-checked | `readonly` on exported state types; mutation only through STATE functions; `no-param-reassign` |
 | C-9 | tool-checked | `readonly` types, `as const`, `prefer-readonly-parameter-types` where practical; persistent structures not required |
 | C-10 | tool-checked | Tests named `scope-*` must exist for every user-owned entity; checked in CI against the test runner's listing (`vitest list`), not by searching source |
-| C-11 | tool-checked | `max-lines-per-function: 20` on exported functions (BL-1 counting), `max-params: 4` |
+| C-11 | tool-checked | `max-lines-per-function` with `max: 22`, `skipBlankLines: true`, `skipComments: true` on exported functions: ESLint counts the signature and closing brace, so 22 is BL-1's 20 body lines for a one-line signature, and a longer signature counts against the limit. `max-params: 4`. Fixture in `tests/typescript-rules/` |
 | C-12 | tool-checked | `max-lines` per role via ESLint overrides: PURE-CORE 100, PURE 150, STATE 150, CONTROLLER 150, PLATFORM-PURE 100, PLATFORM-AMBIENT/MODEL/REMOTE 150, VIEW 250 with an 80-line markup cap (core page, 2026-10-27); generated data exempt |
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
 | C-14 | tool-checked | Schemas in `data/schemas/`; build script validates `data/**/*.json` with the boundary validator (Zod by default; where PT-2 applies, Zod tested against the JSON Schema fixtures or Ajv standalone) |
