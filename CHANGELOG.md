@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.5.0.0 (#96, decision D-13): profiles §3.1 browser support: the current version of every modern HTML5 browser, obsolete versions unsupported; where a feature cannot work everywhere, the order is Chrome, Safari, Edge, Chromium, Firefox, Opera, with gaps and fallbacks listed in the architecture document.
+
 - Proposed for 1.5.0.0 (#94, decision D-12): profiles §2.5 tiers the hosted operational mandates by exposure. A `public` deployment needs a connection pooler, a KV store for ephemeral state and bot protection; a `gated` one may use Postgres directly and keep ephemeral state there.
 
 - Proposed for 1.5.0.0 (#84, decision D-10): C-19 is split into six separately checkable items, C-19a to C-19f; runner pinning (C-19e) gives reproducibility as its reason. The hub follows it: its CI pins `ubuntu-26.04`, `macos-26` and `windows-2025`.
