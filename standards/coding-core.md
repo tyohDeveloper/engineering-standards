@@ -9,7 +9,7 @@ Each rule has a stable number `C-n`, an intent, and a check requirement. Binding
 **C-1 Every module has exactly one role.** Roles: VIEW, CONTROLLER, STATE, PURE, DATA, PLATFORM-PURE, PLATFORM-AMBIENT, MODEL, REMOTE (baseline §1). The role is recorded in the application's role-mapping document against responsibility-named directories or crates; layer-named directories are not imposed (hub AGENTS contract).
 Check: tool-checked by directory or header convention.
 
-**C-2 Imports flow in one direction.** VIEW → CONTROLLER → STATE → PURE; PURE and DATA import nothing with effects; PLATFORM-AMBIENT, MODEL and REMOTE are reached only from CONTROLLER through typed ports.
+**C-2 Imports flow in one direction.** A role may import the roles below it and never one above it (baseline §1): VIEW may import CONTROLLER, STATE and PURE; CONTROLLER may import STATE and PURE; STATE may import PURE; PURE imports none of them; PURE and DATA import nothing with effects; PLATFORM-AMBIENT, MODEL and REMOTE are reached only from CONTROLLER through typed ports.
 Check: tool-checked import-boundary rule.
 
 **C-3 Pure modules have no ambient effects.** No clock, randomness, network, filesystem, environment, or global mutable state. Time and randomness are injected.
