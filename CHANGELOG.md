@@ -2,24 +2,26 @@
 
 ## Unreleased
 
-- Draft release note for 1.8.0.0: [releases/1.8.0.0.md](releases/1.8.0.0.md).
-
-- Proposed for 1.8.0.0 (#63): the Python binding (class `tooling`) and the SQL binding (class `schema`) are normative from 1.8.0.0; Python class `analysis` stays draft. The standards index lists both.
-
-- Proposed for 1.8.0.0 (#63, B-5): `tests/sql-rules/` fixture for the SQL `schema` binding: a clean Drizzle Kit project passes lint, generate, replay and push, and four planted violations (PT-2 twice, C-25, C-19a) each fail their check; CI runs it in the new `sql-rules` job.
-
-- Proposed for 1.8.0.0 (#63, B-4): SQL binding class `schema` gets its rule matrix and gate commands: `sqlfluff` with a committed `.sqlfluff`, the Drizzle Kit drift check, and a PGlite replay of all migrations as the dialect-subset check (replacing a support list kept by hand). Other migration tools are held to the same outcomes.
-
-- Proposed for 1.8.0.0 (#63, B-5): `tests/python-rules/` fixture for the Python `tooling` binding: a clean project passes the seven gate checks and nine planted violations (C-3, C-14, C-15, C-19a, C-20, C-23, C-31) each fail their check; CI runs it in the new `python-rules` job.
-
-- Proposed for 1.8.0.0 (#63, B-2, B-3): Python binding class `tooling` gets its rule matrix (every core rule has a mode) and a pinned `uv` toolchain with gate commands (`ruff`, `mypy --strict`, `pytest` with `pytest-socket`, `vulture`, `deptry`, `pip-licenses`). Class `analysis` stays draft.
-
-- Proposed for 1.8.0.0 (#63, B-1): binding promotion no longer depends on an application: the owner opens it as a hub issue, `tool-checked` modes are tested against hub fixtures in `tests/<binding>-rules/`, and applications move to the release in their own uplift. No stub status line ties promotion to an adoption.
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+
+## 1.8.0.0 — 2026-12-03
+
+- Release 1.8.0.0, owner-approved 2026-12-03 (PRs #167 to #173, decisions in #63): Python binding class `tooling` and SQL binding class `schema` normative, each with a rule matrix, gate commands and a hub fixture in CI; binding promotion no longer depends on an application. See the [release note](releases/1.8.0.0.md).
+
+- (#63): the Python binding (class `tooling`) and the SQL binding (class `schema`) are normative from 1.8.0.0; Python class `analysis` stays draft. The standards index lists both.
+
+- (#63, B-5): `tests/sql-rules/` fixture for the SQL `schema` binding: a clean Drizzle Kit project passes lint, generate, replay and push, and four planted violations (PT-2 twice, C-25, C-19a) each fail their check; CI runs it in the new `sql-rules` job.
+
+- (#63, B-4): SQL binding class `schema` gets its rule matrix and gate commands: `sqlfluff` with a committed `.sqlfluff`, the Drizzle Kit drift check, and a PGlite replay of all migrations as the dialect-subset check (replacing a support list kept by hand). Other migration tools are held to the same outcomes.
+
+- (#63, B-5): `tests/python-rules/` fixture for the Python `tooling` binding: a clean project passes the seven gate checks and nine planted violations (C-3, C-14, C-15, C-19a, C-20, C-23, C-31) each fail their check; CI runs it in the new `python-rules` job.
+
+- (#63, B-2, B-3): Python binding class `tooling` gets its rule matrix (every core rule has a mode) and a pinned `uv` toolchain with gate commands (`ruff`, `mypy --strict`, `pytest` with `pytest-socket`, `vulture`, `deptry`, `pip-licenses`). Class `analysis` stays draft.
+
+- (#63, B-1): binding promotion no longer depends on an application: the owner opens it as a hub issue, `tool-checked` modes are tested against hub fixtures in `tests/<binding>-rules/`, and applications move to the release in their own uplift. No stub status line ties promotion to an adoption.
 
 ## 1.7.0.0 — 2026-12-03
 

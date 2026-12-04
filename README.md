@@ -38,7 +38,7 @@ This documentation repository has no application build or deployed site. Validat
 | [docs/adr/](docs/adr/README.md) | Non-normative, dated architecture/governance decision records; the rules are in `standards/` and `governance/`. |
 | [docs/history/](docs/history/README.md) | Non-normative history, which may name applications: imported source snapshots and provenance manifest, wiki reconciliation, requirements logs, pilot statements and the retired adoption registry. |
 | [tests/](tests/browser-session/README.md) | Validator tests, the session-lock race tests (`tests/session-lock/`), the binding fixtures (`tests/typescript-rules/`, [`tests/python-rules/`](tests/python-rules/README.md), [`tests/sql-rules/`](tests/sql-rules/README.md)) and the manual browser session test (`tests/browser-session/`). |
-| [releases/](releases/README.md) | Non-normative release notes (meaning, scope, verification, adoption effects). The list of owner-approved releases is [`governance/approved-releases.json`](governance/approved-releases.json). Latest approved: [1.7.0.0](releases/1.7.0.0.md). |
+| [releases/](releases/README.md) | Non-normative release notes (meaning, scope, verification, adoption effects). The list of owner-approved releases is [`governance/approved-releases.json`](governance/approved-releases.json). Latest approved: [1.8.0.0](releases/1.8.0.0.md). |
 | [tools/validate.mjs](tools/validate.mjs) | Hub-integrity checks, and with `--adoption <file>` the check of an application's record. |
 | [PROJECT-CONTEXT.md](PROJECT-CONTEXT.md) | Perplexity Project purpose, authority boundaries, and synchronization contract. |
 | [AGENTS.md](AGENTS.md) | Instructions specifically for agents maintaining this hub. |
