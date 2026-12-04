@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.8.0.0`: Python binding class `tooling` and SQL binding class `schema` promoted to normative, with rule matrices, gate commands and hub fixtures (`tests/python-rules/`, `tests/sql-rules/`) in CI; binding promotion opened by the owner and tested on hub fixtures, not applications (#63). Second-component change. |
 | Hub policy | `1.7.0.0`: one-way dependency and release-verification rules (ADR-0008, #156); approved-release list moved to `governance/`; `releases/` and `docs/adr/` declared non-normative records; pre-1.3.0.0 changelog moved to history; validator check for application repositories. Second-component change. |
 | Hub policy | `1.6.0.0`: personal-data rules PD-1 to PD-5 (D-9), with cross-references in profiles §3.3, LM-10, LM-14 and NN-6 and a validator scope check. Second-component change. |
 | Hub policy | `1.5.0.0`: baseline rules BL-1 to BL-7 extracted and the snapshots made history only (D-1); C-50 standing variants; council decisions D-2 to D-8 and D-10 to D-13; C-19 split; validator checks for schema version 1, hosted identity, pre-code adoption, standing variants and section references; the 1.4.2.1 copy fixes. Second-component change. |
