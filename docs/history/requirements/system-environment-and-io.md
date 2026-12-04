@@ -50,20 +50,20 @@ Status: Working requirements (topic file). Not normative. Owner: David Hoyt. Ope
 
 ## 2. Gaps against the standards at 1.4.1.0 (plus open 1.4.2.0 PRs)
 
-Each gap is a question for an issue, not a change made here.
+Each gap is a question for an issue, not a change made here. The open gaps are tracked as sub-issues of #113, each with options and a recommendation.
 
 | Requirement | Current text | Gap |
 |---|---|---|
-| 1.2: random, time and crypto are I/O | TypeScript C-3 and C-23 restrict them as ambient globals in PURE and DATA | Terms differ; the restriction itself matches. Decide whether the core names one I/O category. |
-| 1.2: asynchronous data I/O | No general rule; `Jobs` covers long runs | No rule. |
-| 1.4: environment-supplied authentication and authorization first; otherwise well-regarded libraries, with Better Auth, CASL, casbin and argon2 as non-normative examples | Profiles §3.6 `Identity` and its bindings paragraph call those libraries hub defaults | Decided by §3: the environment's mechanism comes first, and the libraries become non-normative examples. Needs a standards change. |
-| 1.4: home-grown auditing and logging discouraged | LM-12 and LM-14 require usage and prompt logging | Decide whether the environment's logging meets them. |
-| 1.5: access order, hidden datastores behind an API | `Store` port: Postgres dialect, PGlite subset | No access order; the provided-API case is not named. |
-| 1.5: datastore order; non-Postgres stores may be mandated; non-relational cases evaluated as they come up | Postgres only | No preference order, no allowance for a mandated non-Postgres store, and no process for non-relational cases. |
-| 1.5: unique semantic symbols or UUIDs for links | UUID v7 identifiers as a hub default; KR references by semantic name | Mostly covered; the semantic-symbol option for data records is not stated. |
-| 1.6: JSON, XML, CSV, XLSX order; JSON configuration and schemas | PT-2 JSON Schema; C-14 data files | No format preference order; JSON configuration not stated as the default. |
-| 1.3: Linux preferred for backends | ADR-0005 packaging names Windows, macOS and Linux | No backend preference stated. |
-| 1.7: helper tools in the application's language or Python | Python is a `tooling` class binding | Mostly covered. |
+| 1.2: random, time and crypto are I/O | TypeScript C-3 and C-23 restrict them as ambient globals in PURE and DATA | Terms differ; the restriction itself matches. Decide whether the core names one I/O category. Tracked in #114. |
+| 1.2: asynchronous data I/O | No general rule; `Jobs` covers long runs | No rule. Tracked in #115. |
+| 1.4: environment-supplied authentication and authorization first; otherwise well-regarded libraries, with Better Auth, CASL, casbin and argon2 as non-normative examples | Profiles §3.6 `Identity` and its bindings paragraph call those libraries hub defaults | Decided by §3: the environment's mechanism comes first, and the libraries become non-normative examples. Released in 1.4.2.0. |
+| 1.4: home-grown auditing and logging discouraged | LM-12 and LM-14 require usage and prompt logging | Decide whether the environment's logging meets them. Tracked in #116. |
+| 1.5: access order, hidden datastores behind an API | `Store` port: Postgres dialect, PGlite subset | No access order; the provided-API case is not named. Tracked in #117. |
+| 1.5: datastore order; non-Postgres stores may be mandated; non-relational cases evaluated as they come up | Postgres only | No preference order, no allowance for a mandated non-Postgres store, and no process for non-relational cases. Tracked in #118. |
+| 1.5: unique semantic symbols or UUIDs for links | UUID v7 identifiers as a hub default; KR references by semantic name | Mostly covered; the semantic-symbol option for data records is not stated. Tracked in #120. |
+| 1.6: JSON, XML, CSV, XLSX order; JSON configuration and schemas | PT-2 JSON Schema; C-14 data files | No format preference order; JSON configuration not stated as the default. Tracked in #119. |
+| 1.3: Linux preferred for backends | ADR-0005 packaging names Windows, macOS and Linux | No backend preference stated. Tracked in #121. |
+| 1.7: helper tools in the application's language or Python | Python is a `tooling` class binding | Mostly covered. Tracked in #122. |
 | 1.5: Drizzle until a compelling reason | PR #104 moves Drizzle to the TypeScript binding as its Store library | Matches. |
 
 ## 3. Clarifications (2026-12-03)
