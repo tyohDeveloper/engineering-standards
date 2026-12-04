@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.7.0: draft [release note](releases/1.8.7.0.md).
+
 - Proposed for 1.8.7.0 (#221, G-6): BL-7 states that its build check, resolving each mandated binding in the built artifact, applies to imported libraries. Bindings with `provided` targets (from 1.8.6.0) are confirmed in review at each `reviewOn` (profiles §3.6).
 
 - Proposed for 1.8.7.0 (#221, G-3): the Python binding's `banned-api` list bans `functools.cache`, `functools.lru_cache` and `functools.cached_property` outside the entry module. A memoizing function keeps a per-line `# noqa: TID251` with its C-27 exception reference. Planted violation `c3-memoize`.
