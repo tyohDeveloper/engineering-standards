@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.8.5.0`: the coding core defines a pure function (no internal state, no input changes, transitive; memoization needs a C-27 exception); C-3 requires it; TypeScript and Python type mappings, `pure:` marker and cheap checks (#203). Third-component change. |
 | Hub policy | `1.8.4.0`: TypeScript C-3 cryptography tool-checked in PURE and DATA (only hashing, HMAC and `timingSafeEqual` from `node:crypto`; cipher and signing packages banned), with fixtures in the `typescript-rules` CI job; the Rust draft binding proposes clippy and cargo-deny checks. Third-component change. |
 | Hub policy | `1.8.3.0`: TypeScript C-51 tool-checked, with profile defaults, three override levels and a `typescript-rules` CI job (#188); encryption, decryption, signing and verification are I/O, and only hashes with an accumulator are pure. Third-component change. |
 | Hub policy | `1.8.2.0`: core rule C-51, data I/O asynchronous where the platform offers it, with binding modes and an architecture-template slot (#115). Third-component change. |

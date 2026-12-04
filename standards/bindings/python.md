@@ -55,7 +55,7 @@ Shell is not a separate binding. It is permitted only as invocation glue: sequen
 
 ## Pure functions (C-3)
 
-Proposed for 1.8.5.0. This maps Python types to the core's [pure function](../coding-core.md#terms) cases for modules other than the entry module. Python does not guarantee immutable values.
+From 1.8.5.0. This maps Python types to the core's [pure function](../coding-core.md#terms) cases for modules other than the entry module. Python does not guarantee immutable values.
 
 - **Not pure by default when taken as input:**
   - class instances, other than frozen dataclasses and `NamedTuple`;

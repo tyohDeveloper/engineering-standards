@@ -88,7 +88,7 @@ From release 1.8.3.0 (#188). The reference configuration is `tests/typescript-ru
 
 ## Pure functions (C-3)
 
-Proposed for 1.8.5.0. This maps TypeScript types to the core's [pure function](../coding-core.md#terms) cases for PURE and DATA code. TypeScript does not guarantee immutable values: `readonly` is checked only at compile time, and an alias can still change the value.
+From 1.8.5.0. This maps TypeScript types to the core's [pure function](../coding-core.md#terms) cases for PURE and DATA code. TypeScript does not guarantee immutable values: `readonly` is checked only at compile time, and an alias can still change the value.
 
 - **Not pure by default when taken as input:**
   - class instances, meaning any object with methods, including `Map`, `Set` and `Date`;
