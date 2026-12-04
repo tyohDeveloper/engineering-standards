@@ -340,7 +340,7 @@ for (const file of adoptionFiles.filter((item) => fs.existsSync(item))) {
   } else if (release !== undefined) {
     // No commit recorded yet (the window between tagging and the follow-up commit): pin against the tag itself.
     const tagged = inGit ? tagCommit(release.tag) : undefined;
-    expect(inGit, `Release ${record.policyVersion} has no commit in releases/approved.json and this is not a git checkout, so the pin cannot be checked: ${file}`);
+    expect(inGit, `Release ${record.policyVersion} has no commit in releases/approved.json and this is not a git checkout, so the pin cannot be checked; run the validator from a clone of the hub tag (git clone --branch ${release.tag}), not an export: ${file}`);
     expect(!inGit || tagged !== undefined, `Release ${record.policyVersion} has no commit and tag ${release.tag} is missing; fetch tags (git fetch --tags): ${file}`);
     expect(tagged === undefined || record.sourceCommit === tagged,
       `sourceCommit does not match tag ${release.tag} of release ${record.policyVersion}: ${file}`);

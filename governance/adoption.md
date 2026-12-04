@@ -20,6 +20,8 @@ git clone --branch standards-<version> https://github.com/tyohDeveloper/engineer
 node "$RUNNER_TEMP/standards/tools/validate.mjs" --adoption STANDARDS-ADOPTION.json
 ```
 
+Use a clone of the tag, as above, so the validator can read the tags. A `git archive` export, or a `--depth 1` clone without its tags, can't check the pin, and the validator says so and names the remedy.
+
 The validator checks that the release is approved, that `sourceCommit` is the commit of its tag, that the profile declares every dimension with an allowed value and meets the cross-dimension constraints listed in [profiles §5](../standards/profiles.md#5-declaration-and-checks), and that every check names a requirement, using only rule IDs the standards define, and an enforcement. Other combinations of profile values are left to the application's checks and architecture review. It cannot prove that the application runs the checks it claims. An application pinning a release before 1.3.0.0 runs the validator from `standards-1.3.0.0` or later until it moves to a newer release.
 
 ## Findings
