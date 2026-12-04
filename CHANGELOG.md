@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.7.0 (#221, G-1): the TypeScript C-3 row closes its C-19f list. In PURE and DATA, `no-restricted-globals` and `no-restricted-properties` add `process`, and the restricted imports ban the Node I/O modules (`fs`, `fs/promises`, `net`, `http`, `https`, `http2`, `dgram`, `dns`, `tls`, `child_process`, `os`, `readline`, `cluster`, `worker_threads`, `process`, `sqlite`) with and without `node:`. `tests/typescript-rules/c3-config.mjs` merges all C-3 lists into one entry per rule, with eleven fixtures and merged-config checks.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
