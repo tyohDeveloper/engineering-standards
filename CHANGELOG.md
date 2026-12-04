@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.4.0 (clears the cryptography C-19f gaps from 1.8.1.0 and 1.8.3.0): the TypeScript binding's C-3 row checks cryptography with `@typescript-eslint/no-restricted-imports` in PURE and DATA: only `createHash`, `createHmac`, `hash`, `getHashes` and `timingSafeEqual` from `node:crypto`, and no cipher or signing packages (`@noble/ciphers`, `@noble/curves`, `@noble/post-quantum`, `tweetnacl`, `libsodium-wrappers`, `node-forge`, `jose`). The reference configuration is `tests/typescript-rules/c3-crypto-config.mjs`, with fourteen fixtures.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
