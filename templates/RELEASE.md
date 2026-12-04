@@ -2,11 +2,11 @@
 
 ## Meaning
 
-Explain the semantic change, readiness, authority, and why the version changed.
+Explain the semantic change, readiness, authority, and why the version changed: which component (governance/versioning.md, Hub interpretation) and why it fits.
 
 ## Scope and decisions
 
-Changed rules, source documents, ADRs, rejected alternatives, approval.
+Changed rules, source documents, ADRs, rejected alternatives, approval. Name every rule ID added or changed since the previous tag.
 
 ## Verification
 

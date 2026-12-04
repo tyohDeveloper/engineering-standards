@@ -22,6 +22,8 @@ These prerequisites were completed for the authority transfer and are kept as th
 - Change enforcement alongside enforceable rules; identify human-reviewed requirements explicitly.
 - Run `npm run validate` for hub integrity, plus the applicable checker tests.
 - Record version meaning, source provenance, affected requirements, and adoption effects.
+- Compare the rule IDs added or changed since the previous tag with the release note: each is named under Scope and decisions, and the Meaning section says which [version component](versioning.md#hub-interpretation) changed and why.
+- At tagging, move the CHANGELOG entries that the release includes from `## Unreleased` to the release's heading. Entries left under Unreleased are for work outside the release.
 - In the approval commit, add the version to [`releases/approved.json`](../releases/approved.json); the validator accepts an adoption record's `policyVersion` only if it is listed there and its release note is not marked Draft. After tagging, a follow-up commit adds the tag's commit hash to the entry (`commit`); the validator then requires each adoption record's `sourceCommit` to equal it, and, in a git checkout of the hub, checks it against the tag; a missing tag fails, so CI fetches tags.
 - Create a standards-specific tag only after approval; do not create application/data tags from this hub.
 - Refresh Project Files deliberately and record their exact source commit.
