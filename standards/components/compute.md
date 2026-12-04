@@ -52,7 +52,7 @@ Vendor-specific environments (for example CUDA, Metal, Core ML, DirectX, TensorR
 
 **NN-5** Evaluation uses a fixed, versioned held-out set. Metrics are recorded per model version, and a regression beyond a declared threshold blocks release. Check: the versioned evaluation set and per-version metric record; a CI or release gate that fails beyond the threshold.
 
-**NN-6** Training-data provenance and licenses are recorded. Personal data is not used without a recorded basis. Check: the provenance and license record for each dataset; review of the recorded basis for personal data.
+**NN-6** Training-data provenance and licenses are recorded. Personal data is not used without a recorded basis, and a dataset that holds it is listed in the PD-1 inventory. Check: the provenance and license record for each dataset; review of the recorded basis for personal data.
 
 ## Graphics
 

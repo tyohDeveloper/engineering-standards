@@ -16,6 +16,10 @@ Describe dependency direction, data flow, effect sequencing, state ownership, pe
 
 List each durable datastore with its access class (durable datastore classification) and the contracts that class calls for: the access-grant and release contract, the atomic operation scope, and consistency or conflict-resolution contracts. Name each store's owner and writers as recorded in `datastore-ownership.json`, or state that there is no durable datastore.
 
+## Personal data
+
+If the application has `identity = authenticated` or holds personal data of people other than its owner: list each personal-data class, its purpose, every place it is held (store, blobs, caches, logs, backups, providers) and its retention period (PD-1, PD-4). Name the export and deletion commands or endpoints and their tests (PD-2, PD-3), and the logging facility and its redaction test (PD-5). Otherwise state that the application holds no personal data of others.
+
 ## Contracts
 
 Document build artifacts, data/schema validation, localization, security boundaries, mandated binding authority, and target-specific profiles where applicable.
