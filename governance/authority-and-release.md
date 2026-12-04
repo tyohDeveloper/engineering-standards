@@ -28,6 +28,10 @@ These prerequisites were completed for the authority transfer and are kept as th
 - Create a standards-specific tag only after approval; do not create application/data tags from this hub.
 - Refresh Project Files deliberately and record their exact source commit.
 
+## Release verification inputs
+
+From release 1.7.0.0 (ADR-0008): a release is verified only with the hub's own inputs: `npm run validate`, `npm test`, the hub's fixtures and the owner's review. No application record, repository or build is an input to a release, and a release note does not report how an application fares under it.
+
 ## Binding promotion
 
 A draft binding stub becomes normative only through an owner-approved hub release. Adopting an application does not promote a stub by itself.

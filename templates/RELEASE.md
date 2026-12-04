@@ -10,11 +10,11 @@ Changed rules, source documents, ADRs, rejected alternatives, approval. Name eve
 
 ## Verification
 
-Hub-integrity checks, checker changes/tests, human review, unresolved gaps.
+Hub-integrity checks, checker changes/tests, human review, unresolved gaps. Hub inputs only ([release verification inputs](../governance/authority-and-release.md#release-verification-inputs)); no application record, repository or build. Manual item: review the release diff for application names outside `releases/` and `docs/`.
 
 ## Adoption effects
 
-Affected applications, required migrations, exceptions, compatibility, and whether an app/data version changes.
+Effects on an adopting record in general terms (required migrations, exceptions, compatibility, whether an app/data version changes). Name no application; uplifting applications is a separate process ([one-way dependency](../governance/adoption.md#one-way-dependency)).
 
 ## Provenance and Project refresh
 
