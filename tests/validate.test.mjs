@@ -629,3 +629,26 @@ test("cpp binding without a memoryUnsafe entry fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /a cpp binding requires a memoryUnsafe entry in cpp \(MU-1\)/);
 });
+
+test("citation of a baseline section fails", (t) => {
+  const directory = fixture(t);
+  fs.appendFileSync(path.join(directory, "standards/coding-core.md"), "\nLimits follow baseline §3.3.\n");
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /coding-core\.md cites a baseline section/);
+});
+
+test("bare section reference without a matching heading fails", (t) => {
+  const directory = fixture(t);
+  fs.appendFileSync(path.join(directory, "standards/profiles.md"), "\nThe exception is recorded per §11.\n");
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /profiles\.md: bare §11 is not a heading of this page/);
+});
+
+test("section reference that names its page passes", (t) => {
+  const directory = fixture(t);
+  fs.appendFileSync(path.join(directory, "standards/coding-core.md"), "\nPorts are listed in profiles §3.6 and §3.8.\n");
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
