@@ -503,6 +503,17 @@ const releaseIds = files.filter((file) => path.relative(root, file).startsWith("
   .map((file) => path.basename(file, ".md"));
 for (const id of releaseIds) expect(/^\d+\.\d+\.\d+\.\d+$/.test(id), `Invalid release ID: ${id}`);
 expect(readJson("templates/STANDARDS-ADOPTION.json").status === "template", "Template claims adoption");
+// ADR-0008: outside the record directories, no file names an application repository.
+const recordDirectories = ["releases", "docs"].map((name) => name + path.sep);
+const textFile = /\.(md|json|mjs|js|cjs|ts|yml|yaml|html|css|txt|sh)$/;
+const applicationRepository = /tyohDeveloper\/(?!engineering-standards\b)[A-Za-z0-9._-]*[A-Za-z0-9_-]/g;
+for (const file of files) {
+  const relative = path.relative(root, file);
+  if (recordDirectories.some((prefix) => relative.startsWith(prefix)) || !textFile.test(relative)) continue;
+  for (const match of fs.readFileSync(file, "utf8").matchAll(applicationRepository)) {
+    errors.push(`${relative}: names application repository ${match[0]}; only releases/ and docs/ may (ADR-0008)`);
+  }
+}
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exitCode = 1;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.7.0.0 (#156, P-5): the validator fails if a file outside `releases/` and `docs/` names a `tyohDeveloper/` repository other than this hub; `governance/adoption.md` extends the no-application rule to `reviews/`, `lifecycle/` and the root. Two tests added.
+
 - Proposed for 1.7.0.0 (#156, P-4): `standards/baseline-rules.md` identifies its source snapshots by SHA-256 in the source manifest, not by application repository name; the snapshot test reads its path from the manifest. Snapshot directories keep their names in `docs/history/`.
 
 - Proposed for 1.7.0.0 (#156, P-3): the changelog sections for 0.1.0.0 to 1.2.2.0 move unchanged to `docs/history/changelog-before-1.3.0.0.md`, with link targets updated; `CHANGELOG.md` points to them.
