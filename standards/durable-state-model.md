@@ -10,7 +10,7 @@ An application/system architecture must identify the one or more durable datasto
 
 Durability subclasses provide context for this classification. Datastore access ownership, browser-local restrictions, and application/system workflow exclusion are supporting architectural clarifications, not additional concurrency classes or coequal policy workstreams.
 
-The existing profile vocabulary lists `none`, `session`, `browser-local`, `device-durable`, `hosted-durable`, and reserved `shared-data` ([current released definition](https://github.com/tyohDeveloper/engineering-standards/blob/9f00458c2f11e8e057dc987b926b4cf1ec4db43e/standards/profiles.md#L7-L23)). This revision defines the architectural classification without adding values to the current validator or rewriting application adoption records.
+The existing profile vocabulary lists `none`, `session`, `browser-local`, `device-durable`, `hosted-durable`, and reserved `shared-data` ([delivery profiles §1](profiles.md#1-dimensions-and-allowed-values)). This revision defines the architectural classification without adding values to the current validator or rewriting application adoption records.
 
 ## Datastore access concurrency
 
@@ -33,7 +33,7 @@ Opportunistic reads are an explicit exception to atomic-view guarantees. A resul
 
 In single-writer / multiple-readers, atomicity applies to each defined datastore operation, not automatically to a sequence of operations or the lifetime of a reader's workflow. A workflow may read state A, another workflow may complete a write, and the first workflow may then read state B without violating this model.
 
-For that model, do not infer that a writer must wait for an entire reader workflow to finish. The declaration must identify the atomic operation's scope; whether it is a record operation, a transaction, or another explicitly defined unit is not settled here, and that scope does not prescribe a lock's granularity. Operation-level atomicity is distinct from the held-access duration of serialized accessor and from broader application/system processing exclusion.
+For that model, do not infer that a writer must wait for an entire reader workflow to finish. The declaration must identify the atomic operation's scope; whether it is a record operation, a transaction, or another explicitly defined unit is not settled here (an open decision, tracked in the hub's project context), and that scope does not prescribe a lock's granularity. Operation-level atomicity is distinct from the held-access duration of serialized accessor and from broader application/system processing exclusion.
 
 ## Durable classification context
 
