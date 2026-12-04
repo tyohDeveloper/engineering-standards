@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.1 (#71 step 1, council F-2): bare section references to the baseline (C-16 check, profiles migration exception, profiles clock row) name the baseline; C-1 lists PURE-CORE as the core part of PURE with a lower file limit.
+
 - Proposed for 1.4.2.1 (#85, council F-16): templates define `applicationCommit` as the commit the adoption was reviewed against, add a `datastore-ownership.json` template with the companion-page fields, and give the architecture template a datastores and access-classes section.
 
 - Proposed for 1.4.2.1 (#89, council F-20): one example each for KR-4, KR-5 and KR-16: tracker references without links, what counts as navigation, and how Unreleased entries move at a tag.

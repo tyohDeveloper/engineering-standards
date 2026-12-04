@@ -6,7 +6,7 @@ Each rule has a stable number `C-n`, an intent, and a check requirement. Binding
 
 ## A. Structure and roles
 
-**C-1 Every module has exactly one role.** Roles: VIEW, CONTROLLER, STATE, PURE, DATA, PLATFORM-PURE, PLATFORM-AMBIENT, MODEL, REMOTE (baseline §1). The role is recorded in the application's role-mapping document against responsibility-named directories or crates; layer-named directories are not imposed (hub AGENTS contract).
+**C-1 Every module has exactly one role.** Roles: VIEW, CONTROLLER, STATE, PURE, DATA, PLATFORM-PURE, PLATFORM-AMBIENT, MODEL, REMOTE (baseline §1). PURE-CORE is the part of PURE that the role-mapping document names as its core; it follows every PURE rule, with a lower file limit (C-12). The role is recorded in the application's role-mapping document against responsibility-named directories or crates; layer-named directories are not imposed (hub AGENTS contract).
 Check: tool-checked by directory or header convention.
 
 **C-2 Imports flow in one direction.** A role may import the roles below it and never one above it (baseline §1): VIEW may import CONTROLLER, STATE and PURE; CONTROLLER may import STATE and PURE; STATE may import PURE; PURE imports none of them; PURE and DATA import nothing with effects; PLATFORM-AMBIENT, MODEL and REMOTE are reached only from CONTROLLER through typed ports.
@@ -58,7 +58,7 @@ Check: tool-checked schema validation.
 Check: tool-checked at the port layer; review.
 
 **C-16 Identifiers and time.** Identifiers are UUIDs (v7 where ordering matters). Timestamps are stored in UTC with explicit offsets at boundaries. Counting and indexing conventions follow baseline §6.
-Check: tool-checked by the mandated binding (§18).
+Check: tool-checked by the mandated binding (baseline §18).
 
 **C-16a Everything is zero-indexed.** Rows, keys within a row, stack levels, registers, panes and any other ordered sequence, in code, data and task descriptions; where a description gives both position and name they must agree under zero-based counting (data-layer page, baseline §6).
 Check: review; tests where indices are data.

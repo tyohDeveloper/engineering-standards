@@ -84,7 +84,7 @@ Where the route is export and import, the README states that OS backups do not i
 
 Rules:
 - Export and import through a versioned format from the first release.
-- Migrations ship with the application and run at launch. They are forward-only. The data directory is backed up before migration; failure restores the backup and reports. This replaces the hosted rollback-block rule; the exception is recorded per §11 with owner and expiry.
+- Migrations ship with the application and run at launch. They are forward-only. The data directory is backed up before migration; failure restores the backup and reports. This replaces the hosted rollback-block rule; the exception is recorded per baseline §11 (C-27) with owner and expiry.
 - Third-party authorization may lapse during inactivity. A returning user sees their data with a reconnect prompt, never an empty store.
 
 Verification per release, by documented procedure on each shipped OS: data survives application update and OS restart. On macOS and iOS, data also survives an OS backup-and-restore cycle. On every OS, an export imports into a fresh installation with no loss.
@@ -158,7 +158,7 @@ Ports are typed interfaces with semantic names, not implementations. Core code (
 | `Identity` | PLATFORM-AMBIENT | Resolves the current user identifier from verified credentials only (§3.3) | None or stored UUID | OS-account UUID (`device-user`) | Seeded owner; for `authenticated`, the hosting environment's authentication and authorization; where it supplies none, well-regarded libraries (non-normative examples: Better Auth, CASL or casbin, argon2), recorded in `.architecture-bindings.json`. No home-grown authentication or authorization |
 | `Compute` | PLATFORM-AMBIENT | Selects and drives a compute backend for PURE kernels; fallback chain declared ([compute components](components/compute.md) CK-2, CK-6) | WebGPU, WebGL 2 fallback, CPU | As single-file / hosted-web inside the shell | CPU; recorded accelerator implementation |
 | `LanguageModel` | PLATFORM-AMBIENT | Provider-neutral calls to hosted LLM services ([LLM services](components/llm-services.md)) | None in the browser (no secrets); through a backend | Through a backend, or a user-supplied key in the OS credential store | Perplexity Agent API adapter |
-| Clock, identifiers | PLATFORM-PURE binding (§18) | UTC; UUID v7 | Hub default binding | Hub default binding | Hub default binding |
+| Clock, identifiers | PLATFORM-PURE binding (baseline §18) | UTC; UUID v7 | Hub default binding | Hub default binding | Hub default binding |
 
 Defaults for the ADR-0005 packaging values:
 
