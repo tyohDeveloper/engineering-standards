@@ -24,6 +24,8 @@ Use a clone of the tag, as above, so the validator can read the tags. A `git arc
 
 The validator checks that the release is approved, that `sourceCommit` is the commit of its tag, that the profile declares every dimension with an allowed value and meets the cross-dimension constraints listed in [profiles §5](../standards/profiles.md#5-declaration-and-checks), and that every check names a requirement, using only rule IDs the standards define, and an enforcement. Other combinations of profile values are left to the application's checks and architecture review. It cannot prove that the application runs the checks it claims. An application pinning a release before 1.3.0.0 runs the validator from `standards-1.3.0.0` or later until it moves to a newer release.
 
+A validator applies its own record rules to every record, whatever release the record pins; rules are not gated by pin. The clone above runs the pinned release's validator, so a record is checked by the rules of the release it pins. A record checked with a newer validator can fail rules added after its pin, and it meets them when it moves to that release.
+
 ## Findings
 
 A problem found while adopting or applying the standards is filed where it lives. A problem in the application is an issue or PR in the application's repository. A problem in the standard is a hub issue that describes it in general terms; it may link the application's issue as evidence, and the change to the standard names no application.
