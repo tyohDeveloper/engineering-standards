@@ -8,7 +8,7 @@ Class: `schema`. Applicability follows the `schema` column in [coding-core.md](.
 
 Shipped data definitions: DDL, migrations, seed data, constraints, and database functions, in the Postgres dialect limited to the subset supported by the embedded WASM build so that hosted and device-durable editions share one schema (profiles §3.2).
 
-## Expected toolchain and mechanisms (proposed)
+## Toolchain and mechanisms
 
 - Migration tool named by the application (Drizzle Kit is the current default for TypeScript applications); migrations are files committed with the application, numbered and immutable once released.
 - `hosted-durable`: up and down blocks per the baseline. `device-durable`: forward-only with backup-before-migrate and restore-on-failure (profiles §2.4); this is standing variant SV-1 (C-50), declared with a yearly review, not an exception.
@@ -27,9 +27,60 @@ Shipped data definitions: DDL, migrations, seed data, constraints, and database 
   - The gate script deletes its scratch database and every output file it reads before each run, so a failed step cannot leave earlier output that a later check reads as a pass.
   - Both steps run non-interactively (no terminal) with a timeout, so a rename prompt fails the job instead of hanging it; an unresolved rename is drift, resolved by generating the migration locally and committing it.
   - `drizzle-kit check` is not a drift check: it checks the consistency of the migration history and collisions between migrations generated on parallel branches ([`drizzle-kit check`](https://orm.drizzle.team/docs/drizzle-kit-check)). Running it as a separate CI step is recommended.
-- `sqlfluff` or the migration tool's linter; a dialect-subset check against the PGlite support list.
+- **Lint.** `sqlfluff lint migrations` with `sqlfluff` pinned exactly and a committed `.sqlfluff`: `dialect = postgres`, `rules = core`, keywords upper case (`capitalisation.keywords` policy `upper`), tab indentation, and `RF06` and `LT01` excluded because they conflict with the quoting and spacing Drizzle Kit generates.
+- **Dialect subset (C-25).** CI replays every committed migration on an empty PGlite database (the C-19 empty-database job). A statement the embedded build does not support fails the replay, so the replay is the subset check; no support list is kept by hand. PGlite and the migrator (`drizzle-orm/pglite/migrator` for Drizzle) are pinned exactly.
+- **Other migration tools.** The drift procedure above is the reference for Drizzle Kit. With another migration tool, the outcomes bind: CI fails on a migration the table definitions would add or change, on a replayed schema that differs from them, and on a statement the embedded build rejects.
 - No credentials in migration files or seed data (C-31).
 
-## Rule matrix
+## Gate commands
 
-To be completed. Until then, the `schema` class column sets the minimum obligations.
+| Check | Command (Drizzle Kit 0.x) | Passes when | Rules |
+|---|---|---|---|
+| lint | `sqlfluff lint migrations` | exit 0 | C-19a, C-19b |
+| generate | `drizzle-kit generate` | output has `No schema changes, nothing to migrate` and the migrations folder is unchanged | C-30, PT-2 |
+| replay | apply all migrations to an empty PGlite database | exit 0 | C-17, C-19, C-25 |
+| push | after replay, `drizzle-kit push --strict --verbose` on the scratch database, no terminal | output has `No changes detected`, or only exclusion-list statements | C-30, PT-2 |
+
+The hub fixture `tests/sql-rules/` runs these checks on a clean project and on one planted violation per check.
+
+## Rule matrix (class `schema`)
+
+Modes follow the `schema` column of the [coding core](../coding-core.md#language-classes).
+
+| Core | Mode | Mechanism |
+|---|---|---|
+| C-1–C-4, C-6 | not-applicable | Roles and ports are application-layer concepts |
+| C-5 | review-checked | No domain calculation in database functions; functions limited to integrity and indexing support |
+| C-7–C-10 | not-applicable | State and scoping belong to the application layer; hosted RLS is a profile rule (profiles §2.5) |
+| C-11 | advisory | Database functions kept short |
+| C-12 | advisory | One migration per change |
+| C-13 | advisory | Database functions avoid deep nesting |
+| C-14 | review-checked | Seed data in data files with a declared schema, not literals spread through migrations |
+| C-15 | review-checked | Constraints (foreign keys, uniqueness, `CHECK`, `NOT NULL`) in the schema and modeled in the table definitions, so the drift check sees them |
+| C-16 | review-checked | `uuid` keys; `timestamptz` for timestamps |
+| C-16a | review-checked | Zero-based ordinal columns |
+| C-17 | tool-checked | Replay fails on the first failing statement; each migration runs in one transaction where Postgres allows it (review) |
+| C-45–C-48 | review-checked | Where seed data applies; the application's tests prove C-46 and C-48 |
+| C-49 | review-checked | Source citations on non-obvious seed values |
+| C-18 | not-applicable | No VIEW |
+| C-19a | tool-checked | lint, generate, replay and push run in CI and block merge |
+| C-19b | tool-checked | `sqlfluff` parses SQL; Drizzle Kit compares structured snapshots |
+| C-19c | review-checked | A custom check names the rule it enforces |
+| C-19d | review-checked | Every migrations folder is covered |
+| C-19e | review-checked | CI runner image pinned to a named version |
+| C-19f | review-checked | Unchecked expressions (`CHECK` bodies, RLS policies, predicates, views) carry the review label |
+| C-20–C-21 | not-applicable | No code is bundled; unused tables are a review item |
+| C-22 | review-checked | Behavioural tests of constraints and database functions, in the application's tests |
+| C-23 | not-applicable | No tests in this class |
+| C-24 | not-applicable | The migration tool is chosen by the application's binding |
+| C-25 | tool-checked | PGlite replay (dialect subset) |
+| C-26 | not-applicable | Schema files carry no dependencies |
+| C-27 | review-checked | Departures recorded in the exceptions document |
+| C-50 | review-checked | SV-1 for `device-durable` forward-only migrations, declared with its yearly review |
+| C-28 | not-applicable | Documentation style is the application's |
+| C-29 | review-checked | Profile migration rules: up and down for `hosted-durable`; forward-only with backup and restore for `device-durable` (profiles §2.4) |
+| C-30 | tool-checked | generate and push: the table definitions are the one source, and migrations and row types follow them |
+| C-31 | review-checked | No credentials in migrations or seed data; the repository's secret scanner runs |
+| C-32–C-44 | not-applicable | Locale data is DATA, not schema |
+
+Rule sets: TP-4 for views and other queries defined in the schema; PT-2 row rules, PT-3 query contracts and PT-6; MU not applicable.
