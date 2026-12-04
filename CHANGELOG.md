@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Proposed for 1.8.4.0: draft [release note](releases/1.8.4.0.md).
 - Proposed for 1.8.4.0: the Rust draft binding's C-3 row replaces the cryptography C-19f gap with proposed mechanisms. A per-crate `clippy.toml` disallows `getrandom::getrandom`, `getrandom::fill`, `rand::random` and `rand::rngs::OsRng` in `pure` crates. `cargo-deny` `[bans] deny` with `wrappers` keeps cipher and signing crates in effect and adapter crates. The row stays review-checked until a Rust fixture runs in CI.
 
 - Proposed for 1.8.4.0 (clears the cryptography C-19f gaps from 1.8.1.0 and 1.8.3.0): the TypeScript binding's C-3 row checks cryptography with `@typescript-eslint/no-restricted-imports` in PURE and DATA: only `createHash`, `createHmac`, `hash`, `getHashes` and `timingSafeEqual` from `node:crypto`, and no cipher or signing packages (`@noble/ciphers`, `@noble/curves`, `@noble/post-quantum`, `tweetnacl`, `libsodium-wrappers`, `node-forge`, `jose`). The reference configuration is `tests/typescript-rules/c3-crypto-config.mjs`, with fourteen fixtures.
