@@ -87,14 +87,14 @@ Check: tool-checked.
 
 ## D. Data
 
-**C-14 Data is external to code.** Reference data, lookup tables and copy live in data files with a declared schema, not in source. Data files are validated at build time.
+**C-14 Data is external to code.** Reference data, lookup tables and copy live in data files with a declared schema, not in source. Data files are validated at build time. Data files and configuration files default to JSON with a JSON Schema (proposed for 1.8.6.0). When JSON does not fit the data, or a consumer requires another format, the order of preference is XML, CSV, XLSX. The architecture document records each such format and its reason. HTML5 stays the format for browser documents.
 Check: tool-checked schema validation.
 
 **C-15 Boundaries validate.** Every value entering from outside the process (network, storage, file, user input) is validated against a schema before use. Documents carry a `schemaVersion`.
 Check: tool-checked at the port layer; review.
 
-**C-16 Identifiers and time.** Identifiers are UUIDs (v7 where ordering matters). Timestamps are stored in UTC with explicit offsets at boundaries. Counting and indexing follow C-16a.
-Check: tool-checked by the mandated binding (BL-7).
+**C-16 Identifiers and time.** Identifiers are UUIDs (v7 where ordering matters). A link between records, or from a record to a subset inside the data, uses a UUID or a unique semantic symbol: a stable name declared unique in its schema (proposed for 1.8.6.0). A link never uses a position, index or display text. Identifiers the application generates stay UUIDs. Timestamps are stored in UTC with explicit offsets at boundaries. Counting and indexing follow C-16a.
+Check: tool-checked by the mandated binding (BL-7); the uniqueness of semantic symbols by schema validation (C-14); links by review.
 
 **C-16a Everything is zero-indexed.** Rows, keys within a row, stack levels, registers, panes and any other ordered sequence, in code, data and task descriptions; where a description gives both position and name they must agree under zero-based counting.
 Check: review; tests where indices are data.
@@ -124,13 +124,14 @@ Check: tool-checked in tests.
 
 ## F. Enforcement
 
-**C-19 Build-time gating.** Six items, each checked on its own (D-10):
+**C-19 Build-time gating.** Seven items, each checked on its own (D-10):
 - **C-19a Gate.** Type check, lint, format, tests, schema validation, dead-code and size checks run in CI and block merge. Warnings are errors. Check: CI configuration; branch protection requires the job.
 - **C-19b Checkers read the AST.** Checkers operate on the language AST; regex is permitted only for JSON, Markdown and the built artifact. Check: review of each custom checker.
 - **C-19c Failures name their rule.** Every checker failure message names the core rule or section it enforces, and the checker's header links to the document. Check: a failing fixture per checker shows the message.
 - **C-19d Whole-application scope.** Enforcement covers the whole application, widest where violation is most likely (views, controllers), never only the already-compliant layer. Check: checker include paths reviewed at adoption.
 - **C-19e Pinned runners.** CI runner images are pinned to a named version, not a floating `latest` alias, so that the gate is reproducible: a runner change cannot fail or alter it without a reviewed commit. Each pin carries a review note. Check: no `-latest` label in CI configuration.
 - **C-19f Unexpressed rules are recorded.** Rules a checker cannot yet express are recorded as a named lint plan, a `TODO(C-n)` marker or a failing test, not left to convention. Check: review.
+- **C-19g Standard tools and helper languages** (proposed for 1.8.6.0). Setup and compilation use standard CI tools. Helper tools, such as build scripts, generators and custom checkers, are written in the application's binding language or in Python (`tooling` class). Shell is invocation glue only, as the Python binding states. Check: review.
 
 **C-20 No dead code.** Unused exports, dependencies and files fail the build.
 Check: tool-checked.
