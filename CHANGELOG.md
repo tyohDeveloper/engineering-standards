@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.6.0 (#119): C-14 defaults data and configuration files to JSON with a JSON Schema. When JSON does not fit or a consumer requires another format, the order is XML, CSV, XLSX, and the architecture document records the format and reason; the architecture template's Contracts section gains the slot. PT-2 is unchanged.
+
 - Proposed for 1.8.6.0 (#121): profiles §3.1 prefers Linux for `backend-service`, and adds environment-mandated components for every packaging value. The hosting environment or an external standard may provide or require the OS, a datastore, a service or an application. Each is recorded as a BL-7 mandated binding with `provided` targets, overriding a stated preference without a C-27 exception.
 
 - Proposed for 1.8.6.0 (#118): profiles §3.2 states the datastore order (PostgreSQL, other SQL, non-SQL). A store the environment or an external standard mandates is a BL-7 mandated binding, not a C-27 exception. A non-relational case needs an ADR in the application. In `.architecture-bindings.json`, an environment-provided component gives `provided` in place of the import fields. The C-25 check skips it, and review confirms it; the template gains an example.
