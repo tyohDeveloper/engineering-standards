@@ -216,6 +216,7 @@ function validateProfile(record, file) {
   if (profile.state === "hosted-durable") {
     expect(profile.store !== "none", `hosted-durable requires a store other than "none": ${file}`);
     expect(profile.network !== "none", `hosted-durable requires network other than "none": ${file}`);
+    expect(profile.identity !== "none", `hosted-durable requires identity other than "none"; use seeded-owner for a single owner (D-3): ${file}`);
   }
   if (profile.state === "none") {
     expect(profile.store === "none", `state "none" requires store "none" (profiles §2.1: no user data persists): ${file}`);

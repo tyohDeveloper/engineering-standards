@@ -668,3 +668,14 @@ test("schema 1 record pinned to 1.0.0.0 passes", (t) => {
   const result = run(directory);
   assert.equal(result.status, 0, result.stderr);
 });
+
+test("hosted-durable with identity none fails", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
+    profile: { state: "hosted-durable", packaging: "hosted-web", store: "sql+json", identity: "none",
+      network: "required", compute: "interactive", localization: { scope: "none" }, ports: [{ name: "Store", implementation: "default" }] },
+  }));
+  const result = run(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /hosted-durable requires identity other than "none"/);
+});
