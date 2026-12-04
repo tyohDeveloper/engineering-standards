@@ -26,6 +26,7 @@ This table is the one list of standards pages. `tools/validate.mjs` checks that 
 | [Compute and rendering](components/compute.md) | normative | `CK-1`–`CK-11` with sections `NN`, `GR`, `VC`, `TP` (from 1.2.0.0). |
 | [Hosted LLM services](components/llm-services.md) | normative | `LM-1`–`LM-15` for the provider-neutral `LanguageModel` port (from 1.2.0.0). |
 | [Expert-system components](components/expert-systems.md) | draft | Written when an expert system is needed. |
+| [Personal data](personal-data.md) | normative | `PD-1`–`PD-5`: inventory, export, deletion, retention and logs, for `authenticated` applications and any that hold other people's personal data (from 1.6.0.0, D-9). |
 | [Knowledge records](knowledge-records.md) | advisory | `KR-1`–`KR-16` for requirements, decisions, questions, issues and topic pages (from 1.4.0.0, ADR-0007; KR-16 from 1.4.1.0). |
 | [Architecture](architecture.md) | navigation | Roles, determinism, datastore ownership, authority. |
 | [Coding](coding.md) | navigation | Decomposition, responsibility naming, testing, libraries, repository conventions. |
