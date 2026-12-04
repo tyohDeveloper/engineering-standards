@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Draft release note for 1.8.0.0: [releases/1.8.0.0.md](releases/1.8.0.0.md).
+
 - Proposed for 1.8.0.0 (#63): the Python binding (class `tooling`) and the SQL binding (class `schema`) are normative from 1.8.0.0; Python class `analysis` stays draft. The standards index lists both.
 
 - Proposed for 1.8.0.0 (#63, B-5): `tests/sql-rules/` fixture for the SQL `schema` binding: a clean Drizzle Kit project passes lint, generate, replay and push, and four planted violations (PT-2 twice, C-25, C-19a) each fail their check; CI runs it in the new `sql-rules` job.
