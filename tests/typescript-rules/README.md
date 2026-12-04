@@ -6,6 +6,7 @@ A manual check that the ESLint rules named in [TypeScript binding C-3](../../sta
 |---|---|---|
 | `random.js`: `Math.random()` | Flagged by `no-restricted-properties` | Not flagged: `no-restricted-globals` matches identifiers, not members (the defect) |
 | `fetch.js`: `fetch(url)` | Flagged | Flagged |
+| `global-fetch.js`: `globalThis.fetch`, `window.crypto`, `self.localStorage` | Flagged by `no-restricted-properties` | Not flagged (the defect in #102) |
 | `allowed.js`: `Math.floor` | Not flagged | Not flagged |
 
 Run with ESLint 9 and Node 22 or later:
