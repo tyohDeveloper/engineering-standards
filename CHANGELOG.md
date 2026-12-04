@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.2.0 (#115, option A): new core rule C-51 (group A): data I/O ports are asynchronous where the language and platform offer it; a synchronous data I/O port is allowed where the platform has no asynchronous form or blocking harms nothing (a command-line tool or build script reading its inputs), and is listed with its reason in the architecture document.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.

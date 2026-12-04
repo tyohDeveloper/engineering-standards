@@ -13,7 +13,7 @@ This table is the one list of standards pages. `tools/validate.mjs` checks that 
 
 | Page | Status | Content |
 |---|---|---|
-| [Coding core](coding-core.md) | normative | Language-independent rules `C-1`–`C-50` and standing variants `SV-n`, each with its check requirement (from 1.0.0.0, ADR-0003). |
+| [Coding core](coding-core.md) | normative | Language-independent rules `C-1`–`C-51` and standing variants `SV-n`, each with its check requirement (from 1.0.0.0, ADR-0003). |
 | [Baseline rules](baseline-rules.md) | normative | `BL-1`–`BL-7`: the v2.2 baseline rules the standards depend on and don't restate: function and file length, one export per file, UI identifiers, exceptions, application versions, authority and mandated bindings (from 1.5.0.0, D-1). |
 | [TypeScript binding](bindings/typescript.md) | normative | TypeScript mechanisms for the coding core (from 1.0.0.0). |
 | [Python binding](bindings/python.md), class `tooling` | normative | `uv`-locked toolchain, gate commands and rule matrix; tested by `tests/python-rules/` (from 1.8.0.0). Class `analysis` stays draft. |
