@@ -1,6 +1,6 @@
 # Baseline Rules
 
-Status: Normative from release 1.5.0.0 (decision D-1, #71). The rules from the v2.2 baseline that the hub standards depend on and do not restate. They were extracted from the history-and-prehistory snapshot (SHA-256 `f5d3916eb687…` in the source manifest); the Unicode-Explorer snapshot has the same text in every section used here. Application paths and examples are left out (ADR-0006). This page is the only normative statement of these rules; the snapshots are history.
+Status: Normative from release 1.5.0.0 (decision D-1, #71). The rules from the v2.2 baseline that the hub standards depend on and do not restate. They were extracted from the v2.2 baseline snapshot with SHA-256 `f5d3916eb687…` in the [source manifest](../docs/history/sources/source-manifest.json); the snapshot with SHA-256 `425e9ca0fd3c…` has the same text in every section used here. Application paths and examples are left out (ADR-0006). This page is the only normative statement of these rules; the snapshots are history.
 
 Each rule names the baseline section it came from, for tracing only. Other pages cite these rules by `BL-n`. Where a core rule and a rule here overlap, the core rule governs; these rules fill in the details it delegates.
 
