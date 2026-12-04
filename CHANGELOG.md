@@ -2,58 +2,60 @@
 
 ## Unreleased
 
-- Proposed for 1.5.0.0 (#83 part, decision D-9): profiles §3.3 reserves a personal-data section for `authenticated` and multi-user profiles (per-user export and deletion, retention, no personal data in logs), to be written before the first `authenticated` pilot.
-
-- Proposed for 1.5.0.0 (#96, decision D-13): profiles §3.1 browser support: the current version of every modern HTML5 browser, obsolete versions unsupported; where a feature cannot work everywhere, the order is Chrome, Safari, Edge, Chromium, Firefox, Opera, with gaps and fallbacks listed in the architecture document.
-
-- Proposed for 1.5.0.0 (#94, decision D-12): profiles §2.5 tiers the hosted operational mandates by exposure. A `public` deployment needs a connection pooler, a KV store for ephemeral state and bot protection; a `gated` one may use Postgres directly and keep ephemeral state there.
-
-- Proposed for 1.5.0.0 (#84, decision D-10): C-19 is split into six separately checkable items, C-19a to C-19f; runner pinning (C-19e) gives reproducibility as its reason. The hub follows it: its CI pins `ubuntu-26.04`, `macos-26` and `windows-2025`.
-
-- Proposed for 1.5.0.0 (#79, decision D-7): query expressions issued by MODEL code are `application` class, so the TP-3 exception path (C-27 with a C-46 equality test) stands; stated in compute TP-3, the coding core language classes and the SQL binding. Database functions, triggers and views stay `schema` class.
-
-- Proposed for 1.5.0.0 (#78, decision D-6): profiles §3.1 states that iOS and Android ship as `native-shell` around the web application (standalone, offline-capable), with Swift and Kotlin as `platform-shell`; a native-UI mobile application needs an ADR. A draft stub binding may be declared before promotion, with its class minimums.
-
-- Proposed for 1.5.0.0 (#82, decision D-8): new rule C-50, hub-prescribed variants are standing declarations in the adoption record (`standingVariants`) with an owner and a yearly review, not exceptions; SV-1 is device-durable forward-only migration (profiles §2.4, SQL binding). C-27 says expiry date in title and body. TS-7 restores the BL-2 shim allowances. The validator checks standing-variant entries.
-
-- Proposed for 1.5.0.0 (#76, decision D-4): type-only exports beside a file's function do not count toward C-6 (BL-2); C-11 counts body lines without blank or comment-only lines (BL-1), and the TypeScript mechanism is `max-lines-per-function` max 22 with blank and comment lines skipped, shown by the `tests/typescript-rules/` fixture. File limits unchanged.
-
-- Proposed for 1.5.0.0 (#77, decision D-5): tests take the class of the code they test; build scripts, generators and checkers are `tooling`; the role-mapping document lists paths per class. The TypeScript binding declares `application` and `tooling`, with a tooling section.
-
-- Proposed for 1.5.0.0 (#86, decision D-11): adoption before code. A record may set `"preCode": true` with `"bindings": []`; the validator rejects it once a source file exists in the application repository.
-
-- Proposed for 1.5.0.0 (#74, decision D-3): `hosted-durable` with `identity = none` is rejected by the validator and profiles §2.5 and §5; a single-owner deployment uses `seeded-owner` behind the access gate.
-
-- Proposed for 1.5.0.0 (#72, decision D-2): adoption schema version 1 is accepted only for pins at or before 1.0.0.0; later pins need schema version 2, so the profile and memory-unsafe checks always run. ADR-0002 stays as written; the cutoff is the release that introduced version 2.
-
-- Proposed for 1.5.0.0 (#71 step 5, decision D-1): the validator fails on a baseline-section citation outside the baseline rules page and history, and on a bare `§n` that is not a heading of the same page. Four bare references fixed (artifact contract, profiles, README, version meaning).
-
-- Proposed for 1.5.0.0 (#71 step 4, decision D-1): README, the standards index, the architecture summary and the exceptions template no longer treat cited baseline sections as binding; the snapshots are history only, and the baseline rules page holds what the standards still use.
-
-- Proposed for 1.5.0.0 (#71 step 3, decision D-1): the coding core, TypeScript and Rust bindings, profiles and version meaning cite baseline rules by `BL-n`; provenance-only baseline citations are removed, and the coding core status line keeps one derivation sentence. C-21 says a size baseline is never raised by an automated bump.
-
-- Proposed for 1.5.0.0 (#71 step 2, decision D-1): new normative page `standards/baseline-rules.md`, rules BL-1 to BL-7, extracted from the v2.2 baseline sections the standards depend on and do not restate. Citations move to it in the next step.
-
-- Proposed for 1.4.2.1 (#71 step 1, council F-2): bare section references to the baseline (C-16 check, profiles migration exception, profiles clock row) name the baseline; C-1 lists PURE-CORE as the core part of PURE with a lower file limit.
-
-- Proposed for 1.4.2.1 (#85, council F-16): templates define `applicationCommit` as the commit the adoption was reviewed against, add a `datastore-ownership.json` template with the companion-page fields, and give the architecture template a datastores and access-classes section.
-
-- Proposed for 1.4.2.1 (#89, council F-20): one example each for KR-4, KR-5 and KR-16: tracker references without links, what counts as navigation, and how Unreleased entries move at a tag.
-
-- Proposed for 1.4.2.1 (#93, council F-24): C-2 states the import direction in "may import" sentences instead of arrows. Meaning unchanged (baseline §1: a layer imports only layers below it).
-
-- Proposed for 1.4.2.1 (#90, council F-21): the durable-state model links the profile vocabulary relatively (profiles §1) instead of a 1.0.1.1 commit, and its open atomic-operation-scope question is tracked in PROJECT-CONTEXT.
-
-- Proposed for 1.4.2.1 (#87, council F-18): governance/adoption.md states that a validator applies its own record rules to every pin; the documented clone checks a record with its pinned release's validator.
-
-- Proposed for 1.4.2.1 (#88, council F-19): governance/adoption.md says to validate from a clone of the tag, and the validator's not-a-checkout error names that remedy.
-
-- Draft release note for 1.5.0.0: [releases/1.5.0.0.md](releases/1.5.0.0.md).
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
+
+## 1.5.0.0 — 2026-12-03
+
+- Release 1.5.0.0, owner-approved 2026-12-03 (PR #147, decisions in #69): baseline rules extracted (BL-1 to BL-7), C-50 standing variants, council decisions D-2 to D-8 and D-10 to D-13, stricter adoption checks, and the 1.4.2.1 copy fixes. See the [release note](releases/1.5.0.0.md).
+
+- (#83 part, decision D-9): profiles §3.3 reserves a personal-data section for `authenticated` and multi-user profiles (per-user export and deletion, retention, no personal data in logs), to be written before the first `authenticated` pilot.
+
+- (#96, decision D-13): profiles §3.1 browser support: the current version of every modern HTML5 browser, obsolete versions unsupported; where a feature cannot work everywhere, the order is Chrome, Safari, Edge, Chromium, Firefox, Opera, with gaps and fallbacks listed in the architecture document.
+
+- (#94, decision D-12): profiles §2.5 tiers the hosted operational mandates by exposure. A `public` deployment needs a connection pooler, a KV store for ephemeral state and bot protection; a `gated` one may use Postgres directly and keep ephemeral state there.
+
+- (#84, decision D-10): C-19 is split into six separately checkable items, C-19a to C-19f; runner pinning (C-19e) gives reproducibility as its reason. The hub follows it: its CI pins `ubuntu-26.04`, `macos-26` and `windows-2025`.
+
+- (#79, decision D-7): query expressions issued by MODEL code are `application` class, so the TP-3 exception path (C-27 with a C-46 equality test) stands; stated in compute TP-3, the coding core language classes and the SQL binding. Database functions, triggers and views stay `schema` class.
+
+- (#78, decision D-6): profiles §3.1 states that iOS and Android ship as `native-shell` around the web application (standalone, offline-capable), with Swift and Kotlin as `platform-shell`; a native-UI mobile application needs an ADR. A draft stub binding may be declared before promotion, with its class minimums.
+
+- (#82, decision D-8): new rule C-50, hub-prescribed variants are standing declarations in the adoption record (`standingVariants`) with an owner and a yearly review, not exceptions; SV-1 is device-durable forward-only migration (profiles §2.4, SQL binding). C-27 says expiry date in title and body. TS-7 restores the BL-2 shim allowances. The validator checks standing-variant entries.
+
+- (#76, decision D-4): type-only exports beside a file's function do not count toward C-6 (BL-2); C-11 counts body lines without blank or comment-only lines (BL-1), and the TypeScript mechanism is `max-lines-per-function` max 22 with blank and comment lines skipped, shown by the `tests/typescript-rules/` fixture. File limits unchanged.
+
+- (#77, decision D-5): tests take the class of the code they test; build scripts, generators and checkers are `tooling`; the role-mapping document lists paths per class. The TypeScript binding declares `application` and `tooling`, with a tooling section.
+
+- (#86, decision D-11): adoption before code. A record may set `"preCode": true` with `"bindings": []`; the validator rejects it once a source file exists in the application repository.
+
+- (#74, decision D-3): `hosted-durable` with `identity = none` is rejected by the validator and profiles §2.5 and §5; a single-owner deployment uses `seeded-owner` behind the access gate.
+
+- (#72, decision D-2): adoption schema version 1 is accepted only for pins at or before 1.0.0.0; later pins need schema version 2, so the profile and memory-unsafe checks always run. ADR-0002 stays as written; the cutoff is the release that introduced version 2.
+
+- (#71 step 5, decision D-1): the validator fails on a baseline-section citation outside the baseline rules page and history, and on a bare `§n` that is not a heading of the same page. Four bare references fixed (artifact contract, profiles, README, version meaning).
+
+- (#71 step 4, decision D-1): README, the standards index, the architecture summary and the exceptions template no longer treat cited baseline sections as binding; the snapshots are history only, and the baseline rules page holds what the standards still use.
+
+- (#71 step 3, decision D-1): the coding core, TypeScript and Rust bindings, profiles and version meaning cite baseline rules by `BL-n`; provenance-only baseline citations are removed, and the coding core status line keeps one derivation sentence. C-21 says a size baseline is never raised by an automated bump.
+
+- (#71 step 2, decision D-1): new normative page `standards/baseline-rules.md`, rules BL-1 to BL-7, extracted from the v2.2 baseline sections the standards depend on and do not restate. Citations move to it in the next step.
+
+- (#71 step 1, council F-2): bare section references to the baseline (C-16 check, profiles migration exception, profiles clock row) name the baseline; C-1 lists PURE-CORE as the core part of PURE with a lower file limit.
+
+- (#85, council F-16): templates define `applicationCommit` as the commit the adoption was reviewed against, add a `datastore-ownership.json` template with the companion-page fields, and give the architecture template a datastores and access-classes section.
+
+- (#89, council F-20): one example each for KR-4, KR-5 and KR-16: tracker references without links, what counts as navigation, and how Unreleased entries move at a tag.
+
+- (#93, council F-24): C-2 states the import direction in "may import" sentences instead of arrows. Meaning unchanged (baseline §1: a layer imports only layers below it).
+
+- (#90, council F-21): the durable-state model links the profile vocabulary relatively (profiles §1) instead of a 1.0.1.1 commit, and its open atomic-operation-scope question is tracked in PROJECT-CONTEXT.
+
+- (#87, council F-18): governance/adoption.md states that a validator applies its own record rules to every pin; the documented clone checks a record with its pinned release's validator.
+
+- (#88, council F-19): governance/adoption.md says to validate from a clone of the tag, and the validator's not-a-checkout error names that remedy.
 
 ## 1.4.2.0 — 2026-12-03
 
