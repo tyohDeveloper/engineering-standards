@@ -1,0 +1,55 @@
+[project]
+name = "fixture-tool"
+version = "0.0.0"
+description = "Hub fixture for the Python tooling binding (tests/python-rules)."
+requires-python = ">=3.13"
+dependencies = ["jsonschema==4.26.0"]
+
+[dependency-groups]
+dev = [
+  "ruff==0.17.6",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pytest-socket==0.8.1",
+  "vulture==2.16",
+  "deptry==0.25.1",
+  "pip-licenses==6.0.1",
+  "types-jsonschema",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "TID", "PL", "C90"]
+ignore = ["S101"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"random".msg = "C-3/C-23: randomness is a parameter; read it only in the entry module"
+"datetime.datetime.now".msg = "C-3/C-23: time is a parameter; read it only in the entry module"
+"time.time".msg = "C-3/C-23: time is a parameter; read it only in the entry module"
+
+[tool.ruff.lint.per-file-ignores]
+"src/fixture_tool/cli.py" = ["TID251"]
+"tests/**" = ["PLR2004"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-nested-blocks = 3
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+addopts = "--disable-socket -W error"
+testpaths = ["tests"]
+
+[tool.vulture]
+paths = ["src", "tests"]
+min_confidence = 60
