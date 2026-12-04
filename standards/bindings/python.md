@@ -16,7 +16,7 @@ Library-specific forms of Python (for example NumPy, pandas, Polars, PyTorch, JA
 - Interpreter pinned in `.python-version`; dependencies locked with `uv` (`uv.lock`, committed). CI installs with `uv sync --locked`, and every check runs as `uv run --locked <tool>`, so a stale lockfile fails the job.
 - Tools are dev-group dependencies pinned exactly (`==`) in `pyproject.toml`: `ruff`, `mypy`, `pytest`, `pytest-socket`, `vulture`, `deptry`, `pip-licenses`. The hub fixture pins the versions it was tested with.
 - Configuration lives in `pyproject.toml`:
-  - `ruff` lint selects at least `E`, `F`, `W`, `I`, `B`, `S`, `TID`, `PL` and `C90`. `flake8-tidy-imports.banned-api` bans `random`, `datetime.datetime.now` and `time.time` outside the entry module (C-3, C-23). `S101` (assert) is ignored, and `PLR2004` is ignored in tests only. Preview rules are not relied on.
+  - `ruff` lint selects at least `E`, `F`, `W`, `I`, `B`, `S`, `TID`, `PL` and `C90`. `flake8-tidy-imports.banned-api` bans, outside the entry module, the [I/O](../coding-core.md#terms) sources that have no other home: `random`, `secrets`, `hashlib`, `hmac`, `uuid.uuid4`, `os.urandom`, `os.environ`, `os.getenv`, `datetime.datetime.now`, `datetime.date.today` and `time.time` (C-3, C-23). `S101` (assert) is ignored, and `PLR2004` is ignored in tests only. Preview rules are not relied on.
   - `mypy` runs with `strict = true`.
   - `pytest` runs with `addopts = "--disable-socket -W error"`: no network in tests (C-23), and warnings are errors (C-19a).
   - `vulture` covers `src` and `tests` at `min_confidence = 60`.
@@ -61,7 +61,7 @@ Modes follow the `tooling` column of the [coding core](../coding-core.md#languag
 |---|---|---|
 | C-1 | advisory | Modules named for their responsibility; the entry module is the only one with effects |
 | C-2 | advisory | The entry module imports the others; the others never import it |
-| C-3 | tool-checked | `ruff` `TID251` bans `random`, `datetime.datetime.now` and `time.time` outside the entry module |
+| C-3 | tool-checked | `ruff` `TID251` bans clock, randomness, cryptography and environment access outside the entry module (list above). Files, network and subprocesses stay in modules named for them (C-4) and are review-checked |
 | C-4 | advisory | Filesystem, network and subprocess access in named modules the entry module calls |
 | C-5 | advisory | Domain calculation that an application needs is ported to an `application` binding (class boundary trigger) |
 | C-6 | advisory | One public function per module where practical |
@@ -92,7 +92,7 @@ Modes follow the `tooling` column of the [coding core](../coding-core.md#languag
 | C-20 | tool-checked | `vulture` (unused code) and `deptry` (unused and undeclared dependencies) |
 | C-21 | not-applicable | Tooling delivers no artifact |
 | C-22 | advisory | Tests through public functions |
-| C-23 | tool-checked | `pytest --disable-socket` (`pytest-socket`) blocks network; `ruff` `TID251` keeps time and randomness in the entry module, so tests inject them |
+| C-23 | tool-checked | `pytest --disable-socket` (`pytest-socket`) blocks network; `ruff` `TID251` keeps time, randomness and cryptography in the entry module, so tests inject them |
 | C-24 | review-checked | Maintained libraries; one-line justification per dependency in `pyproject.toml` comments |
 | C-25 | review-checked | Hub-mandated libraries used where a concern has one |
 | C-26 | tool-checked | `pip-licenses` inventory at build; `--fail-on=GPL` rejects copyleft dependencies without an exception |

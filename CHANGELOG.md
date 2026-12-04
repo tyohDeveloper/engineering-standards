@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.1.0 (#114): the Python binding's `TID251` list also bans `secrets`, `hashlib`, `hmac`, `uuid.uuid4`, `os.urandom`, `os.environ`, `os.getenv` and `datetime.date.today` outside the entry module, with planted cryptography and environment violations in `tests/python-rules/`; the TypeScript and Rust C-3 rows record the I/O they do not yet cover (C-19f).
+
 - Proposed for 1.8.1.0 (#114, option A): the coding core defines I/O once (files, network, datastores, clock, randomness, cryptography, environment, OS calls); C-3 forbids I/O in PURE and DATA, C-4 adds randomness and cryptography to the ports, and C-23 injects every I/O source in tests.
 
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.

@@ -19,7 +19,7 @@ Class: `application`, `platform-shell` (Tauri backend crates follow the platform
 |---|---|---|
 | C-1 | tool-checked | Crate-to-role mapping in the role-mapping document; module header comment for role |
 | C-2 | enforced-by-language | Crate dependency graph; `pure` crates have no `std::fs`, `std::net`, `std::time` usage (clippy `disallowed_methods`) |
-| C-3 | tool-checked | clippy `disallowed_types` / `disallowed_methods` for `SystemTime`, `Instant`, `rand::thread_rng`, env, fs, net in `pure` crates; `#![forbid(unsafe_code)]` |
+| C-3 | tool-checked | clippy `disallowed_types` / `disallowed_methods` for `SystemTime`, `Instant`, `rand::thread_rng`, env, fs, net in `pure` crates; `#![forbid(unsafe_code)]`. Hashing and other cryptography crates (core [I/O](../coding-core.md#terms) list) are not yet in the disallowed lists (C-19f) and are review-checked |
 | C-4 | enforced-by-language | Traits in a `ports` module; implementations in `platform` crates; generics or `dyn` injection |
 | C-5 | review-checked | |
 | C-6 | tool-checked | One `pub` item per module in `pure` crates, checked by a small script until a clippy lint exists |
