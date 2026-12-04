@@ -32,6 +32,13 @@ ignore = ["S101"]
 "random".msg = "C-3/C-23: randomness is a parameter; read it only in the entry module"
 "datetime.datetime.now".msg = "C-3/C-23: time is a parameter; read it only in the entry module"
 "time.time".msg = "C-3/C-23: time is a parameter; read it only in the entry module"
+"datetime.date.today".msg = "C-3/C-23: time is a parameter; read it only in the entry module"
+"secrets".msg = "C-3: keys, nonces and random bytes are I/O; generate them in the entry module"
+"hashlib.file_digest".msg = "C-3: this hash reads its own input; read in an I/O module and hash the bytes"
+"uuid.uuid4".msg = "C-3: identifiers from randomness are I/O; generate them in the entry module"
+"os.urandom".msg = "C-3: random bytes are I/O; read them only in the entry module"
+"os.environ".msg = "C-3: the environment is I/O; read it only in the entry module"
+"os.getenv".msg = "C-3: the environment is I/O; read it only in the entry module"
 
 [tool.ruff.lint.per-file-ignores]
 "src/fixture_tool/cli.py" = ["TID251"]
