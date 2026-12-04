@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.1 (#89, council F-20): one example each for KR-4, KR-5 and KR-16: tracker references without links, what counts as navigation, and how Unreleased entries move at a tag.
+
 - Proposed for 1.4.2.1 (#93, council F-24): C-2 states the import direction in "may import" sentences instead of arrows. Meaning unchanged (baseline §1: a layer imports only layers below it).
 
 - Proposed for 1.4.2.1 (#90, council F-21): the durable-state model links the profile vocabulary relatively (profiles §1) instead of a 1.0.1.1 commit, and its open atomic-operation-scope question is tracked in PROJECT-CONTEXT.

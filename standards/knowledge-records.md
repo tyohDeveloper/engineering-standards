@@ -26,9 +26,11 @@ Check: review-checked.
 ## B. Semantic references
 
 **KR-4 Cross-record references use semantic names, not locations.** A reference names the item by its stable identifier, such as `R-13`, `ADR-0007`, or `C-5`. Tracker items use the tracker's own reference form: on GitHub, `#43` within a repository and `owner/repo#43` across repositories (issues and pull requests share one number space). Where a tracker has no such form, use `issue-43` and `pr-43`, with the repository name first across repositories (`engineering-standards issue-43`). A whole page may be named by its title. References do not use hyperlinks, file paths, section or subsection titles, or section numbers (`§3.6`), which change when documents are reorganized.
+Example: a record writes "decided in #59" or "see R-13", not a Markdown link to the issue's URL or to a heading. On GitHub, `#59` renders as a link by itself; that rendering is the tracker's, not a hyperlink in the content.
 Check: tool-checkable lint that reports internal hyperlinks outside navigation; review for section-title and section-number references.
 
 **KR-5 Hyperlinks are for navigation and external sources only.** Navigation lists (a README's documentation list, an index page, a wiki home page, page footers) and citations of external sources may use hyperlinks. Content does not.
+Example: a README's list of documents links each page, and a requirement citing a published standard links it. A decision entry in a changelog is content: it names its issue as `#59`, with no link.
 Check: same lint as KR-4.
 
 **KR-6 Identifiers are stable.** An identifier is never reused or renumbered. A retired item keeps its identifier and says what replaced it.
@@ -83,4 +85,5 @@ Check: review-checked; tool-checkable where the tracker exposes dependencies and
 ## F. Decision changelogs
 
 **KR-16 A changelog may record decisions, one entry each, from the start.** From release 1.4.1.0 (#59). A repository may keep a changelog of decisions before its first tagged release, and should where decisions are made before a release. It is the same changelog file, with an Unreleased section; the first release adds its version heading. A decision entry names the decision and its issue (KR-4) and names where the current statement lives (KR-2), without restating it (KR-1). Each decision has its own entry, even when one issue settles several. An entry carries a date. Where order within a day matters it also carries a time with a numeric UTC offset, for example `2026-12-03 15:24 -06:00`, not a zone name. The date and time are when the decision was recorded in its home (the commit that recorded it), not when its issue closed. Entries that describe a release's changes are not decision entries; they describe what changed.
+Example: before the first tag the changelog has only `## Unreleased`, holding entries such as `- 2026-12-03 15:24 -06:00: session idle limit is 24 hours (#12); current statement: R-7.` At each tag, the entries the release includes move under its version heading, and entries for work outside it stay under Unreleased.
 Check: review-checked.
