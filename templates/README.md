@@ -8,6 +8,7 @@ These are starting documents, not automatically adopted instructions.
 - [Application agent guidance](AGENTS.application.md): cross-agent contract.
 - [Exceptions](EXCEPTIONS.md): policy deviations separate from standing mandates.
 - [Bindings manifest](architecture-bindings.json): `.architecture-bindings.json` for C-25 (profiles §3.6).
+- [Datastore ownership](datastore-ownership.json): `datastore-ownership.json`, the owner, writers and readers of each store (profiles §3.6).
 - [ADR](ADR.md): decision, alternatives rejected, consequences.
 - [Decision question](DECISION-QUESTION.md): issue template with answer and priority options (KR-14).
 - [Release meaning](RELEASE.md): version scope and adoption effects.

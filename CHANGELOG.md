@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.4.2.1 (#85, council F-16): templates define `applicationCommit` as the commit the adoption was reviewed against, add a `datastore-ownership.json` template with the companion-page fields, and give the architecture template a datastores and access-classes section.
+
 - Proposed for 1.4.2.1 (#89, council F-20): one example each for KR-4, KR-5 and KR-16: tracker references without links, what counts as navigation, and how Unreleased entries move at a tag.
 
 - Proposed for 1.4.2.1 (#93, council F-24): C-2 states the import direction in "may import" sentences instead of arrows. Meaning unchanged (baseline §1: a layer imports only layers below it).

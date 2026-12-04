@@ -12,6 +12,10 @@ Map VIEW, CONTROLLER, STATE, PURE, PURE-CORE, DATA, and any applicable PLATFORM-
 
 Describe dependency direction, data flow, effect sequencing, state ownership, persistent write/migration authority, and cross-service contracts.
 
+## Datastores and access classes
+
+List each durable datastore with its access class (durable datastore classification) and the contracts that class calls for: the access-grant and release contract, the atomic operation scope, and consistency or conflict-resolution contracts. Name each store's owner and writers as recorded in `datastore-ownership.json`, or state that there is no durable datastore.
+
 ## Contracts
 
 Document build artifacts, data/schema validation, localization, security boundaries, mandated binding authority, and target-specific profiles where applicable.

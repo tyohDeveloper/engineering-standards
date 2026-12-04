@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "description": "datastore-ownership.json (profiles §3.6): the owner and writers of each store, required when profile.store is not none. A MODEL role mapping is legal only when this application is the declared sole writer; a second writer makes the store REMOTE.",
+  "datastores": [
+    {
+      "id": "<datastore identifier>",
+      "schemaOwner": "<repository or service that owns the schema>",
+      "writers": [
+        "<each declared writer>"
+      ],
+      "readers": [
+        "<each declared reader>"
+      ],
+      "contractVersion": "<schema or contract version>"
+    }
+  ]
+}

@@ -11,7 +11,7 @@
   "roleMappingDocument": "docs/ARCHITECTURE.md",
   "standardsDocument": "docs/CODING-STANDARDS.md",
   "exceptionsDocument": "<docs/EXCEPTIONS.md, or the application's exceptions file>",
-  "applicationCommit": "<40-character SHA of the application adoption commit>",
+  "applicationCommit": "<40-character SHA of the application commit the adoption was reviewed against: the parent of the commit that adds this record>",
   "applicationPullRequest": "<URL of the application adoption PR>",
   "profile": {
     "state": "<none | session | browser-local | device-durable | hosted-durable>",
