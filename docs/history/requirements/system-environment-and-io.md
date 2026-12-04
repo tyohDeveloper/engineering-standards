@@ -82,3 +82,5 @@ Owner decisions on the §2 gaps, planned in #208 for 1.8.6.0. The §2 table stay
 
 - 1.4, auditing and logging (#116): the hosting environment's facilities; otherwise a well-regarded library recorded in `.architecture-bindings.json`; a home-grown mechanism needs a C-27 exception. LM-14, PD-4, PD-5 and the `hosted-durable` logging rule keep the content. Profiles §3.6.
 - 1.5, access order and provided APIs (#117): the `Store` adapter uses the first available of provided subroutine calls, RPCs, stored procedures, an SQL interface library, raw SQL; a provided API is a recorded port substitution with its contract schema (C-30). Profiles §3.6.
+- 1.5, datastore order and mandated stores (#118): PostgreSQL, other SQL, non-SQL; a mandated store is a BL-7 mandated binding with `provided` targets, not a C-27 exception; a non-relational case needs an application ADR. Profiles §3.2, §3.6.
+- 1.3, backend OS and environment mandates (#121): Linux preferred for `backend-service`; components the environment provides or requires are BL-7 mandated bindings with `provided` targets, the same shape as #118. Profiles §3.1.

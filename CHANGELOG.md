@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Proposed for 1.8.6.0 (#121): profiles §3.1 prefers Linux for `backend-service`, and adds environment-mandated components for every packaging value. The hosting environment or an external standard may provide or require the OS, a datastore, a service or an application. Each is recorded as a BL-7 mandated binding with `provided` targets, overriding a stated preference without a C-27 exception.
+
+- Proposed for 1.8.6.0 (#118): profiles §3.2 states the datastore order (PostgreSQL, other SQL, non-SQL). A store the environment or an external standard mandates is a BL-7 mandated binding, not a C-27 exception. A non-relational case needs an ADR in the application. In `.architecture-bindings.json`, an environment-provided component gives `provided` in place of the import fields. The C-25 check skips it, and review confirms it; the template gains an example.
+
 - Proposed for 1.8.6.0 (#117): profiles §3.6 adds Store access. The `Store` adapter uses the first available method: provided subroutine calls, RPCs, stored procedures, an SQL interface library, raw SQL. A datastore behind a provided API is a recorded port substitution whose contract schema is the boundary's schema source (C-30); §3.2 applies only to stores the application owns; C-51 applies.
 
 - Proposed for 1.8.6.0 (#116): profiles §3.6 adds Auditing and logging. They use the hosting environment's facilities; where it supplies none, a well-regarded library recorded in `.architecture-bindings.json`; a home-grown mechanism needs a C-27 exception. LM-14, PD-4, PD-5 and the `hosted-durable` structured-logs rule still say what is logged.
