@@ -1,6 +1,6 @@
 # System Environment, I/O and Data Access Requirements
 
-Status: Working requirements (topic file). Not normative. Owner: David Hoyt. Opened 2026-12-03 from the owner's notes. Changes to standards text go through issues and releases, forward only; this file records the intent and the gaps.
+Status: Working requirements (topic file). Not normative. Owner: David Hoyt. Opened 2026-12-03 from the owner's notes; clarified the same day (§3). Changes to standards text go through issues and releases, forward only; this file records the intent and the gaps.
 
 ## 1. Owner requirements
 
@@ -24,21 +24,22 @@ Status: Working requirements (topic file). Not normative. Owner: David Hoyt. Ope
 
 ### 1.4 Authentication, authorization and auditing
 
-- Authentication is supplied by the hosting environment.
-- Authorization of external resources, including I/O, is based on the provided environment.
+- The hosting environment usually supplies authentication and authorization, including authorization of external resources and I/O.
+- Where it doesn't, well-regarded libraries are used. Better Auth, CASL, casbin and argon2 are non-normative examples.
 - Home-grown authorization is strongly discouraged, and so are home-grown access auditing and logging.
 
 ### 1.5 Datastores and access
 
-- Preferred backend database: PostgreSQL. Other SQL databases may be mandated externally.
+- Datastores, in order of preference: PostgreSQL; other SQL databases; non-SQL sources (other databases, file systems). Non-Postgres databases and datastores may be mandated externally.
+- Some cases are not suited to a relational or object/relational database. They are evaluated as they come up.
 - Preferred TypeScript database library: Drizzle, until there is a compelling reason to change.
 - Access, in likely order: externally provided subroutine calls, RPCs, stored procedures, SQL interface libraries, raw SQL.
-- Non-SQL sources may be used too: other databases and file systems. The actual datastore is likely hidden behind a provided API.
+- The actual datastore is likely hidden behind a provided API.
 - Where specific internal subsets or records are linked, use unique symbols: unique semantic symbols or UUIDs.
 
 ### 1.6 Files and formats
 
-- Data formats, in order of preference: JSON, XML, CSV, XLSX. Relational and extended/object databases are used alongside them.
+- File-oriented data formats, in order of preference: JSON, XML, CSV, XLSX. JSON is the preferred one. Relational and extended/object databases are used alongside them.
 - HTML5 is the expected browser file format.
 - Configuration files: JSON, strongly encouraged. JSON Schemas: strongly encouraged.
 
@@ -55,12 +56,19 @@ Each gap is a question for an issue, not a change made here.
 |---|---|---|
 | 1.2: random, time and crypto are I/O | TypeScript C-3 and C-23 restrict them as ambient globals in PURE and DATA | Terms differ; the restriction itself matches. Decide whether the core names one I/O category. |
 | 1.2: asynchronous data I/O | No general rule; `Jobs` covers long runs | No rule. |
-| 1.4: authentication from the environment; home-grown authorization discouraged | Profiles §3.6 `Identity` names Better Auth, CASL or casbin, and argon2 as hub defaults for `authenticated` | The defaults imply the application authenticates and authorizes itself. Decide whether the environment's mechanism is the default and the libraries are only a fallback. |
+| 1.4: environment-supplied authentication and authorization first; otherwise well-regarded libraries, with Better Auth, CASL, casbin and argon2 as non-normative examples | Profiles §3.6 `Identity` and its bindings paragraph call those libraries hub defaults | Decided by §3: the environment's mechanism comes first, and the libraries become non-normative examples. Needs a standards change. |
 | 1.4: home-grown auditing and logging discouraged | LM-12 and LM-14 require usage and prompt logging | Decide whether the environment's logging meets them. |
 | 1.5: access order, hidden datastores behind an API | `Store` port: Postgres dialect, PGlite subset | No access order; the provided-API case is not named. |
-| 1.5: other SQL databases mandated externally | Postgres only | No allowance for a mandated non-Postgres database. |
+| 1.5: datastore order; non-Postgres stores may be mandated; non-relational cases evaluated as they come up | Postgres only | No preference order, no allowance for a mandated non-Postgres store, and no process for non-relational cases. |
 | 1.5: unique semantic symbols or UUIDs for links | UUID v7 identifiers as a hub default; KR references by semantic name | Mostly covered; the semantic-symbol option for data records is not stated. |
 | 1.6: JSON, XML, CSV, XLSX order; JSON configuration and schemas | PT-2 JSON Schema; C-14 data files | No format preference order; JSON configuration not stated as the default. |
 | 1.3: Linux preferred for backends | ADR-0005 packaging names Windows, macOS and Linux | No backend preference stated. |
 | 1.7: helper tools in the application's language or Python | Python is a `tooling` class binding | Mostly covered. |
 | 1.5: Drizzle until a compelling reason | PR #104 moves Drizzle to the TypeScript binding as its Store library | Matches. |
+
+## 3. Clarifications (2026-12-03)
+
+- The hosting environment often or usually supplies authentication and authorization. Where it doesn't, well-regarded libraries are used. Better Auth, CASL, casbin and argon2 are non-normative examples, not hub defaults.
+- JSON is the preferred file-oriented data format. The format list (JSON, XML, CSV, XLSX) is in order of preference.
+- The datastore list is in order of preference, PostgreSQL first. Non-Postgres databases and datastores may be mandated.
+- Some cases are not suited to object/relational databases. They are evaluated as they come up.
