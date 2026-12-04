@@ -1,0 +1,27 @@
+// Reference C-3 configuration for the TypeScript binding, scoped to PURE and DATA paths (1.8.7.0, #221 G-1).
+// It merges every C-3 list into one entry per rule, because ESLint keeps only the last entry for a rule name:
+// ambient globals, the environment (`process`), Node I/O modules, cryptography (1.8.4.0) and memoizers (1.8.5.0).
+import { c3PurityRestrictedImports, c3PurityRules } from "./c3-purity-config.mjs";
+
+const message = "C-3: PURE and DATA perform no I/O; reach the environment, files, network, processes and the OS through a port";
+
+export const c3Globals = ["Date", "fetch", "localStorage", "crypto", "performance", "process"];
+// Node built-in modules that perform I/O. node:path, node:url, node:buffer and similar value modules stay allowed.
+export const c3NodeModules = ["fs", "fs/promises", "net", "http", "https", "http2", "dgram", "dns", "dns/promises",
+  "tls", "child_process", "os", "readline", "cluster", "worker_threads", "process", "sqlite"];
+
+export const c3RestrictedImports = {
+  paths: [
+    ...c3PurityRestrictedImports.paths,
+    ...c3NodeModules.flatMap((name) => [`node:${name}`, name]).map((name) => ({ name, message, allowTypeImports: true })),
+  ],
+  patterns: c3PurityRestrictedImports.patterns,
+};
+
+export const c3Rules = {
+  "no-restricted-globals": ["error", ...c3Globals],
+  "no-restricted-properties": ["error", { object: "Math", property: "random" },
+    ...["globalThis", "window", "self"].flatMap((object) => c3Globals.map((property) => ({ object, property })))],
+  "no-param-reassign": c3PurityRules["no-param-reassign"],
+  "@typescript-eslint/no-restricted-imports": ["error", c3RestrictedImports],
+};

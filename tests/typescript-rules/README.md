@@ -46,3 +46,11 @@ C-3 pure-function cases (from 1.8.5.0, #203). The rules come from `c3-purity-con
 | `c3-purity-current` | `param-property.ts`, `param-element.ts`, `param-delete.ts`, `param-reassign.ts` (`no-param-reassign` with `props: true`); `memoize-lodash.ts`, `memoize-path.ts`, `memoize-one.ts`, `crypto-still-flagged.ts` (restricted imports) | `local-mutation.ts` (changes a value it created), `readonly-read.ts`, `lodash-other.ts`, `declared-pure.ts` (`// pure:` marker); `param-push.ts`, a known gap: changes made through a method call stay review-checked |
 | `c3-purity-control-pre-1.8.5.0`: cryptography rule only | `crypto-still-flagged.ts` | Everything else |
 | `c3-purity-merged-crypto`: the merged rule on `fixtures/c3-crypto/` | The same nine fixtures as `c3-crypto-current` | The same five |
+
+C-3 environment and Node I/O cases (from 1.8.7.0, #221 G-1). `c3-config.mjs` is the full C-3 reference configuration. It merges the ambient globals (now with `process`), the Node I/O modules, the cryptography imports and the pure-function rules into one entry per rule.
+
+| Case | Flagged | Not flagged |
+|---|---|---|
+| `c3-node-current` | `env.ts`, `argv.ts` (`no-restricted-globals`); `global-process.ts` (`no-restricted-properties`); `fs-promises.ts`, `os-unprefixed.ts`, `net.ts`, `child-process.ts`, `process-module.ts` (restricted imports) | `type-only.ts`, `path.ts` (`node:path`), `env-parameter.ts` (value passed in) |
+| `c3-node-control-pre-1.8.7.0`: the 1.8.6.0 rules | Nothing | Everything |
+| `c3-merged-purity`, `c3-merged-crypto`: the merged config on `fixtures/c3-purity/` and `fixtures/c3-crypto/` | The same fixtures as `c3-purity-current` and `c3-crypto-current`, by the same rules | The same |

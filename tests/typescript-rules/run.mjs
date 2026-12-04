@@ -1,4 +1,4 @@
-// TypeScript binding rule check (C-3, C-3 cryptography, C-3 pure functions, C-11, C-51). Run after `npm ci` in this directory; ESLINT_PATH overrides the ESLint used for the C-3 and C-11 cases.
+// TypeScript binding rule check (C-3, C-3 cryptography, C-3 pure functions, C-3 environment and Node I/O, C-11, C-51). Run after `npm ci` in this directory; ESLINT_PATH overrides the ESLint used for the C-3 and C-11 cases.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -164,4 +164,42 @@ for (const [name, { rules, flagged }] of Object.entries({
     console.log(`${ok ? "ok  " : "FAIL"} c3-purity-merged-crypto ${file}: ${result.errorCount ? "flagged" : "not flagged"}`);
   }
 }
+// C-3 environment and Node I/O cases (1.8.7.0, #221 G-1), with the merged c3-config.mjs. Each flagged fixture
+// names its rule. The merged config must also give the same results on the cryptography and pure-function fixtures.
+const { c3Rules } = await import("./c3-config.mjs");
+const nodeFlagged = {
+  "env.ts": "no-restricted-globals", "argv.ts": "no-restricted-globals",
+  "global-process.ts": "no-restricted-properties", "fs-promises.ts": imports, "os-unprefixed.ts": imports,
+  "net.ts": imports, "child-process.ts": imports, "process-module.ts": imports,
+};
+const c3Run = async (dir, rules, check) => {
+  const eslint = new ESLint({
+    cwd: here,
+    overrideConfigFile: true,
+    overrideConfig: [{
+      files: [`fixtures/${dir}/*.ts`],
+      languageOptions: { parser: tseslint.parser },
+      plugins: { "@typescript-eslint": tseslint.plugin },
+      rules,
+    }],
+  });
+  for (const result of await eslint.lintFiles([`fixtures/${dir}/*.ts`])) check(path.basename(result.filePath), result);
+};
+const report = (name, file, ok, detail) => {
+  if (!ok) failed += 1;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name} ${file}: ${detail}`);
+};
+const byRule = (name, flagged) => (file, result) => {
+  const ruleIds = [...new Set(result.messages.map((m) => m.ruleId))];
+  const expected = flagged[file];
+  report(name, file, expected ? ruleIds.length === 1 && ruleIds[0] === expected : ruleIds.length === 0,
+    ruleIds.length ? ruleIds.join(", ") : "not flagged");
+};
+await c3Run("c3-node", c3Rules, byRule("c3-node-current", nodeFlagged));
+// Control: the 1.8.6.0 rules (cryptography and pure functions) flag none of these.
+await c3Run("c3-node", c3PurityRules, byRule("c3-node-control-pre-1.8.7.0", {}));
+await c3Run("c3-purity", c3Rules, byRule("c3-merged-purity", purityFlagged));
+await c3Run("c3-crypto", c3Rules, (file, result) =>
+  report("c3-merged-crypto", file, (result.errorCount > 0) === cryptoFlagged.includes(file),
+    result.errorCount ? "flagged" : "not flagged"));
 process.exit(failed ? 1 : 0);
