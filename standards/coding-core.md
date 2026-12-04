@@ -218,5 +218,11 @@ Rule sets outside this document apply by class as follows. Each set's own text g
 
 PT-2 and PT-3 apply to both sides of every cross-binding contract (C-30), whatever the class.
 
+Code inside an application's repository takes a class by what it does, not by where it lives (D-5):
+
+- Test code takes the class of the code it tests: tests of `application` code are `application`, and tests of a build script are `tooling`.
+- Build scripts, release scripts, code generators, and custom lint or architecture checkers are `tooling`, whatever language they are written in.
+- The role-mapping document lists the paths of each class, for example `src/**` as `application` and `scripts/**` and `tools/**` as `tooling`.
+
 
 Each binding file declares its class and lists every `C-n` with one of: `enforced-by-language`, `tool-checked <tool>`, `review-checked`, `advisory`, `not-applicable <reason>`.

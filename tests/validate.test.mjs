@@ -704,3 +704,12 @@ test("pre-code adoption with bindings fails", (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /preCode requires "bindings": \[\]/);
 });
+
+test("typescript tooling binding passes", (t) => {
+  const directory = fixture(t);
+  fs.writeFileSync(path.join(directory, "app/example.json"), adoptionV2({
+    bindings: [{ language: "typescript", class: "application" }, { language: "typescript", class: "tooling" }],
+  }));
+  const result = run(directory);
+  assert.equal(result.status, 0, result.stderr);
+});
