@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Draft release note for 1.8.3.0: [releases/1.8.3.0.md](releases/1.8.3.0.md).
+
 - Proposed for 1.8.3.0 (#114 follow-up, owner correction of 2026-12-04): encryption, decryption, signing and verification are I/O, not pure; only hashes with an accumulator, and HMAC, are pure. The core I/O list and C-4 add cryptography other than hashing; the Python binding's `TID251` list bans the `cryptography` and `nacl` packages, with a planted `c3-encryption` violation; the TypeScript and Rust C-19f gaps name cipher and signing functions.
 
 - Proposed for 1.8.3.0 (#188, L-6): `tests/typescript-rules/` gains the C-51 reference configuration (`c51-config.mjs`), sixteen TypeScript fixtures and three cases (rules on, per-port override, rule off), a pinned lockfile, and a `typescript-rules` CI job; the C-3 and C-11 cases now run in CI too.
