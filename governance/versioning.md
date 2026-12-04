@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.8.3.0`: TypeScript C-51 tool-checked, with profile defaults, three override levels and a `typescript-rules` CI job (#188); encryption, decryption, signing and verification are I/O, and only hashes with an accumulator are pure. Third-component change. |
 | Hub policy | `1.8.2.0`: core rule C-51, data I/O asynchronous where the platform offers it, with binding modes and an architecture-template slot (#115). Third-component change. |
 | Hub policy | `1.8.1.0`: one I/O definition in the coding core (hashing over bytes passed in is pure; randomness, keys, nonces and stored-secret reads are I/O), referred to by C-3, C-4 and C-23 and followed by the Python binding (#114). Third-component change. |
 | Hub policy | `1.8.0.0`: Python binding class `tooling` and SQL binding class `schema` promoted to normative, with rule matrices, gate commands and hub fixtures (`tests/python-rules/`, `tests/sql-rules/`) in CI; binding promotion opened by the owner and tested on hub fixtures, not applications (#63). Second-component change. |
