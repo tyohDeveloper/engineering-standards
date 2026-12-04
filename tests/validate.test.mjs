@@ -38,8 +38,8 @@ test("unchanged scaffold passes", () => {
 
 test("modified historical snapshot fails", (t) => {
   const directory = fixture(t);
-  fs.appendFileSync(path.join(directory,
-    "docs/history/sources/source-snapshots/history-and-prehistory/CODING-STANDARDS.md"), "\nchanged\n");
+  const manifest = JSON.parse(fs.readFileSync(path.join(directory, "docs/history/sources/source-manifest.json"), "utf8"));
+  fs.appendFileSync(path.join(directory, manifest.files[0].path), "\nchanged\n");
   const result = run(directory);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Snapshot hash changed/);

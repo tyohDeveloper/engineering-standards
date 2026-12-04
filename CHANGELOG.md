@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.7.0.0 (#156, P-4): `standards/baseline-rules.md` identifies its source snapshots by SHA-256 in the source manifest, not by application repository name; the snapshot test reads its path from the manifest. Snapshot directories keep their names in `docs/history/`.
+
 - Proposed for 1.7.0.0 (#156, P-3): the changelog sections for 0.1.0.0 to 1.2.2.0 move unchanged to `docs/history/changelog-before-1.3.0.0.md`, with link targets updated; `CHANGELOG.md` points to them.
 
 - Proposed for 1.7.0.0 (#156, P-1): `releases/approved.json` moves to `governance/approved-releases.json`; `releases/` holds only non-normative release notes (`releases/README.md`). Links to the list are updated; no note's text changes.
