@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.6.0.0 (#83): the validator requires a record with `identity = authenticated` or `"personalData": true` to name PD-2 to PD-5 in `checks[]`, and rejects `personalData: false` under `authenticated`.
+
 - Proposed for 1.6.0.0 (#83): profiles §3.3, LM-10, LM-14 and NN-6 refer to the personal-data rules; the architecture template has a Personal data section.
 
 - Proposed for 1.6.0.0 (#83, decision D-9): new normative page `standards/personal-data.md`, rules PD-1 to PD-5 (inventory, export, deletion, retention, logs) for `authenticated` applications and any that hold other people's personal data.

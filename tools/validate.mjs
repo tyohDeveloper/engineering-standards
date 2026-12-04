@@ -288,6 +288,15 @@ function validateProfile(record, file) {
   validateLocalization(profile.localization, file);
   validateMemoryUnsafe(record.memoryUnsafe, file);
   validateStandingVariants(record, file);
+  // Personal data (PD-1 to PD-5, D-9): in scope for identity authenticated or a declared personalData flag.
+  expect([undefined, true, false].includes(record.personalData), `personalData, when present, must be true or false: ${file}`);
+  expect(!(profile.identity === "authenticated" && record.personalData === false),
+    `identity "authenticated" holds personal data; personalData cannot be false: ${file}`);
+  if (profile.identity === "authenticated" || record.personalData === true) {
+    const named = new Set((record.checks ?? []).flatMap((check) => String(check?.requirement ?? "").match(/\bPD-\d+\b/g) ?? []));
+    const missing = ["PD-2", "PD-3", "PD-4", "PD-5"].filter((id) => !named.has(id));
+    expect(missing.length === 0, `personal data in scope: checks[] must name ${missing.join(", ")}: ${file}`);
+  }
   expect(Array.isArray(profile.ports), `Missing profile.ports: ${file}`);
   for (const port of profile.ports ?? []) {
     expect(port && knownPorts.includes(port.name), `Invalid port name "${port?.name}": ${file}`);
