@@ -1,0 +1,10 @@
+{
+  "name": "sql-rules-fixture",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.4"
+  }
+}

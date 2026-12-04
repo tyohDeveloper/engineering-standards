@@ -1,0 +1,11 @@
+[sqlfluff]
+dialect = postgres
+rules = core
+# RF06 and LT01 conflict with the quoting and spacing Drizzle Kit generates.
+exclude_rules = RF06, LT01
+
+[sqlfluff:indentation]
+indent_unit = tab
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
