@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.3.0 (#264, U-1): the TypeScript C-3 rules flag a call of a `.memoize` member in PURE and DATA (`no-restricted-syntax` in `c3-config.mjs`), which reaches lodash `memoize` through a default import. A namespace import was already flagged by `no-restricted-imports`. Three fixtures and a control in `fixtures/c3-memoize-member/`; 229 checks. The binding's review list drops `_.memoize` on a default import.
+
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
 ## 1.9.2.0 — 2026-12-04
