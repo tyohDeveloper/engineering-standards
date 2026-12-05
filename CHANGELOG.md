@@ -2,17 +2,19 @@
 
 ## Unreleased
 
-- Proposed for 1.8.8.0: draft [release note](releases/1.8.8.0.md).
-
-- Proposed for 1.8.8.0 (#91, K-7 in #231): the Swift binding's Purpose line names "platform media and account frameworks" instead of MusicKit. The profiles §6 source link stays.
-
-- Proposed for 1.8.8.0 (#229, J-2): the comments on `tests/typescript-rules/fixtures/c3-purity/local-mutation.ts` and `readonly-read.ts`, and the docstring of the Python fixture's `scale_factors`, no longer present them as pure. Each returns a newly allocated value, a sign of impurity that no lint rule checks. Lint results are unchanged.
-
-- Proposed for 1.8.8.0 (#229, J-1 and J-3): the coding core restates the Pure function term around developer responsibility. Identical result for identical inputs; the developer decides, and a wrong claim is a bug; checks stay cheap. It adds one list of signs of impurity: external mutable data, changed inputs, I/O (transitive), no return value, stateful inputs, overridable calls, deliberate throws, allocation including a newly allocated return value, and internal state (memoization). It also lists what is not a sign: scalars including strings and immutable bytes, how the runtime returns a value, stack overflow, and mostly division by zero. Read-only inputs are acceptable; scalars only is a habit; the `pure:` marker overrides a sign. The 1.8.5.0 sentence keeping pure a function that changes a value it created is replaced. The owner's words are recorded in the requirements log §5.
-
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
+
+## 1.8.8.0 — 2026-12-04
+
+- Release 1.8.8.0, owner-approved 2026-12-04 (PRs #232–#235; decisions in #229 and #231): the coding core restates the Pure function term around developer responsibility, with one list of the signs of impurity (including allocation of a returned value and deliberate throws) and what is not a sign; the `pure:` marker overrides a sign; checks stay cheap. The Swift binding's Purpose names platform frameworks generically (#91). See the [release note](releases/1.8.8.0.md).
+
+- (#91, K-7 in #231): the Swift binding's Purpose line names "platform media and account frameworks" instead of MusicKit. The profiles §6 source link stays.
+
+- (#229, J-2): the comments on `tests/typescript-rules/fixtures/c3-purity/local-mutation.ts` and `readonly-read.ts`, and the docstring of the Python fixture's `scale_factors`, no longer present them as pure. Each returns a newly allocated value, a sign of impurity that no lint rule checks. Lint results are unchanged.
+
+- (#229, J-1 and J-3): the coding core restates the Pure function term around developer responsibility. Identical result for identical inputs; the developer decides, and a wrong claim is a bug; checks stay cheap. It adds one list of signs of impurity: external mutable data, changed inputs, I/O (transitive), no return value, stateful inputs, overridable calls, deliberate throws, allocation including a newly allocated return value, and internal state (memoization). It also lists what is not a sign: scalars including strings and immutable bytes, how the runtime returns a value, stack overflow, and mostly division by zero. Read-only inputs are acceptable; scalars only is a habit; the `pure:` marker overrides a sign. The 1.8.5.0 sentence keeping pure a function that changes a value it created is replaced. The owner's words are recorded in the requirements log §5.
 
 ## 1.8.7.0 — 2026-12-04
 
