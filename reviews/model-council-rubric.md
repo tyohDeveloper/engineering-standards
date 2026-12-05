@@ -1,6 +1,6 @@
 # Engineering Standards Model Council Rubric
 
-Status: non-normative guidance for council runs, proposed for 1.9.1.0 (#65; #248, P-5). Version 1.0: draft 0.1 (prepared November 7, 2026) revised with the 1.4.1.0 council's findings RB-1 to RB-5.
+Status: non-normative guidance for council runs, from 1.9.1.0 (#65; #248, P-5). Version 1.0: draft 0.1 (prepared November 7, 2026) revised with the 1.4.1.0 council's findings RB-1 to RB-5.
 
 Approval: the owner adopts the rubric as guidance for model council reviews of the standards. It is not policy: it carries no rule IDs, is not enforced, does not replace the existing review procedures, does not authorize a council run, and does not change any application adoption. Each run still needs its own owner request.
 

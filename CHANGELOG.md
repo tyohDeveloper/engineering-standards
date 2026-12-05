@@ -2,17 +2,19 @@
 
 ## Unreleased
 
-- Proposed for 1.9.1.0: draft [release note](releases/1.9.1.0.md).
-
-- Proposed for 1.9.1.0 (#248, P-5): the [model council rubric](reviews/model-council-rubric.md) is revised with the 1.4.1.0 council's RB-1 to RB-5 and adopted as non-normative guidance for council runs. It was renamed from `model-council-rubric.proposal.md`. Changes: one severity scale with a mapping (RB-1); a short-form record and routine-review path, with ratings citing findings rather than counts (RB-2); no pinned commit (RB-3); a packet intake step that verifies each exemplar's adoption state from its record (RB-4); memory-unsafe or native target and pre-code adoption scenarios (RB-5). No policy, enforcement or adoption change. #65 is answered at release.
-
-- Proposed for 1.9.1.0 (#248, P-3, P-4): `tools/kr/labels.mjs --input tracker.json [--since date] [--decision-label decision] [--level-prefix "priority: "]` reports open decision issues without exactly one KR-12 level label. It exits 1 on findings. Two tests. The Checks paragraph in [knowledge records](standards/knowledge-records.md) names all three checkers and the export helper. The hub adds no CI job for them (P-4). Closes the tooling part of #64.
-
-- Proposed for 1.9.1.0 (#248, P-2): `tools/kr/cycles.mjs --input tracker.json [--since date]` reports KR-8/KR-9 dependency cycles among open items' "blocked by" links when a cycle contains an item created on or after `--since`. It exits 1 on findings. Three tests.
-
-- Proposed for 1.9.1.0 (#248, P-1): the knowledge-record tracker checkers read a tracker-neutral JSON file (`tools/kr/tracker.schema.json`, with the loader `tools/kr/tracker.mjs`). `tools/kr/export-github.mjs` writes it for a GitHub repository with `gh api graphql` (`labels`, `blockedBy`). Only the helper needs credentials. Three tests on a recorded page.
-
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
+
+## 1.9.1.0 — 2026-12-04
+
+- Release 1.9.1.0, owner-approved 2026-12-04 (PRs #249–#253; plan #248): the hub ships the KR-8/KR-9 dependency cycle check and the KR-12 one-level-label check, which read a tracker-neutral JSON file written by a GitHub export helper; the model council rubric is revised with RB-1 to RB-5 and adopted as non-normative guidance for council runs. See the [release note](releases/1.9.1.0.md).
+
+- (#248, P-5): the [model council rubric](reviews/model-council-rubric.md) is revised with the 1.4.1.0 council's RB-1 to RB-5 and adopted as non-normative guidance for council runs. It was renamed from `model-council-rubric.proposal.md`. Changes: one severity scale with a mapping (RB-1); a short-form record and routine-review path, with ratings citing findings rather than counts (RB-2); no pinned commit (RB-3); a packet intake step that verifies each exemplar's adoption state from its record (RB-4); memory-unsafe or native target and pre-code adoption scenarios (RB-5). No policy, enforcement or adoption change. #65 is answered at release.
+
+- (#248, P-3, P-4): `tools/kr/labels.mjs --input tracker.json [--since date] [--decision-label decision] [--level-prefix "priority: "]` reports open decision issues without exactly one KR-12 level label. It exits 1 on findings. Two tests. The Checks paragraph in [knowledge records](standards/knowledge-records.md) names all three checkers and the export helper. The hub adds no CI job for them (P-4). Closes the tooling part of #64.
+
+- (#248, P-2): `tools/kr/cycles.mjs --input tracker.json [--since date]` reports KR-8/KR-9 dependency cycles among open items' "blocked by" links when a cycle contains an item created on or after `--since`. It exits 1 on findings. Three tests.
+
+- (#248, P-1): the knowledge-record tracker checkers read a tracker-neutral JSON file (`tools/kr/tracker.schema.json`, with the loader `tools/kr/tracker.mjs`). `tools/kr/export-github.mjs` writes it for a GitHub repository with `gh api graphql` (`labels`, `blockedBy`). Only the helper needs credentials. Three tests on a recorded page.
 
 ## 1.9.0.0 — 2026-12-04
 
