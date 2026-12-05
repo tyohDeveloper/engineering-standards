@@ -12,6 +12,7 @@ This is a governance/documentation repository, not an application.
 - Checkpoint major plans before implementation, use terse/decomposed commits, and document rejected alternatives in ADRs.
 - Any new normative standard needs owner approval, a source-authority decision, an enforcement mapping, and a defined adoption process.
 - Do not convert standing mandated-binding reviews into expiring exceptions.
+- Relative links between standards pages are allowed. The hub's own text is exempt from KR-5 ([knowledge records](standards/knowledge-records.md)), so do not run `tools/kr/links.mjs` as a gate on the hub.
 - Run `npm run validate` before committing. State what it actually checks; do not call it an application-compliance audit.
 - Perplexity Project copies are snapshots. Update their source-commit record when refreshing them.
 
