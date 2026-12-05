@@ -57,7 +57,15 @@ def check_push(project: Path) -> bool:
     return PUSH_CLEAN in result.stdout + result.stderr
 
 
-CHECKS = {"lint": check_lint, "generate": check_generate, "replay": replay, "push": check_push}
+def check_previous(project: Path) -> bool:
+    """C-19 on a previous-release snapshot (#264, U-2): migrate to it, seed rows, then apply the rest."""
+    shutil.rmtree(project / "scratch-db", ignore_errors=True)
+    command = ["node", "replay.mjs", "./scratch-db", "--previous", "previous-release.json"]
+    return run(project, command).returncode == 0
+
+
+CHECKS = {"lint": check_lint, "generate": check_generate, "replay": replay, "push": check_push,
+          "previous": check_previous}
 
 
 def copy_fixture(destination: Path, modules: Path) -> Path:
@@ -83,9 +91,14 @@ def check_violation(workspace: Path, modules: Path, violation: Path) -> list[str
         if source.is_file() and relative.name != "expect.json":
             (project / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, project / relative)
+    # `passes` names checks the violation must still pass, showing that only the named check can catch it.
+    missed = [name for name in expect.get("passes", []) if not CHECKS[name](project)]
+    if missed:
+        return [f"{violation.name}: expected to pass {', '.join(missed)}"]
     if CHECKS[expect["check"]](project):
         return [f"{violation.name}: {expect['rule']} not caught by {expect['check']}"]
-    print(f"ok {violation.name}: {expect['rule']} caught by {expect['check']}")
+    passes = f" (passes {', '.join(expect['passes'])})" if expect.get("passes") else ""
+    print(f"ok {violation.name}: {expect['rule']} caught by {expect['check']}{passes}")
     return []
 
 
