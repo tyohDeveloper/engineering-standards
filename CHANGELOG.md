@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.0.0: draft [release note](releases/1.9.0.0.md).
+
 - Proposed for 1.9.0.0 (#239, M-4): the knowledge-records page states that the hub's own standards, governance pages and templates are exempt from KR-5, because their relative links are navigation for readers. The KR rules apply to adopting repositories. AGENTS.md follows.
 
 - Proposed for 1.9.0.0 (#239, M-3; #64): the hub provides the knowledge-record internal-hyperlink lint, `tools/kr/links.mjs` (KR-4, KR-5). It checks only Markdown lines added since `--base` and reports content links inside the repository; navigation lists and table rows, external citations, images and code are exempt. Five tests run in `npm test` (117). The KR Checks paragraph says it exists; the KR-8 and KR-12 checks follow later.
