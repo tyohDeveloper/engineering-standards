@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.9.1.0`: the KR-8/KR-9 cycle check (`tools/kr/cycles.mjs`) and the KR-12 one-level-label check (`tools/kr/labels.mjs`), reading a tracker-neutral JSON file written by `tools/kr/export-github.mjs`; the model council rubric revised (RB-1 to RB-5) and adopted as non-normative guidance (#248). Third-component change. |
 | Hub policy | `1.9.0.0`: the hub ships its first tool beyond the validator, `tools/kr/links.mjs` (KR-4, KR-5); `sync-ports.json` as the one synchronous-port list; TypeScript explicit-allocation lint; hub text exempt from KR-5 (#239). Second-component change. |
 | Hub policy | `1.8.8.0`: the Pure function term restated around developer responsibility, with the signs of impurity (#229); Swift Purpose wording (#91). Third-component change. |
 | Hub policy | `1.8.7.0`: review-checked gaps become tool-checked (#221): TypeScript C-3 `process` and Node I/O modules (`c3-config.mjs`), TypeScript C-51 `require()`, literal dynamic imports and synchronous XHR, Python `functools` memoizers; BL-7 build check covers imported libraries. Third-component change. |
