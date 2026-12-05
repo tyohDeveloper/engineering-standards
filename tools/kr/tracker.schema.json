@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tools/kr/tracker.schema.json",
+  "title": "Tracker data for the knowledge-record checkers (KR-8, KR-12)",
+  "type": "object",
+  "required": ["schemaVersion", "issues"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["number", "state", "createdAt", "labels", "blockedBy"],
+        "additionalProperties": false,
+        "properties": {
+          "number": { "type": "integer" },
+          "state": { "enum": ["OPEN", "CLOSED"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "labels": { "type": "array", "items": { "type": "string" } },
+          "blockedBy": { "type": "array", "items": { "type": "integer" } }
+        }
+      }
+    }
+  }
+}

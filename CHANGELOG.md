@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.1.0 (#248, P-1): the knowledge-record tracker checkers read a tracker-neutral JSON file (`tools/kr/tracker.schema.json`, with the loader `tools/kr/tracker.mjs`). `tools/kr/export-github.mjs` writes it for a GitHub repository with `gh api graphql` (`labels`, `blockedBy`). Only the helper needs credentials. Three tests on a recorded page.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
