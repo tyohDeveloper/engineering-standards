@@ -31,6 +31,7 @@ Class: `application`, `tooling`. Applicability follows the [coding core](../codi
 | C-8 | tool-checked | `readonly` on exported state types; mutation only through STATE functions; `no-param-reassign` |
 | C-9 | tool-checked | `readonly` types, `as const`, `prefer-readonly-parameter-types` where practical; persistent structures not required |
 | C-10 | tool-checked | Tests named `scope-*` must exist for every user-owned entity; checked in CI against the test runner's listing (`vitest list`), not by searching source |
+| C-52 | review-checked | Proposed for 1.9.4.0 (#268). Review finds each cache and its recorded measurement: in the C-27 exception in PURE and DATA, in the architecture document elsewhere. In PURE and DATA the C-3 lints flag library memoizers (the memoizer imports and the `.memoize` member); hand-written caches (a `Map` or object keyed by arguments) are found in review. |
 | C-11 | tool-checked | `max-lines-per-function` with `max: 22`, `skipBlankLines: true`, `skipComments: true` on exported functions: ESLint counts the signature and closing brace, so 22 is BL-1's 20 body lines for a one-line signature, and a longer signature counts against the limit. `max-params: 4`. Fixture in `tests/typescript-rules/` |
 | C-12 | tool-checked | `max-lines` per role via ESLint overrides: PURE-CORE 100, PURE 150, STATE 150, CONTROLLER 150, PLATFORM-PURE 100, PLATFORM-AMBIENT/MODEL/REMOTE 150, VIEW 250 with an 80-line markup cap (core page, 2026-10-27); generated data exempt |
 | C-13 | tool-checked | `max-depth: 3`, `complexity: 10` |
@@ -105,7 +106,7 @@ From 1.8.5.0. This maps TypeScript types to the core's [pure function](../coding
   - `ReadonlyMap` and `ReadonlySet`.
   - The function must not change any of these, for example by casting away `readonly`.
 - **Declaration marker:** a line comment `// pure: <reason>` directly above the function or method declaration, for example `// pure: reads only the readonly fields of Point`. A declaration without a reason is not valid.
-- **Memoization:** a memoizing function in PURE or DATA needs a C-27 exception. This covers a cache in a closure or module, or a helper such as lodash `memoize`.
+- **Memoization:** a memoizing function in PURE or DATA needs a C-27 exception. This covers a cache in a closure or module, or a helper such as lodash `memoize`. Proposed for 1.9.4.0 (#268), the exception also records the measured benefit that C-52 requires, and a cache elsewhere records it in the architecture document.
 - **Checks:** `tests/typescript-rules/c3-purity-config.mjs` sets these.
   - `no-param-reassign` with `props: true` flags assigning to a parameter, or to a property or element reachable from it, and `delete` on it.
   - `@typescript-eslint/no-restricted-imports` bans `lodash.memoize`, `memoize-one`, `fast-memoize`, `moize`, `micro-memoize`, `memoizee`, `memoize`, `p-memoize`, `lodash/memoize` and `lodash-es/memoize`, and the `memoize` export of `lodash` and `lodash-es`.
