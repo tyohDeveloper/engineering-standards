@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.1.0 (#248, P-3, P-4): `tools/kr/labels.mjs --input tracker.json [--since date] [--decision-label decision] [--level-prefix "priority: "]` reports open decision issues without exactly one KR-12 level label. It exits 1 on findings. Two tests. The Checks paragraph in [knowledge records](standards/knowledge-records.md) names all three checkers and the export helper. The hub adds no CI job for them (P-4). Closes the tooling part of #64.
+
 - Proposed for 1.9.1.0 (#248, P-2): `tools/kr/cycles.mjs --input tracker.json [--since date]` reports KR-8/KR-9 dependency cycles among open items' "blocked by" links when a cycle contains an item created on or after `--since`. It exits 1 on findings. Three tests.
 
 - Proposed for 1.9.1.0 (#248, P-1): the knowledge-record tracker checkers read a tracker-neutral JSON file (`tools/kr/tracker.schema.json`, with the loader `tools/kr/tracker.mjs`). `tools/kr/export-github.mjs` writes it for a GitHub repository with `gh api graphql` (`labels`, `blockedBy`). Only the helper needs credentials. Three tests on a recorded page.

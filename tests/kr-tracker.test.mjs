@@ -69,3 +69,35 @@ test("KR-8: command line names the rules and exits 1 on a cycle", (t) => {
   fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, issues: [issue(1, [2]), issue(2, [])] }));
   assert.equal(spawnSync(process.execPath, [tool, "--input", file], { encoding: "utf8" }).status, 0);
 });
+
+import { labelFindings } from "../tools/kr/labels.mjs";
+
+test("KR-12: each open decision issue has exactly one level label", () => {
+  const issues = [
+    issue(1, [], { labels: ["decision", "priority: high"] }), // one level
+    issue(2, [], { labels: ["decision"] }), // none
+    issue(3, [], { labels: ["decision", "priority: high", "priority: low"] }), // two
+    issue(4, [], { labels: ["enhancement"] }), // not a decision issue
+    issue(5, [], { labels: ["decision"], state: "CLOSED" }), // closed
+    issue(6, [], { labels: ["decision"], createdAt: "2026-11-01T00:00:00Z" }), // before --since
+  ];
+  assert.deepEqual(labelFindings(issues, { since: "2026-12-01" }), [
+    { number: 2, levels: [] },
+    { number: 3, levels: ["priority: high", "priority: low"] },
+  ]);
+  assert.deepEqual(labelFindings(issues, { decisionLabel: "question" }), []);
+  assert.deepEqual(labelFindings([issue(7, [], { labels: ["decision", "P1"] })], { levelPrefix: "P" }), []);
+});
+
+test("KR-12: command line names the rule and exits 1 on a finding", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kr-labels-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "tracker.json");
+  const tool = path.join(here, "../tools/kr/labels.mjs");
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, issues: [issue(1, [], { labels: ["decision"] })] }));
+  const run = spawnSync(process.execPath, [tool, "--input", file], { encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /^KR-12 #1: open decision issue has no level label;/m);
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, issues: [issue(1, [], { labels: ["decision", "priority: low"] })] }));
+  assert.equal(spawnSync(process.execPath, [tool, "--input", file], { encoding: "utf8" }).status, 0);
+});
