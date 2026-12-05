@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.0.0 (#239, M-3; #64): the hub provides the knowledge-record internal-hyperlink lint, `tools/kr/links.mjs` (KR-4, KR-5). It checks only Markdown lines added since `--base` and reports content links inside the repository; navigation lists and table rows, external citations, images and code are exempt. Five tests run in `npm test` (117). The KR Checks paragraph says it exists; the KR-8 and KR-12 checks follow later.
+
 - Proposed for 1.9.0.0 (#239, M-2): the TypeScript C-3 rules flag explicit allocation, `no-restricted-syntax` on `NewExpression` in PURE and DATA (`c3-config.mjs`). A kept `new` disables the rule on that line with a `pure: <reason>` reason. Literals and `map` results stay unchecked, and C-51 selectors merge into the same entry. Six fixtures and a control. The Rust draft binding proposes `Box::new` and `Vec::with_capacity` in clippy `disallowed-methods`. Python has no rule.
 
 - Proposed for 1.9.0.0 (#239, M-1): synchronous data I/O ports are listed in the application's `sync-ports.json` (new template), each with its port, files and reason. The architecture document names the file instead of repeating it, and the binding's lint configuration builds its per-port overrides from it, so they cannot diverge. C-51, the TypeScript C-51 section and the architecture template follow. The TypeScript fixture builds `c51-port-ignored` from a sample file.
