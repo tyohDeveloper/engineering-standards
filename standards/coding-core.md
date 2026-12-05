@@ -34,7 +34,7 @@ Signs of impurity. A function that shows any of these is not pure, unless its de
 - **Overridable calls:** it calls a function that might be overridden, such as a method a subclass can override, or a module or global binding that can be reassigned.
 - **Deliberate throws:** it uses an explicit `throw` or `raise`. A pure function that can fail returns a typed result instead (C-17).
 - **Allocation:** it allocates memory, which includes returning a newly allocated value, such as a new record, object, array or map, an object literal, `new`, `malloc`, or the result of `map` or a copy.
-- **Internal state:** it keeps state between calls. Memoization, as Clojure's `memoize` does it, is internal state. A cache can be unobservable in a functional language with immutable values, but that guarantee does not carry over to other languages. In every language, a memoizing function in PURE or DATA needs a C-27 exception.
+- **Internal state:** it keeps state between calls. Memoization, as Clojure's `memoize` does it, is internal state. A cache can be unobservable in a functional language with immutable values, but that guarantee does not carry over to other languages. In every language, a memoizing function in PURE or DATA needs a C-27 exception. Proposed for 1.9.4.0 (#268), any cache also needs the measured benefit that C-52 requires.
 
 Not signs of impurity:
 
@@ -85,6 +85,9 @@ Check: enforced-by-language or tool-checked.
 
 **C-10 Scoping is a domain invariant.** Filters that restrict data to a user, library or session live in STATE or PURE and are unit-tested there. Storage-layer security is additional, never the sole mechanism.
 Check: tool-checked by the presence of named tests; review.
+
+**C-52 Memoization needs measured benefit.** Proposed for 1.9.4.0 (#268). Memoization and hand-written caches of computed results are rarely used. Caching overhead (building keys, lookup, memory, invalidation) is frequently more expensive than repeating the call ("premature optimization is the root of all evil"; Knuth, 1974). Recomputing is the default, as C-7 already says for derived state. A cache is added only where a measurement shows it is faster for the application's real inputs. The measurement is recorded with the workload or inputs, the time with and without the cache, the tool and the date. In PURE and DATA a cache is also internal state (Pure function, Internal state sign), and the measurement goes in its C-27 exception. Elsewhere it goes in the architecture document. A cache whose measurement no longer holds is removed.
+Check: review-checked for the recorded measurement. In PURE and DATA the binding's memoizer lints (C-3) find library memoizers; hand-written caches are found in review.
 
 ## C. Granularity
 
@@ -253,7 +256,7 @@ Bindings declare a class (ADR-0003 §0): `application`, `platform-shell`, `tooli
 | Rule group | application | platform-shell | tooling | analysis | schema |
 |---|---|---|---|---|---|
 | A Structure and roles (C-1–C-6, C-51) | mandatory | C-2, C-3 mandatory; roles limited to PLATFORM-AMBIENT and entry; others advisory | advisory | not applicable | not applicable (C-5: no domain calculation in database functions) |
-| B State (C-7–C-10) | mandatory | C-8, C-9 mandatory; C-10 where data is scoped | advisory | not applicable | not applicable (scoping belongs to the application layer; hosted-only RLS is a profile rule, not a schema obligation) |
+| B State (C-7–C-10, C-52) | mandatory | C-8, C-9, C-52 mandatory; C-10 where data is scoped | advisory; C-52 mandatory where the tool's run time matters | not applicable | not applicable (scoping belongs to the application layer; hosted-only RLS is a profile rule, not a schema obligation) |
 | C Granularity (C-11–C-13) | mandatory | advisory | advisory | advisory | advisory (one migration per change) |
 | D Data (C-14–C-17, C-45–C-49) | mandatory | C-15, C-16, C-17 mandatory | mandatory | C-14, C-16, C-49 mandatory; C-17 as exit codes | mandatory; C-17 as transactional migrations; C-45–C-48 where seed data applies |
 | E Identifiers (C-18) | mandatory where a VIEW exists | mandatory where a VIEW exists | not applicable | not applicable | not applicable |
