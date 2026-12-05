@@ -87,3 +87,25 @@ Owner decisions on the §2 gaps, planned in #208 for 1.8.6.0. The §2 table stay
 - 1.6, formats and JSON configuration (#119): C-14 defaults data and configuration files to JSON with a JSON Schema; XML, CSV and XLSX, in that order, when JSON does not fit or a consumer requires them, with the reason in the architecture document. PT-2 unchanged.
 - 1.5, unique symbols for links (#120): C-16 lets a link use a UUID or a unique semantic symbol declared unique in its schema, never a position, index or display text; generated identifiers stay UUIDs. Profiles §3.8 follows.
 - 1.7, build and helper tool languages (#122): new C-19g. Standard CI tools for setup and compilation; helper tools in the application's binding language or Python (`tooling`); shell as invocation glue only. Third component, not fourth, because it is a new obligation.
+
+## 5. Pure functions (2026-12-04, #229)
+
+The owner's requirement and answers, in the owner's words. #229 records the readings.
+
+> The determination if a function is pure or not is left to the developer. The developer should be familiar with and know what it means to be a pure function.
+>
+> A pure function will return the identical result for identical inputs.
+>
+> By in large there will be no automated checks to determine if a function is pure or not. As with anything, developers can write bugs and misidentifying a function as pure is one of those bugs.
+>
+> There are obvious signs that a function is impure. Anything with that uses external mutable data is impure. Anything that modifies data passed to it is impure. All I/O should be considered impure. Any function that does not have a return value is impure. Things like iterators as a parameter are impure. Any function that uses a function that might be overridden is impure. Functions that throw exceptions are impure.
+>
+> It is the responsibility of the developer to understand the concept and to use it correctly.
+
+- Exceptions: "I think stack overflows can be ignored as a criteria. Divide by zero mostly can be ignored."
+- Allocation: "Running out of memory generally means you are allocating memory. That's inherently non-functional. Stack overflows are in a different category."
+- Inputs: "Readonly arrays, maps, and the like are fine. Declaring the function doesn't update the parameter does not make it pure. In only promises it does not change the data structure itself. The rule is, the function will return the identical result for the identical inputs. If the input changes outside of the function, that's a problem for the consumer of the pure function. One can easily say that's not the same input. To be safe, pure functions should accept only scalars. That's just a habit when using non-functional languages. It's not the only way to write pure functions."
+- Declarations and checks: "The programmer can declare it as a pure function and be wrong. That's no different than any other bug." "Cheap lint checks are okay."
+- Returned values: "Use returning a "newly allocated value" is non-functional. Returning a scalar true or 3 is the same value. What the underlying language does to return the value is out of scope of the rule." "Creating lint rules that take a minute for each method is a bad idea."
+- Strings: strings and immutable byte sequences count as scalars (answer (a) to Q6 in #229).
+

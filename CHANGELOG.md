@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.8.0 (#229, J-1 and J-3): the coding core restates the Pure function term around developer responsibility. Identical result for identical inputs; the developer decides, and a wrong claim is a bug; checks stay cheap. It adds one list of signs of impurity: external mutable data, changed inputs, I/O (transitive), no return value, stateful inputs, overridable calls, deliberate throws, allocation including a newly allocated return value, and internal state (memoization). It also lists what is not a sign: scalars including strings and immutable bytes, how the runtime returns a value, stack overflow, and mostly division by zero. Read-only inputs are acceptable; scalars only is a habit; the `pure:` marker overrides a sign. The 1.8.5.0 sentence keeping pure a function that changes a value it created is replaced. The owner's words are recorded in the requirements log §5.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
