@@ -30,3 +30,42 @@ test("forward only by creation date", () => {
   assert.equal(isNew(issue, "2026-12-01"), true);
   assert.equal(isNew(issue, "2026-12-02"), false);
 });
+
+import { findCycles, newCycles } from "../tools/kr/cycles.mjs";
+import { spawnSync } from "node:child_process";
+import os from "node:os";
+
+const issue = (number, blockedBy, { state = "OPEN", createdAt = "2026-12-01T00:00:00Z", labels = [] } = {}) =>
+  ({ number, state, createdAt, labels, blockedBy });
+
+test("KR-8: cycles in the open items' blocked-by graph", () => {
+  const issues = [
+    issue(1, [2]), issue(2, [3]), issue(3, [1]), // cycle 1-2-3
+    issue(4, [5]), issue(5, []), // chain, no cycle
+    issue(6, [6]), // self-loop
+    issue(7, [8]), issue(8, [7], { state: "CLOSED" }), // a closed item breaks the cycle
+  ];
+  assert.deepEqual(findCycles(issues), [[1, 2, 3], [6]]);
+});
+
+test("KR-8: forward only, a cycle is reported when it holds a new item", () => {
+  const issues = [
+    issue(1, [2], { createdAt: "2026-11-01T00:00:00Z" }), issue(2, [1], { createdAt: "2026-11-02T00:00:00Z" }),
+    issue(3, [4], { createdAt: "2026-11-01T00:00:00Z" }), issue(4, [3], { createdAt: "2026-12-03T00:00:00Z" }),
+  ];
+  assert.deepEqual(newCycles(issues, "2026-12-01"), [[3, 4]]);
+  assert.deepEqual(newCycles(issues, ""), [[1, 2], [3, 4]]);
+});
+
+test("KR-8: command line names the rules and exits 1 on a cycle", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kr-cycles-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "tracker.json");
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, issues: [issue(1, [2]), issue(2, [1])] }));
+  const tool = path.join(here, "../tools/kr/cycles.mjs");
+  const run = spawnSync(process.execPath, [tool, "--input", file], { encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /^KR-8\/KR-9 dependency cycle among #1, #2:/m);
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, issues: [issue(1, [2]), issue(2, [])] }));
+  assert.equal(spawnSync(process.execPath, [tool, "--input", file], { encoding: "utf8" }).status, 0);
+});
