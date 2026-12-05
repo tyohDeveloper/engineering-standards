@@ -1,6 +1,7 @@
-"""PURE: scale every factor in a table. No clock, randomness or I/O (C-3).
+"""PURE role: scale every factor in a table. No clock, randomness or I/O (C-3).
 
-The table is a Mapping, so mypy rejects changes made through it (C-3, pure function).
+The table is a Mapping, so mypy rejects changes made through it. scale_factors returns a
+newly allocated dict, a sign of impurity from 1.8.8.0; no lint rule checks allocation.
 """
 
 from collections.abc import Mapping

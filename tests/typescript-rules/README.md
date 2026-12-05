@@ -43,7 +43,7 @@ C-3 pure-function cases (from 1.8.5.0, #203). The rules come from `c3-purity-con
 
 | Case | Flagged | Not flagged |
 |---|---|---|
-| `c3-purity-current` | `param-property.ts`, `param-element.ts`, `param-delete.ts`, `param-reassign.ts` (`no-param-reassign` with `props: true`); `memoize-lodash.ts`, `memoize-path.ts`, `memoize-one.ts`, `crypto-still-flagged.ts` (restricted imports) | `local-mutation.ts` (changes a value it created), `readonly-read.ts`, `lodash-other.ts`, `declared-pure.ts` (`// pure:` marker); `param-push.ts`, a known gap: changes made through a method call stay review-checked |
+| `c3-purity-current` | `param-property.ts`, `param-element.ts`, `param-delete.ts`, `param-reassign.ts` (`no-param-reassign` with `props: true`); `memoize-lodash.ts`, `memoize-path.ts`, `memoize-one.ts`, `crypto-still-flagged.ts` (restricted imports) | `local-mutation.ts`, `readonly-read.ts` (not flagged; from 1.8.8.0 both return a newly allocated value, a sign of impurity that no lint rule checks), `lodash-other.ts`, `declared-pure.ts` (`// pure:` marker); `param-push.ts`, a known gap: changes made through a method call stay review-checked |
 | `c3-purity-control-pre-1.8.5.0`: cryptography rule only | `crypto-still-flagged.ts` | Everything else |
 | `c3-purity-merged-crypto`: the merged rule on `fixtures/c3-crypto/` | The same nine fixtures as `c3-crypto-current` | The same five |
 
