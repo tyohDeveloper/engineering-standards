@@ -1,16 +1,16 @@
 # Engineering Standards Model Council Rubric
 
-Status: proposed review protocol, not adopted policy. Version: draft 0.1. Prepared November 7, 2026.
+Status: non-normative guidance for council runs, proposed for 1.9.1.0 (#65; #248, P-5). Version 1.0: draft 0.1 (prepared November 7, 2026) revised with the 1.4.1.0 council's findings RB-1 to RB-5.
 
-Approval: pending owner review. Inclusion in this repository does not make the rubric normative, replace existing review procedures, authorize a council run, or change any application adoption. Adoption of this protocol requires a separate explicit owner decision.
+Approval: the owner adopts the rubric as guidance for model council reviews of the standards. It is not policy: it carries no rule IDs, is not enforced, does not replace the existing review procedures, does not authorize a council run, and does not change any application adoption. Each run still needs its own owner request.
 
 ## Purpose and boundaries
 
 Evaluate whether the engineering standards are coherent, justified, usable by independent implementers, enforceable where claimed, and proportionate to the applications they govern. The council should produce a defensible issue register and an owner decision brief, not a popularity vote or an expanded wish list.
 
-The existing compliance-review procedure requires exact source versions, evidence, enforcement coverage, untested requirements, and a distinction between hub validation and application compliance ([repository procedure at the inspected commit](https://github.com/tyohDeveloper/engineering-standards/blob/f1d5437f32bf77e40accb38273edf6bbdc26be4b/reviews/standards-compliance-review.md)). This rubric proposes a separate review of the standards themselves; it does not replace that application-review procedure.
+The existing compliance-review procedure requires exact source versions, evidence, enforcement coverage, untested requirements, and a distinction between hub validation and application compliance ([standards compliance review](standards-compliance-review.md)). This rubric proposes a separate review of the standards themselves; it does not replace that application-review procedure.
 
-The lifecycle directory identifies itself as draft and non-normative, outside tagged policy releases ([lifecycle status at the inspected commit](https://github.com/tyohDeveloper/engineering-standards/blob/f1d5437f32bf77e40accb38273edf6bbdc26be4b/lifecycle/README.md)). Evaluate it as a proposal in a separate track, never as an obligation that an application has already violated.
+The lifecycle directory identifies itself as draft and non-normative, outside tagged policy releases ([lifecycle README](../lifecycle/README.md)). Evaluate it as a proposal in a separate track, never as an obligation that an application has already violated.
 
 - **Policy track:** Assess the selected released or proposed standards package for design quality and readiness for its declared scope.
 - **Application-evidence track:** Use explicitly selected application commits to test practicality and checker claims. Samples are evidence, not certification of all applications.
@@ -30,13 +30,13 @@ Freeze this contract before the first reviewer starts. Missing material must rem
 | Draft boundary | Lifecycle and other proposals explicitly marked non-normative |
 | Intended users | Solo owner, coding agents, human reviewers, and future maintainers, as applicable |
 | Intended applications | Supported delivery profiles, language classes, domains, and intentionally unsupported combinations |
-| Evidence samples | Exact application commits and adoption records, or an explicit “no application samples supplied” |
+| Evidence samples | Exact application commits and adoption records, or an explicit “no application samples supplied”; each sample's adoption state as verified at intake |
 | Tool access | Which reviewers may inspect files, execute checkers, and use disposable copies |
 | Execution limits | Same evidence access and comparable response budget; declared model, version, effort setting, and date |
 | Non-goals | No application certification, implementation, new organizational process, or universal language coverage unless explicitly requested |
 | Decision owner | Human responsible for accepting tradeoffs and authorizing changes |
 
-Repository orientation for this draft used commit `f1d5437f32bf77e40accb38273edf6bbdc26be4b`. This is an inspection reference, not an assertion that every file at that commit is released policy; the actual council must separately resolve the selected release and its authoritative content.
+The rubric pins no commit. The packet states the baseline as `standards-<version>` at `<full-commit-sha>`, and every evidence link in a report cites that commit or another commit the packet names.
 
 If authority is disputed, reviewers may continue a clearly labeled conditional design review. They must not present that review as an authoritative compliance judgment.
 
@@ -72,6 +72,8 @@ Use anchored ordinal ratings for each criterion. Do not calculate a total, weigh
 | 0: Blocking defect | The criterion fails in a way that prevents safe or coherent use in the declared scope | A reproducible contradiction or credible high-consequence failure path |
 | NA: Not applicable | Outside the declared scope | Scope-based justification; not merely missing evidence |
 | NE: Not evaluated | Relevant but evidence, access, or review time was insufficient | What is missing and the next check needed |
+
+A rating cites the findings and challenge results behind it. It is a judgment of the criterion, not a count: it is not derived from the number of findings, and a rating is not a severity. One major finding can justify a 1; several minor findings may still allow a 2.
 
 Confidence is separate from rating: high, medium, or low, with a short explanation. A low-confidence suspected blocker is an investigation requirement, not an automatically confirmed defect or something to discard.
 
@@ -110,6 +112,8 @@ Use real declared profiles where available. An unsupported combination is not a 
 | Exception and stale pin | Add an inline suppression, an overdue exception, and an application pinned to an older release. | Each receives the right treatment; latest policy is not silently imposed, and a stale pin is not automatically a violation. |
 | Competing rules | Try a maintained library that satisfies a binding but appears to breach size or licensing requirements; try a large pure function whose decomposition worsens clarity. | The decision path, precedence, or explicit owner decision is clear; reviewers do not invent an exemption. |
 | Business change | Add a process that modifies existing behavior and produces a new acceptance condition. | Draft lifecycle artifacts show impact, requirement/test links, ownership, handoff, and return-to-business evidence without being represented as adopted policy. |
+| Memory-unsafe or native target | Apply the standards to an application with a first-party C or C++ component or an unsafe region in a memory-safe language, including one shipped as a native binary. | The memory-unsafe rule set and its bindings apply where declared; the adoption record lists every component; checks that the hub cannot run are marked application-owned, not passed. |
+| Pre-code adoption | Adopt the standards in a repository that holds only records and documentation, then add the first source file. | The pre-code record is valid until code exists; which rules apply before code is clear; the first code commit declares bindings and removes the flag. |
 | Interrupted change | Fail a migration, cancel a job, interrupt a session, or lose connectivity according to the declared profile. | Recovery behavior and limits of guarantees are explicit, testable, and assigned to a responsible layer. |
 
 For each scenario record: scope/profile, governing clauses, steps, expected decision, observed result, assumptions, evidence, and linked findings. Mark outcomes demonstrated, tabletop-supported, failed, blocked, or not applicable.
@@ -118,7 +122,7 @@ Tabletop reasoning is not executed evidence. Any mutation tests must run in disp
 
 ## Finding standard
 
-Every substantive finding uses this record. Missing evidence makes it a question or investigation item, not a confirmed violation.
+Critical and major findings use the full record below. Minor findings and suggestions may use the short form (see Short-form record). Missing evidence makes a finding a question or investigation item, not a confirmed violation.
 
 ```text
 Finding ID:
@@ -143,6 +147,17 @@ Adoption/migration impact:
 Owner decision required:
 ```
 
+### Severity scale
+
+This is the only severity scale. Briefs, registers and synthesis use these four names. Reports that use another scale map to it as shown, and the synthesis records the mapping.
+
+| Severity | Other names it replaces |
+|---|---|
+| critical | blocker |
+| major | major, high |
+| minor | minor, medium, low |
+| suggestion | note, nit, preference |
+
 - **Critical:** Credible data loss, cross-user access, secret exposure, irreversible unauthorized action, or unusable authority/approval control within the declared scope. The consequence, not dramatic wording, determines severity.
 - **Major:** A material contradiction, systematic loophole, unenforceable mandatory claim, or recurring burden that obstructs correct implementation.
 - **Minor:** A localized defect with a clear interpretation or bounded workaround that does not alter essential behavior or authority.
@@ -150,13 +165,30 @@ Owner decision required:
 
 Severity and confidence are independent. A disputed high-consequence failure remains prominent until investigated or explicitly excluded by a justified scope decision.
 
+### Short-form record
+
+For a minor finding or suggestion, or a routine review where no finding is above minor, record:
+
+```text
+Finding ID / Criterion IDs / Title
+Severity and status
+Evidence: commit, file, rule ID, short exact quote
+Correction:
+```
+
+A short-form finding that turns out to be major or critical during cross-examination is rewritten in full before adjudication.
+
+A routine review, such as checking one release's diff against an earlier council's accepted findings, may use one reviewer, the criteria the diff touches, and the short form throughout. It states that it is a routine review and cannot give the "Ready for owner release decision" verdict for a second-component release.
+
 The smallest correction may be to narrow a rule, document a limitation, remove a requirement, or improve an example. Do not assume every finding requires a new checker, document, dependency, or lifecycle stage.
 
 ## Council workflow
 
 ### Packet and calibration
 
-Freeze the contract and manifest. Confirm that every reviewer can access the same material, then use a neutral example finding to calibrate evidence format and severity without revealing actual suspected defects.
+Freeze the contract and manifest. Before calibration, run an intake check of the packet against the repositories: for each exemplar or evidence application, read its adoption record at the stated commit and record its actual state (not adopted, pre-code, or adopted at a stated policy version). Correct the packet where it disagrees with the record, and note the correction. Reviewers rely on the verified state, not the packet's description.
+
+Confirm that every reviewer can access the same material, then use a neutral example finding to calibrate evidence format and severity without revealing actual suspected defects.
 
 ### Independent review
 
@@ -225,10 +257,12 @@ Evaluate every rubric criterion and every applicable scenario. Use the
 anchored ratings, NA, and NE honestly. Do not calculate an overall score.
 Separate severity from confidence and executed tests from tabletop reasoning.
 
-For every substantive finding provide the required finding record:
+For every critical or major finding provide the full finding record:
 exact evidence, a concrete failure case, consequence, strongest contrary
 reading, smallest sufficient correction, and verification after correction.
-Distinguish confirmed defects, suspected gaps, and preferences.
+Minor findings and suggestions may use the short form. Use only the
+rubric's severity scale. Distinguish confirmed defects, suspected gaps,
+and preferences. Rate criteria from findings, not from finding counts.
 
 Challenge restrictive rules and foundational choices on their merits,
 but compare alternatives against the declared goals and migration costs.
@@ -258,6 +292,7 @@ publish issues, change applications, approve adoption, or authorize releases.
 Reconcile the frozen independent reports using the Model Council Rubric.
 Judge evidence, not model identity, prose confidence, or vote counts.
 
+Map any other severity scale to the rubric's scale and record the mapping.
 Deduplicate underlying failures without deleting distinct consequences or
 dissent. For critical/major findings, examine the strongest contrary reading
 and identify the decisive confirming or disconfirming check. Mark unresolved

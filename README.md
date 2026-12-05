@@ -55,7 +55,7 @@ Files copied into a Perplexity Project are reference snapshots. They are not a l
 
 ## Review proposals
 
-- [Model council rubric](reviews/model-council-rubric.proposal.md): proposed, non-normative protocol for independent model reviews, evidence-backed findings, adversarial scenarios, and owner decision gates. Pending owner review; it does not replace the existing review procedures or change application adoption.
+- [Model council rubric](reviews/model-council-rubric.md): non-normative guidance for council runs, proposed for 1.9.1.0. Covers independent model reviews, one severity scale, short-form findings, packet intake, adversarial scenarios, and owner decision gates. It does not replace the existing review procedures or change application adoption.
 
 ## Sources and license
 
