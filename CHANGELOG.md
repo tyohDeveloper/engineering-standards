@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.1.0: draft [release note](releases/1.9.1.0.md).
+
 - Proposed for 1.9.1.0 (#248, P-5): the [model council rubric](reviews/model-council-rubric.md) is revised with the 1.4.1.0 council's RB-1 to RB-5 and adopted as non-normative guidance for council runs. It was renamed from `model-council-rubric.proposal.md`. Changes: one severity scale with a mapping (RB-1); a short-form record and routine-review path, with ratings citing findings rather than counts (RB-2); no pinned commit (RB-3); a packet intake step that verifies each exemplar's adoption state from its record (RB-4); memory-unsafe or native target and pre-code adoption scenarios (RB-5). No policy, enforcement or adoption change. #65 is answered at release.
 
 - Proposed for 1.9.1.0 (#248, P-3, P-4): `tools/kr/labels.mjs --input tracker.json [--since date] [--decision-label decision] [--level-prefix "priority: "]` reports open decision issues without exactly one KR-12 level label. It exits 1 on findings. Two tests. The Checks paragraph in [knowledge records](standards/knowledge-records.md) names all three checkers and the export helper. The hub adds no CI job for them (P-4). Closes the tooling part of #64.
