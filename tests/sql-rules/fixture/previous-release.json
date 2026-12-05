@@ -1,0 +1,4 @@
+{
+  "lastMigration": "0000_init",
+  "seed": "seed/previous-release.sql"
+}
