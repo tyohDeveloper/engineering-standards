@@ -6,7 +6,7 @@ Class: `platform-shell`. Applicability follows the `platform-shell` column in [c
 
 ## Purpose
 
-iOS and macOS app-store shells (WKWebView host, MusicKit token and user authorization, file pickers, OS-container storage). No domain logic.
+iOS and macOS app-store shells (WKWebView host, platform media and account frameworks, file pickers, OS-container storage). No domain logic.
 
 ## Expected toolchain and mechanisms (proposed)
 
