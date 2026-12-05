@@ -5,6 +5,7 @@
 | Track | Initial state |
 |---|---|
 | Hub scaffold | `0.1.0.0`: initial organization/provenance/validation checkpoint. |
+| Hub policy | `1.8.8.0`: the Pure function term restated around developer responsibility, with the signs of impurity (#229); Swift Purpose wording (#91). Third-component change. |
 | Hub policy | `1.8.7.0`: review-checked gaps become tool-checked (#221): TypeScript C-3 `process` and Node I/O modules (`c3-config.mjs`), TypeScript C-51 `require()`, literal dynamic imports and synchronous XHR, Python `functools` memoizers; BL-7 build check covers imported libraries. Third-component change. |
 | Hub policy | `1.8.6.0`: system-environment gaps (#113): logging from the environment, `Store` access order, datastore order, environment mandates as BL-7 bindings with `provided` targets, Linux for backends, JSON default (C-14), links by UUID or semantic symbol (C-16), C-19g helper-tool languages (#208). Third-component change. |
 | Hub policy | `1.8.5.0`: the coding core defines a pure function (no internal state, no input changes, transitive; memoization needs a C-27 exception); C-3 requires it; TypeScript and Python type mappings, `pure:` marker and cheap checks (#203). Third-component change. |
