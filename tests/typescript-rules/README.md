@@ -29,7 +29,7 @@ C-51 cases (#188). The TypeScript sources in `fixtures/c51/` are linted with typ
 | Case | Flagged | Not flagged |
 |---|---|---|
 | `c51-current`: rules on, no overrides | `member.ts`, `named.ts`, `aliased.ts`, `namespace.ts`, `exec.ts`, `sqlite.ts` (restricted imports); `storage.ts`, `settings-port.ts` (`no-restricted-globals`); `window-storage.ts` (`no-restricted-properties`); `floating.ts` (`no-floating-promises`); from 1.8.7.0, each checked for its rule: `require.ts` (`no-require-imports`), `dynamic-import.ts` and `sync-xhr.ts` (`no-restricted-syntax`) | `promises.ts`, `awaited.ts`, `stream.ts`, `typeonly.ts`, `user-sync.ts`, `disabled-line.ts` (a per-line override with its reason); `dynamic-import-path.ts`, `async-xhr.ts`; `computed-import.ts`, a known gap that stays review-checked |
-| `c51-port-ignored`: `settings-port.ts` in the config `ignores` (per-port override) | As above, except `settings-port.ts` | `settings-port.ts` is not linted |
+| `c51-port-ignored`: `settings-port.ts` in the config `ignores` (per-port override), built from `fixtures/c51-sync-ports/sync-ports.json` from 1.9.0.0 | As above, except `settings-port.ts` | `settings-port.ts` is not linted |
 | `c51-off`: rule off for the whole application | `disabled-line.ts`: its disable comment no longer suppresses anything, so it is reported | Everything else |
 
 C-3 cryptography cases (from 1.8.4.0). The rules come from `c3-crypto-config.mjs` and apply to PURE and DATA paths. Only hashes with an accumulator, and HMAC, are pure (coding core, Terms: I/O).

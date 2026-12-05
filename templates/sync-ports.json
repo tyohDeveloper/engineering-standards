@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "description": "Synchronous data I/O ports (C-51): the one list. The architecture document names this file; the lint configuration builds its per-port overrides from it. Empty when every data I/O port is asynchronous.",
+  "ports": [
+    {
+      "port": "<port name, for example Settings>",
+      "files": [
+        "<path of each file that implements the port>"
+      ],
+      "reason": "<no-async-form | blocking-harms-nothing>: <why>"
+    }
+  ]
+}
