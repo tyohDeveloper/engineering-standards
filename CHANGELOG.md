@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Proposed for 1.9.4.0: draft [release note](releases/1.9.4.0.md).
+
+- Proposed for 1.9.4.0 (#268, W-5): the TypeScript and Python bindings map C-52 as review-checked, and their Memoization notes say the C-27 exception records the measurement. The existing memoizer lints are listed as the tool part in PURE and DATA (TypeScript) and outside the entry module (Python).
+
+- Proposed for 1.9.4.0 (#268, W-1 to W-3): new coding-core rule C-52, Memoization needs measured benefit. Memoization and hand-written caches are rarely used, because caching overhead is frequently more expensive than repeating the call. Recomputing is the default. A cache needs a recorded measurement (workload, time with and without the cache, tool, date): in the C-27 exception in PURE and DATA, and in the architecture document elsewhere. Mandatory for `application` and `platform-shell`, and for `tooling` where run time matters. Review-checked; the existing memoizer lints stay in PURE and DATA (W-4).
+
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
 
 ## 1.9.3.0 — 2026-12-05
