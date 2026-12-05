@@ -12,7 +12,7 @@ Map VIEW, CONTROLLER, STATE, PURE, PURE-CORE, DATA, and any applicable PLATFORM-
 
 Describe dependency direction, data flow, effect sequencing, state ownership, persistent write/migration authority, and cross-service contracts.
 
-List each data I/O port that is synchronous, with its reason: the platform has no asynchronous form, or blocking harms nothing (C-51). Otherwise state that every data I/O port is asynchronous.
+Name the application's `sync-ports.json`, the list of each synchronous data I/O port with its files and reason (the platform has no asynchronous form, or blocking harms nothing; C-51). Do not repeat its entries here. Where every data I/O port is asynchronous, the file's `ports` list is empty.
 
 ## Datastores and access classes
 

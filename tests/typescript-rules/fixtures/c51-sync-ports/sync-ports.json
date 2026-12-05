@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "ports": [
+    {
+      "port": "Settings",
+      "files": ["fixtures/c51/settings-port.ts"],
+      "reason": "blocking-harms-nothing: read once at start-up, before the first view renders"
+    }
+  ]
+}

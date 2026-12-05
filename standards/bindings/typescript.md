@@ -83,10 +83,10 @@ From release 1.8.3.0 (#188). The reference configuration is `tests/typescript-ru
   Off by default for `os-tool` and for `tooling` paths, where C-51 is advisory.
 - **Overrides.** Three levels:
   1. off for the whole application where its profile is off by default;
-  2. per port, with the port's files in the config `ignores`;
+  2. per port, with the port's files in the config `ignores`, built from `sync-ports.json` (from 1.9.0.0);
   3. per line, with `eslint-disable-next-line <rule> -- <reason>`.
 
-  Every synchronous data I/O port is listed in the architecture document with its reason. That list is the single source, and review checks that the config matches it.
+  Every synchronous data I/O port is listed with its reason in `sync-ports.json`, which the architecture document names. From 1.9.0.0 that file is the single source: the ESLint config reads it and sets `ignores` to the listed `files`, so the config cannot diverge from the list. The fixture in `tests/typescript-rules/` builds its per-port case this way.
 - **Default advice.** Await the promise straight away (`await writeFile(...)`). It keeps statement order and the point where an error surfaces, and needs no exception; the cost is that the caller becomes `async`. Starting a promise without awaiting or handling it is not allowed: errors go unhandled, and a later read can overtake the write. Listing a synchronous port is the escape hatch.
 - **Not covered by the rules:** a dynamic `import()` with a computed specifier, which is review-checked.
 

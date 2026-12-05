@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.0.0 (#239, M-1): synchronous data I/O ports are listed in the application's `sync-ports.json` (new template), each with its port, files and reason. The architecture document names the file instead of repeating it, and the binding's lint configuration builds its per-port overrides from it, so they cannot diverge. C-51, the TypeScript C-51 section and the architecture template follow. The TypeScript fixture builds `c51-port-ignored` from a sample file.
+
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.
 
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.

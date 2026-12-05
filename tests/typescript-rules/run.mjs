@@ -37,11 +37,19 @@ const c51Fixtures = ["member.ts", "named.ts", "aliased.ts", "namespace.ts", "exe
 const c51Rule = { "require.ts": "@typescript-eslint/no-require-imports", "dynamic-import.ts": "no-restricted-syntax",
   "sync-xhr.ts": "no-restricted-syntax" };
 // C-51 cases (L-1 to L-6, #188): TypeScript sources with type information, so no-floating-promises can run.
+const { readFileSync } = await import("node:fs");
+const syncPorts = JSON.parse(readFileSync(path.join(here, "fixtures/c51-sync-ports/sync-ports.json"), "utf8"));
+if (syncPorts.schemaVersion !== 1 || !Array.isArray(syncPorts.ports)
+  || !syncPorts.ports.every((p) => p.port && p.reason && Array.isArray(p.files) && p.files.length > 0)) {
+  throw new Error("C-51: fixtures/c51-sync-ports/sync-ports.json does not match templates/sync-ports.json");
+}
+const syncPortFiles = syncPorts.ports.flatMap((p) => p.files);
 const c51Cases = {
   // The rule on, no overrides: every synchronous call, storage use and floating promise is flagged.
   "c51-current": { rules: c51Rules, flagged: c51Fixtures },
   // L-4 per-port override: the settings port's file is in the config ignores.
-  "c51-port-ignored": { rules: c51Rules, ignores: ["fixtures/c51/settings-port.ts"],
+  // From 1.9.0.0 (#239 M-1) the ignores come from sync-ports.json, the one list of synchronous ports.
+  "c51-port-ignored": { rules: c51Rules, ignores: syncPortFiles,
     flagged: c51Fixtures.filter((file) => file !== "settings-port.ts") },
   // L-3: the rule off for the whole application (an os-tool or tooling path).
   // Disable comments that no longer suppress anything are errors, so a stale per-line override is caught.
