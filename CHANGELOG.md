@@ -2,11 +2,13 @@
 
 ## Unreleased
 
-- Proposed for 1.9.2.0: draft [release note](releases/1.9.2.0.md).
-
-- Proposed for 1.9.2.0 (#258, S-1 to S-3; #254): the coding core's Pure function term gains a paragraph, "Identical versus the same". An input is identical only if nothing changed it between calls. A pure function may take a mutable parameter, but then a later result may differ. The paragraph names the existing signs of impurity (Internal state, External mutable data, Changed inputs; I/O, Overridable calls, Stateful inputs) rather than restating them. Purity is easiest with scalar or unchangeable inputs. Developer wording only; no rule, check or binding change.
-
 - `lifecycle/` added (draft, non-normative): business-to-CI lifecycle layer and HTML field guide to Anthropic's tools.
+
+## 1.9.2.0 — 2026-12-04
+
+- Release 1.9.2.0, owner-approved 2026-12-04 (PRs #259–#260; plan #258): the Pure function term separates "identical" from "the same"; developer wording only. See the [release note](releases/1.9.2.0.md).
+
+- (#258, S-1 to S-3; #254): the coding core's Pure function term gains a paragraph, "Identical versus the same". An input is identical only if nothing changed it between calls. A pure function may take a mutable parameter, but then a later result may differ. The paragraph names the existing signs of impurity (Internal state, External mutable data, Changed inputs; I/O, Overridable calls, Stateful inputs) rather than restating them. Purity is easiest with scalar or unchangeable inputs. Developer wording only; no rule, check or binding change.
 
 ## 1.9.1.0 — 2026-12-04
 
