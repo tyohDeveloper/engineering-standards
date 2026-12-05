@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.8.8.0: draft [release note](releases/1.8.8.0.md).
+
 - Proposed for 1.8.8.0 (#91, K-7 in #231): the Swift binding's Purpose line names "platform media and account frameworks" instead of MusicKit. The profiles §6 source link stays.
 
 - Proposed for 1.8.8.0 (#229, J-2): the comments on `tests/typescript-rules/fixtures/c3-purity/local-mutation.ts` and `readonly-read.ts`, and the docstring of the Python fixture's `scale_factors`, no longer present them as pure. Each returns a newly allocated value, a sign of impurity that no lint rule checks. Lint results are unchanged.
