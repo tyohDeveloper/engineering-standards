@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.3.0: draft [release note](releases/1.9.3.0.md).
+
 - Proposed for 1.9.3.0 (#264, U-2): the SQL fixture tests the C-19 replay on a previous-release snapshot. `replay.mjs --previous previous-release.json` applies the migrations up to the previous release's last one, loads `seed/previous-release.sql`, then applies the rest. New violation `c19-previous-release` (a `NOT NULL` column with no default) passes the empty-database replay and fails this one. The SQL binding's C-19 line says so.
 
 - Proposed for 1.9.3.0 (#264, U-1): the TypeScript C-3 rules flag a call of a `.memoize` member in PURE and DATA (`no-restricted-syntax` in `c3-config.mjs`), which reaches lodash `memoize` through a default import. A namespace import was already flagged by `no-restricted-imports`. Three fixtures and a control in `fixtures/c3-memoize-member/`; 229 checks. The binding's review list drops `_.memoize` on a default import.
