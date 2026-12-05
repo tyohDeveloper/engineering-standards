@@ -8,6 +8,8 @@ The coding core already single-sources code (C-5, C-34), refers to identifiers b
 
 **Forward only.** The rules apply to records created or substantively changed after a repository adopts them. Records that existed before adoption, including requirements, decisions, ADRs, issues, topic pages, changelogs and release notes, are not rewritten to conform, in the hub or in an adopting repository. Changing settled records to meet a newer rule risks altering what was agreed. A pre-existing record that departs from a rule is not a defect and needs no departure note.
 
+**The hub's own text.** From 1.9.0.0 (#239, M-4), the hub's standards, governance pages and templates are exempt from KR-5. Their relative links between rules are navigation for readers of the standards. These rules apply to adopting repositories. Whether the hub follows KR-5 itself is a separate question, and it stays open.
+
 **Checks.** From 1.9.0.0 the hub provides the internal-hyperlink lint for KR-4 and KR-5: `node tools/kr/links.mjs --base <ref> [--repo <owner>/<name>]`. It reports each added Markdown line whose content links inside the repository. Links that start a list item or table row (navigation), external links (citations), images, and code are not findings. An adopting repository runs it in CI and decides whether a finding blocks; the rules stay advisory. A later release provides the dependency cycle check (KR-8) and the one-level-label check (KR-12). The rest stay review-checked (#54). Following the forward-only rule, a checker examines only new material: changed lines in a pull request, or records after the repository's recorded adoption commit.
 
 Goal: no duplicated knowledge, and no circular reasoning about what to handle next.
