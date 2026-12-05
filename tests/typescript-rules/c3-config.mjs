@@ -23,6 +23,12 @@ export const c3RestrictedImports = {
 // C-51 also uses no-restricted-syntax; where both apply to a path, merge the selector lists into one entry.
 export const c3RestrictedSyntax = [
   { selector: "NewExpression", message: "C-3: `new` allocates, a sign of impurity; return scalars, or declare `pure: <reason>`" },
+  // #264 U-1 (1.9.3.0): `memoize` reached as a member, as with a lodash default import (`_.memoize`).
+  // Any call of a `.memoize` member is flagged; a local one that is not a memoizer is kept with a `pure: <reason>`.
+  {
+    selector: "CallExpression > MemberExpression.callee:matches([property.name='memoize'], [property.value='memoize'])",
+    message: "C-3: memoization is internal state; a memoizing function in PURE or DATA needs a C-27 exception",
+  },
 ];
 
 export const c3Rules = {

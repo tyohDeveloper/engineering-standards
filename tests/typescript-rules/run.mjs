@@ -223,6 +223,14 @@ await c3Run("c3-alloc", c3Rules, byRule("c3-alloc-current", {
 // Control: the 1.8.8.0 rules (cryptography and pure functions) flag none of these.
 // The declaration in declared.ts suppresses nothing under these rules, so unused directives are not reported here.
 await c3Run("c3-alloc", c3PurityRules, byRule("c3-alloc-control-pre-1.9.0.0", {}), { reportUnusedDisableDirectives: "off" });
+// #264 U-1 (1.9.3.0): `memoize` reached as a member of a lodash default import. A namespace import is already
+// flagged by no-restricted-imports, because its `importNames` entry covers `import *`.
+await c3Run("c3-memoize-member", c3Rules, byRule("c3-memoize-member-current", {
+  "default-import.ts": "no-restricted-syntax", "computed-member.ts": "no-restricted-syntax",
+}));
+// Control: the 1.9.2.0 rules flag none of these. The kept line suppresses nothing under them.
+await c3Run("c3-memoize-member", c3PurityRules, byRule("c3-memoize-member-control-pre-1.9.3.0", {}),
+  { reportUnusedDisableDirectives: "off" });
 await c3Run("c3-purity", c3Rules, byRule("c3-merged-purity", purityFlagged));
 await c3Run("c3-crypto", c3Rules, (file, result) =>
   report("c3-merged-crypto", file, (result.errorCount > 0) === cryptoFlagged.includes(file),
