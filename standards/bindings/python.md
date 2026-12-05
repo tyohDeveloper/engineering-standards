@@ -68,7 +68,7 @@ From 1.8.5.0. This maps Python types to the core's [pure function](../coding-cor
   - parameters annotated `Sequence`, `Mapping` or `AbstractSet`, because `mypy --strict` rejects changes made through them.
   - The function must not change any of these.
 - **Declaration marker:** a comment `# pure: <reason>` on the line directly above the `def` or its first decorator, for example `# pure: reads only the frozen fields of Point`. A declaration without a reason is not valid.
-- **Memoization:** a memoizing function needs a C-27 exception. This covers `functools.cache`, `functools.lru_cache`, `functools.cached_property`, or a cache in a closure or module. Proposed for 1.9.4.0 (#268), the exception also records the measured benefit that C-52 requires.
+- **Memoization:** a memoizing function needs a C-27 exception. This covers `functools.cache`, `functools.lru_cache`, `functools.cached_property`, or a cache in a closure or module. From 1.9.4.0 (#268), the exception also records the measured benefit that C-52 requires.
 - **Checks:** the existing gates cover these.
   - `mypy --strict` rejects changes through `Sequence`, `Mapping` and `AbstractSet` parameters.
   - ruff `B006` flags mutable default arguments, which keep state between calls.
@@ -93,7 +93,7 @@ Modes follow the `tooling` column of the [coding core](../coding-core.md#languag
 | C-8 | advisory | State passed as values, not module globals |
 | C-9 | advisory | `tuple`, `frozenset`, `Mapping` and frozen dataclasses for values passed between functions |
 | C-10 | advisory | Not usually relevant to tooling |
-| C-52 | review-checked | Proposed for 1.9.4.0 (#268). Applies where the tool's run time matters (`tooling` class). Review finds each cache and its recorded measurement in the architecture document. The C-3 `TID251` bans on `functools.cache`, `functools.lru_cache` and `functools.cached_property` flag library memoizers outside the entry module; hand-written caches are found in review. |
+| C-52 | review-checked | From 1.9.4.0 (#268). Applies where the tool's run time matters (`tooling` class). Review finds each cache and its recorded measurement in the architecture document. The C-3 `TID251` bans on `functools.cache`, `functools.lru_cache` and `functools.cached_property` flag library memoizers outside the entry module; hand-written caches are found in review. |
 | C-11 | advisory | BL-1 body-line limit; `ruff` `C901` (complexity 10) and `PLR0915` as aids |
 | C-12 | advisory | BL-3 file limits |
 | C-13 | review-checked | Nesting depth 3; early return. (`PLR1702` is a preview rule and is not relied on) |
