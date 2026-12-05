@@ -189,7 +189,7 @@ const nodeFlagged = {
   "global-process.ts": "no-restricted-properties", "fs-promises.ts": imports, "os-unprefixed.ts": imports,
   "net.ts": imports, "child-process.ts": imports, "process-module.ts": imports,
 };
-const c3Run = async (dir, rules, check) => {
+const c3Run = async (dir, rules, check, linterOptions = {}) => {
   const eslint = new ESLint({
     cwd: here,
     overrideConfigFile: true,
@@ -197,6 +197,7 @@ const c3Run = async (dir, rules, check) => {
       files: [`fixtures/${dir}/*.ts`],
       languageOptions: { parser: tseslint.parser },
       plugins: { "@typescript-eslint": tseslint.plugin },
+      linterOptions,
       rules,
     }],
   });
@@ -215,6 +216,13 @@ const byRule = (name, flagged) => (file, result) => {
 await c3Run("c3-node", c3Rules, byRule("c3-node-current", nodeFlagged));
 // Control: the 1.8.6.0 rules (cryptography and pure functions) flag none of these.
 await c3Run("c3-node", c3PurityRules, byRule("c3-node-control-pre-1.8.7.0", {}));
+// #239 M-2 (1.9.0.0): explicit allocation with `new`.
+await c3Run("c3-alloc", c3Rules, byRule("c3-alloc-current", {
+  "new-map.ts": "no-restricted-syntax", "new-class.ts": "no-restricted-syntax", "new-array.ts": "no-restricted-syntax",
+}));
+// Control: the 1.8.8.0 rules (cryptography and pure functions) flag none of these.
+// The declaration in declared.ts suppresses nothing under these rules, so unused directives are not reported here.
+await c3Run("c3-alloc", c3PurityRules, byRule("c3-alloc-control-pre-1.9.0.0", {}), { reportUnusedDisableDirectives: "off" });
 await c3Run("c3-purity", c3Rules, byRule("c3-merged-purity", purityFlagged));
 await c3Run("c3-crypto", c3Rules, (file, result) =>
   report("c3-merged-crypto", file, (result.errorCount > 0) === cryptoFlagged.includes(file),

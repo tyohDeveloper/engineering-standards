@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Proposed for 1.9.0.0 (#239, M-2): the TypeScript C-3 rules flag explicit allocation, `no-restricted-syntax` on `NewExpression` in PURE and DATA (`c3-config.mjs`). A kept `new` disables the rule on that line with a `pure: <reason>` reason. Literals and `map` results stay unchecked, and C-51 selectors merge into the same entry. Six fixtures and a control. The Rust draft binding proposes `Box::new` and `Vec::with_capacity` in clippy `disallowed-methods`. Python has no rule.
+
 - Proposed for 1.9.0.0 (#239, M-1): synchronous data I/O ports are listed in the application's `sync-ports.json` (new template), each with its port, files and reason. The architecture document names the file instead of repeating it, and the binding's lint configuration builds its per-port overrides from it, so they cannot diverge. C-51, the TypeScript C-51 section and the architecture template follow. The TypeScript fixture builds `c51-port-ignored` from a sample file.
 
 - Added [model council rubric proposal](reviews/model-council-rubric.proposal.md), pending owner review: independent review, evaluation criteria, scenario battery, evidence-bearing findings, rebuttal, and readiness gates. Non-normative; no policy version, enforcement, or application adoption changes.

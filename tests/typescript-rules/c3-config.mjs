@@ -18,10 +18,18 @@ export const c3RestrictedImports = {
   patterns: c3PurityRestrictedImports.patterns,
 };
 
+// #239 M-2 (1.9.0.0): explicit allocation with `new` is a sign of impurity (coding core, Pure function). A function
+// that keeps it disables the rule on that line with a `pure: <reason>` reason. Literals and map results stay unchecked.
+// C-51 also uses no-restricted-syntax; where both apply to a path, merge the selector lists into one entry.
+export const c3RestrictedSyntax = [
+  { selector: "NewExpression", message: "C-3: `new` allocates, a sign of impurity; return scalars, or declare `pure: <reason>`" },
+];
+
 export const c3Rules = {
   "no-restricted-globals": ["error", ...c3Globals],
   "no-restricted-properties": ["error", { object: "Math", property: "random" },
     ...["globalThis", "window", "self"].flatMap((object) => c3Globals.map((property) => ({ object, property })))],
   "no-param-reassign": c3PurityRules["no-param-reassign"],
   "@typescript-eslint/no-restricted-imports": ["error", c3RestrictedImports],
+  "no-restricted-syntax": ["error", ...c3RestrictedSyntax],
 };
